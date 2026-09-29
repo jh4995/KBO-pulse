@@ -2,7 +2,6 @@ const { redis } = require("../config/redis");
 const { pool } = require("../config/db"); 
 const gameModel = require("../models/gameModel");
 
-// CSV 모듈(fs, path, csv-parser)은 더 이상 필요 없으므로 삭제했습니다.
 const REDIS_ENABLED = process.env.REDIS_ENABLED !== "false";
 
 async function getLiveGames() {
@@ -31,6 +30,17 @@ async function getGameStatus(gameId) {
     return data;
   }
   return gameModel.getGameStatus(gameId);
+}
+
+/**
+ * 날짜별 경기 전체 조회 (scheduled/live/final/canceled 다 포함)
+ * - REDIS_ENABLED 여부와 무관하게 항상 DB에서 조회한다.
+ *   Redis에는 "현재 live인 경기"만 들어있어서 scheduled/canceled 같은
+ *   상태는 애초에 Redis에 없고, live 중인 경기도 gameModel.updateLiveScore가
+ *   매 이닝 DB에 같이 반영해주므로 DB만 봐도 최신 점수를 확인할 수 있다.
+ */
+async function getGamesByDate(date) {
+  return gameModel.getGamesByDate(date);
 }
 
 /**
@@ -92,6 +102,18 @@ if (dbResult.rows.length === 0) {
       if (currentInning > 9 || currentInning > inningData.home.length) {
         clearInterval(interval);
         await redis.srem("game:live:ids", gameId.toString());
+
+        // 시뮬레이션이 끝나면 'live'로 계속 남아있지 않도록 'final'로 마감한다.
+        // DB(games.status)는 voteService가 투표 가능 여부를 판단하는 기준이므로
+        // 여기서 반드시 갱신해야 시뮬레이션 종료 후 투표가 자동으로 막힌다.
+        await gameModel.updateLiveScore({
+          gameId,
+          homeScore: homeTotalScore,
+          awayScore: awayTotalScore,
+          status: "final",
+        });
+        await redis.hset(`game:live:${gameId}`, "status", "final");
+
         console.log(`[Sim] ${gameId} 경기 종료`);
         return;
       }
@@ -127,7 +149,7 @@ if (dbResult.rows.length === 0) {
         console.error("시뮬레이션 루프 에러:", err);
         clearInterval(interval);
       }
-    }, 2000); // 2초마다 1이닝씩 진행
+    }, 8000); // 8초마다 1이닝씩 진행 (9이닝 = 총 72초, 데모하기 넉넉하게)
 
     return { gameId, status: "started" };
 
@@ -137,4 +159,4 @@ if (dbResult.rows.length === 0) {
   }
 }
 
-module.exports = { getLiveGames, getGameStatus, startSimulation };
+module.exports = { getLiveGames, getGameStatus, getGamesByDate, startSimulation };

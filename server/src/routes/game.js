@@ -19,6 +19,21 @@ router.get("/live", async (req, res) => {
 });
 
 /**
+ * 1-1. GET /api/game/day/:date
+ * 특정 날짜(YYYY-MM-DD)의 경기를 상태(scheduled/live/final/canceled) 관계없이
+ * 전부 가져옵니다. KBO는 하루 5경기(10구단)가 기본이므로, 하루치를 한 화면에
+ * 보여줄 때 사용합니다.
+ */
+router.get("/day/:date", gameController.getGamesByDate);
+
+/**
+ * 1-2. POST /api/game/day/:date/simulate
+ * 그 날짜의 경기 중 우천취소(canceled)와 이미 진행 중(live)인 것을 제외하고
+ * 한꺼번에 시뮬레이션을 시작합니다.
+ */
+router.post("/day/:date/simulate", gameController.startDaySimulation);
+
+/**
  * 2. GET /api/game/:gameId/status
  * 특정 경기의 실시간 점수와 이닝 상세 정보를 가져옵니다. (HTTP 폴링용)
  */

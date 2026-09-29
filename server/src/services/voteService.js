@@ -1,6 +1,7 @@
 const Redis = require("ioredis");
 const { redis } = require("../config/redis");
 const voteModel = require("../models/voteModel");
+const gameModel = require("../models/gameModel");
 
 const REDIS_ENABLED = process.env.REDIS_ENABLED !== "false";
 const INSTANCE_ID = process.env.APP_INSTANCE_ID || "local";
@@ -26,8 +27,6 @@ const BATCH_SIZE = 100;
 
 // ──────────────────────────────────────────────
 // 모듈 내부 상태 (init/cleanup으로만 관리)
-// - subscriber, timer를 이 파일 안에서만 생성/정리
-// - config/redis.js와 app.js를 건드리지 않음
 // ──────────────────────────────────────────────
 let subscriber = null;
 let writeBehindTimer = null;
@@ -36,17 +35,9 @@ let writeBehindTimer = null;
 // 초기화 / 정리
 // ──────────────────────────────────────────────
 
-/**
- * REDIS_ENABLED=true일 때만 호출
- * - Pub/Sub 구독용 별도 Redis 연결 생성
- * - Write-Behind 주기적 flush 타이머 등록
- *
- * app.js에서 init() 한 줄만 호출하면 됨
- */
 function init() {
   if (!REDIS_ENABLED) return;
 
-  // Pub/Sub 전용 Redis 연결 (subscribe 모드 전용)
   subscriber = new Redis({
     host: process.env.REDIS_HOST || "localhost",
     port: parseInt(process.env.REDIS_PORT || "6379"),
@@ -66,7 +57,6 @@ function init() {
     }
   });
 
-  // Write-Behind 배치 타이머
   writeBehindTimer = setInterval(() => {
     flushVoteQueue().catch((err) => {
       console.error(`[${INSTANCE_ID}] Write-Behind 에러:`, err.message);
@@ -78,11 +68,6 @@ function init() {
   );
 }
 
-/**
- * Graceful Shutdown 시 호출
- * - Write-Behind 타이머 정리 + 마지막 flush
- * - Pub/Sub 구독 해제
- */
 async function cleanup() {
   if (writeBehindTimer) {
     clearInterval(writeBehindTimer);
@@ -106,7 +91,39 @@ async function cleanup() {
 // 투표 처리
 // ──────────────────────────────────────────────
 
+/**
+ * 투표는 해당 경기가 'live' 상태일 때만 허용한다.
+ * - 'final'(이미 끝난 경기), 'scheduled'(아직 시작 안 함), 'canceled'(우천취소)는
+ *   전부 거부한다. REDIS_ENABLED 여부와 무관하게 games 테이블(DB)이 상태의
+ *   기준(source of truth)이므로 항상 DB로 확인한다.
+ */
+async function assertGameIsLive(gameId) {
+  const game = await gameModel.getGameStatus(gameId);
+
+  if (!game) {
+    const err = new Error("존재하지 않는 경기입니다");
+    err.status = 404;
+    err.code = "GAME_NOT_FOUND";
+    throw err;
+  }
+
+  if (game.status !== "live") {
+    const err = new Error(
+      game.status === "final"
+        ? "이미 종료된 경기라 투표할 수 없습니다"
+        : game.status === "canceled"
+        ? "우천취소된 경기라 투표할 수 없습니다"
+        : "아직 시작하지 않은 경기라 투표할 수 없습니다"
+    );
+    err.status = 400;
+    err.code = "GAME_NOT_LIVE";
+    throw err;
+  }
+}
+
 async function castVote(gameId, playerId, userId) {
+  await assertGameIsLive(gameId);
+
   if (REDIS_ENABLED) {
     return castVoteRedis(gameId, playerId, userId);
   }
@@ -139,15 +156,8 @@ async function castVoteDB(gameId, playerId, userId) {
 
 /**
  * [실험군] Redis를 사용하는 투표 처리
- *
- * 1) SET NX EX  → 분산 락 (중복 투표 방지)
- * 2) INCR       → 투표 카운터 atomic 증가
- * 3) ZINCRBY    → Sorted Set 랭킹 갱신
- * 4) LPUSH      → Write-Behind 큐에 추가
- * 5) PUBLISH    → Pub/Sub 캐시 무효화 알림
  */
 async function castVoteRedis(gameId, playerId, userId) {
-  // 1) 분산 락
   const lockKey = KEYS.voteLock(gameId, userId);
   const locked = await redis.set(lockKey, INSTANCE_ID, "EX", LOCK_TTL, "NX");
 
@@ -158,15 +168,12 @@ async function castVoteRedis(gameId, playerId, userId) {
     throw err;
   }
 
-  // 2) 투표 카운터 증가
   const countKey = KEYS.voteCount(gameId, playerId);
   const newCount = await redis.incr(countKey);
 
-  // 3) Sorted Set 랭킹 갱신
   const rankKey = KEYS.ranking(gameId);
   await redis.zincrby(rankKey, 1, String(playerId));
 
-  // 4) Write-Behind 큐에 추가
   const voteData = JSON.stringify({
     gameId: Number(gameId),
     playerId: Number(playerId),
@@ -175,7 +182,6 @@ async function castVoteRedis(gameId, playerId, userId) {
   });
   await redis.lpush(KEYS.queue, voteData);
 
-  // 5) Pub/Sub 캐시 무효화 알림
   await redis.publish(
     CACHE_CHANNEL,
     JSON.stringify({
@@ -206,24 +212,16 @@ async function getRanking(gameId, limit = 10) {
   return getRankingDB(gameId, limit);
 }
 
-/**
- * [대조군] DB에서 GROUP BY + ORDER BY로 랭킹 조회
- */
 async function getRankingDB(gameId, limit) {
   return voteModel.getRankingByGame(gameId, limit);
 }
 
-/**
- * [실험군] Redis Sorted Set에서 ZREVRANGE로 랭킹 조회
- * - O(log N + M) → DB GROUP BY 대비 압도적으로 빠름
- */
 async function getRankingRedis(gameId, limit) {
   const rankKey = KEYS.ranking(gameId);
   const raw = await redis.zrevrange(rankKey, 0, limit - 1, "WITHSCORES");
 
   if (raw.length === 0) return [];
 
-  // raw: ["playerId1", "score1", "playerId2", "score2", ...]
   const entries = [];
   const playerIds = [];
 
@@ -234,7 +232,6 @@ async function getRankingRedis(gameId, limit) {
     playerIds.push(playerId);
   }
 
-  // DB에서 선수명/팀 보강
   const players = await voteModel.getPlayersByIds(playerIds);
   const playerMap = new Map(players.map((p) => [p.player_id, p]));
 
@@ -253,12 +250,6 @@ async function getRankingRedis(gameId, limit) {
 // Write-Behind 배치 동기화
 // ──────────────────────────────────────────────
 
-/**
- * Redis vote:queue에서 투표 데이터를 꺼내 DB에 INSERT
- * - RPOP으로 FIFO 순서 (LPUSH → RPOP)
- * - 한 번에 최대 BATCH_SIZE건
- * - UNIQUE 위반(이미 동기화된 건)은 무시
- */
 async function flushVoteQueue() {
   let processed = 0;
   let skipped = 0;
@@ -273,7 +264,6 @@ async function flushVoteQueue() {
       processed++;
     } catch (err) {
       if (err.code === "23505") {
-        // PostgreSQL UNIQUE 위반 → 이미 동기화된 건
         skipped++;
       } else {
         console.error("[Write-Behind] DB INSERT 실패:", err.message);
@@ -294,11 +284,6 @@ async function flushVoteQueue() {
 // Pub/Sub 메시지 핸들러
 // ──────────────────────────────────────────────
 
-/**
- * cache:invalidate 메시지 수신 시 호출
- * - 자기가 보낸 메시지는 무시
- * - 향후 인메모리 캐시 도입 시 여기서 무효화 로직 추가
- */
 function handleCacheInvalidation(message) {
   try {
     const data = JSON.parse(message);
