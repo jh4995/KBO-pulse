@@ -62,4 +62,56 @@ async function updatePlayerStats(playerId, { home_runs, rbi }) {
   return { success: true };
 }
 
-module.exports = { findAll, findById, findByName, updatePlayerStats };
+// ──────────────────────────────────────────────
+// 부문별 랭킹 (season_batting / season_pitching)
+// category는 화이트리스트로 제한 → SQL 인젝션 걱정 없이 컬럼명으로 사용 가능
+// ──────────────────────────────────────────────
+const BATTING_CATEGORIES = ["avg", "home_runs", "rbi"]; // 전부 내림차순
+const PITCHING_CATEGORIES = ["era", "wins"]; // era만 오름차순(낮을수록 좋음)
+
+async function getRanking({ category = "home_runs", season, limit = 10 }) {
+  let table;
+  let column;
+  let order;
+
+  if (BATTING_CATEGORIES.includes(category)) {
+    table = "season_batting";
+    column = category;
+    order = "DESC";
+  } else if (PITCHING_CATEGORIES.includes(category)) {
+    table = "season_pitching";
+    column = category;
+    order = category === "era" ? "ASC" : "DESC";
+  } else {
+    // 알 수 없는 category는 홈런 랭킹으로 폴백
+    table = "season_batting";
+    column = "home_runs";
+    order = "DESC";
+  }
+
+  const values = [];
+  let query = `
+    SELECT player_id, name, team_short, season_year, ${column}
+    FROM ${table}
+    WHERE 1=1
+  `;
+
+  if (season) {
+    values.push(season);
+    query += ` AND season_year = $${values.length}`;
+  }
+
+  values.push(limit);
+  query += ` ORDER BY ${column} ${order} NULLS LAST LIMIT $${values.length}`;
+
+  const result = await pool.query(query, values);
+  return result.rows;
+}
+
+module.exports = {
+  findAll,
+  findById,
+  findByName,
+  updatePlayerStats,
+  getRanking,
+};
