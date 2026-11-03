@@ -8,6 +8,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const registerRoutes = require("./routes");
 const errorHandler = require("./middleware/errorHandler");
+const { fail } = require("./utils/response");
 
 /**
  * express 앱을 조립해 반환한다. listen · voteService.init 을 하지 않는다.
@@ -39,7 +40,7 @@ function createApp() {
   // 404 + 글로벌 에러 핸들러
   // ──────────────────────────────────────────────
   app.use((req, res) => {
-    res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "not found" } });
+    res.status(404).json(fail("NOT_FOUND", "not found"));
   });
 
   app.use(errorHandler);
