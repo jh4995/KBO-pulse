@@ -1,7 +1,7 @@
 // ──────────────────────────────────────────────
 // 테스트 환경변수 기본값 + 실행 가드
 // - src/config/db.js · services/voteService.js 는 require 시점에 env 를 읽는다
-//   → 테스트 파일은 src 를 require 하기 **전에** prepareTestEnv() 를 부른다
+//   → helpers/setup.js(preload)가 테스트 파일보다 **먼저** prepareTestEnv() 를 부른다
 // - 가드는 DB 에 접속하기 전에 실행된다 (측정 DB kbo_db 보호, 측정 중 실행 금지)
 // ──────────────────────────────────────────────
 const fs = require("fs");

@@ -2,21 +2,14 @@
 // PREP-0 테스트 DB 기반: kbo_test 접속 · 스키마 · 픽스처 · DB 경로 투표
 // - 실제 커밋을 한다. 테스트마다 resetFixtures() 로 비우고 시작한다
 // ──────────────────────────────────────────────
-require("../helpers/env").prepareTestEnv();
-
 const fs = require("fs");
-const { test, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
 const { pool } = require("../../src/config/db");
 const { createApp } = require("../../src/createApp");
 const { SCHEMA_PATH } = require("../helpers/testdb");
 const { resetFixtures } = require("../helpers/fixtures");
-const { closeConnections } = require("../helpers/teardown");
-
-after(async () => {
-  await closeConnections();
-});
 
 /**
  * 테이블별 행 수

@@ -6,7 +6,13 @@
 //   1. env 기본값 + 가드 (측정 lock · DB_NAME) — DB 접속 전
 //   2. 관리 DB `postgres` 로 접속해 kbo_test 를 DROP → CREATE → db/schema/01_tables.sql 적용
 //   3. test/ 아래 *.test.js 만 수집 (helpers 제외)
-//   4. node:test run({ files, concurrency: 1 }) 결과를 spec 리포터로 출력, 실패 시 exit ≠ 0
+//   4. NODE_OPTIONS 에 `--require "<helpers/setup.js 절대경로>"` 를 덧붙인다 (기존 값 보존)
+//      → 테스트 파일마다 뜨는 자식 프로세스가 setup.js 를 먼저 로드한다
+//        (env 기본값 · 가드 · top-level after(closeConnections)). 테스트 파일은 이를 직접 부르지 않는다
+//   5. node:test run({ files, concurrency: 1 }) 결과를 spec 리포터로 출력, 실패 시 exit ≠ 0
+//
+// 단일 파일 직접 실행 (server/ 에서, kbo_test 재생성 없음):
+//   node --require ./test/helpers/setup.js --test <file>
 // ──────────────────────────────────────────────
 const fs = require("fs");
 const path = require("path");
@@ -16,6 +22,9 @@ const { prepareTestEnv } = require("./helpers/env");
 
 const TEST_DIR = __dirname;
 const HELPERS_DIR_NAME = "helpers";
+
+/** 자식 프로세스 preload — 테스트 공통 준비 */
+const SETUP_PATH = path.join(TEST_DIR, HELPERS_DIR_NAME, "setup.js");
 
 /**
  * test/ 아래의 *.test.js 를 모두 찾는다 (하위 디렉터리 포함, helpers 제외).
@@ -29,6 +38,18 @@ function collectTestFiles() {
     .filter((rel) => !rel.split(/[\\/]/).includes(HELPERS_DIR_NAME))
     .sort()
     .map((rel) => path.join(TEST_DIR, rel));
+}
+
+/**
+ * 자식 프로세스가 setup.js 를 preload 하도록 NODE_OPTIONS 에 --require 를 덧붙인다 (기존 값 보존).
+ * - 경로는 `/` 구분자로 넣는다 — NODE_OPTIONS 의 따옴표 안 백슬래시는 이스케이프로 해석되어
+ *   Windows 경로가 `C:Users...` 처럼 깨진다
+ */
+function appendSetupPreload() {
+  const setupPath = SETUP_PATH.split(path.sep).join("/");
+  const preload = `--require "${setupPath}"`;
+  const current = process.env.NODE_OPTIONS || "";
+  process.env.NODE_OPTIONS = current ? `${current} ${preload}` : preload;
 }
 
 async function main() {
@@ -51,7 +72,10 @@ async function main() {
     process.exit(1);
   }
 
-  // 4) 직렬 실행 (모든 파일이 kbo_test 하나를 공유)
+  // 4) 자식 preload 등록 — 이 프로세스(러너 부모)에는 적용되지 않는다
+  appendSetupPreload();
+
+  // 5) 직렬 실행 (모든 파일이 kbo_test 하나를 공유)
   run({ files, concurrency: 1 })
     .on("test:fail", () => {
       process.exitCode = 1;

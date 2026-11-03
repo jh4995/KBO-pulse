@@ -1,17 +1,10 @@
 // ──────────────────────────────────────────────
 // PREP-0 스모크: createApp 으로 가져온 앱의 헬스체크 · 404 · 포트 미개방
 // ──────────────────────────────────────────────
-require("./helpers/env").prepareTestEnv();
-
-const { test, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
 const { createApp } = require("../src/createApp");
-const { closeConnections } = require("./helpers/teardown");
-
-after(async () => {
-  await closeConnections();
-});
 
 /**
  * 현재 열려 있는 TCP 서버 핸들 수
