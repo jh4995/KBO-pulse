@@ -1,0 +1,36 @@
+# ============================================================
+# PREP-2 — 측정용 override 구성 (docker-compose.yml 위에 얹는다)
+# ============================================================
+# perf/scripts/compose.sh 로만 실행한다 — 사용법 · 환경변수 · 기본값은 perf/README.md §1-1.
+# 바꾸는 것: postgres 설정 전달(-c → 설정 파일), postgres · app-1 · app-2 · redis 자원 제한(스왑 없음).
+# 그 밖의 항목(redis command 포함)과 nginx · prometheus · grafana 는 건드리지 않는다.
+# 상대 경로는 --project-directory(저장소 루트) 기준이다.
+# ============================================================
+
+services:
+  app-1:
+    cpus: ${APP_CPUS:-1}
+    mem_limit: ${APP_MEM:-512m}
+    memswap_limit: ${APP_MEM:-512m}
+
+  app-2:
+    cpus: ${APP_CPUS:-1}
+    mem_limit: ${APP_MEM:-512m}
+    memswap_limit: ${APP_MEM:-512m}
+
+  # command(--maxmemory 256mb 등)는 1학기 그대로 둔다 — ④ 실험군 설정
+  redis:
+    cpus: ${REDIS_CPUS:-1}
+    mem_limit: ${REDIS_MEM:-512m}
+    memswap_limit: ${REDIS_MEM:-512m}
+
+  # 커맨드라인에는 설정 파일 위치(config_file) 하나만 남긴다. include 순서는 perf/pg/entry/postgresql.conf
+  postgres:
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - ./perf/pg/entry/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./perf/pg/base.conf:/etc/postgresql/base.conf:ro
+      - ./perf/pg/${PG_CONF:-base}.conf:/etc/postgresql/exp/${PG_CONF:-base}.conf:ro
+    cpus: ${PG_CPUS:-2}
+    mem_limit: ${PG_MEM:-2g}
+    memswap_limit: ${PG_MEM:-2g}
