@@ -167,8 +167,8 @@ wait_apps() {
   local deadline=$((SECONDS + APP_WAIT)) seen1=0 seen2=0 resp status inst
   while [ "$SECONDS" -lt "$deadline" ]; do
     resp="$(curl -s -i --max-time 5 "$APP_URL/check/db" 2>/dev/null | tr -d '\r' || true)"
-    status="$(printf '%s\n' "$resp" | head -n 1 | awk '{print $2}')"
-    inst="$(printf '%s' "$resp" | grep -oE '"instance":"[^"]*"' | head -n 1 | sed 's/.*:"\(.*\)"/\1/')"
+    status="$(printf '%s\n' "$resp" | head -n 1 | awk '{print $2}' || true)"
+    inst="$(printf '%s' "$resp" | grep -oE '"instance":"[^"]*"' | head -n 1 | sed 's/.*:"\(.*\)"/\1/' || true)"
     if [ "$status" = "200" ]; then
       [ "$inst" = "app-1" ] && seen1=1
       [ "$inst" = "app-2" ] && seen2=1
@@ -184,8 +184,8 @@ check_db_6() {
   local statuses=() instances=() okcount=0 resp status inst i
   for i in 1 2 3 4 5 6; do
     resp="$(curl -s -i --max-time 10 "$APP_URL/check/db" 2>/dev/null | tr -d '\r' || true)"
-    status="$(printf '%s\n' "$resp" | head -n 1 | awk '{print $2}')"
-    inst="$(printf '%s' "$resp" | grep -oE '"instance":"[^"]*"' | head -n 1 | sed 's/.*:"\(.*\)"/\1/')"
+    status="$(printf '%s\n' "$resp" | head -n 1 | awk '{print $2}' || true)"
+    inst="$(printf '%s' "$resp" | grep -oE '"instance":"[^"]*"' | head -n 1 | sed 's/.*:"\(.*\)"/\1/' || true)"
     statuses+=("${status:-없음}")
     instances+=("${inst:-없음}")
     printf '%s' "$resp" | grep -qF '"status":"ok"' && okcount=$((okcount + 1))
