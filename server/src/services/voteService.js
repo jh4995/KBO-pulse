@@ -115,6 +115,10 @@ async function castVote(gameId, playerId, userId) {
 
 /**
  * [대조군] DB만 사용하는 투표 처리
+ *
+ * checkDuplicate → insertVote 사이의 경쟁 구간에서 다른 요청이 먼저 커밋하면
+ * insertVote 가 UNIQUE(uidx_user_game) 위반(23505)을 낸다 — 이때만 순차 중복과 같은 409 로 바꾼다.
+ * 그 밖의 에러는 그대로 던진다. 추가 쿼리는 보내지 않는다 (투표 1건당 쿼리 2개 유지).
  */
 async function castVoteDB(gameId, playerId, userId) {
   const isDuplicate = await voteModel.checkDuplicate(gameId, userId);
@@ -125,7 +129,19 @@ async function castVoteDB(gameId, playerId, userId) {
     throw err;
   }
 
-  const row = await voteModel.insertVote(gameId, playerId, userId);
+  let row;
+  try {
+    row = await voteModel.insertVote(gameId, playerId, userId);
+  } catch (insertErr) {
+    // 경쟁 구간의 중복 투표 (user_id, game_id UNIQUE 위반)
+    if (insertErr.code === "23505" && insertErr.constraint === "uidx_user_game") {
+      const err = new Error("이미 이 경기에 투표하셨습니다");
+      err.status = 409;
+      err.code = "DUPLICATE_VOTE";
+      throw err;
+    }
+    throw insertErr;
+  }
 
   return {
     voteId: row.vote_id,
