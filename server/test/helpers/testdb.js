@@ -52,4 +52,4 @@ async function recreateTestDb() {
   }
 }
 
-module.exports = { SCHEMA_PATH, recreateTestDb };
+module.exports = { SCHEMA_PATH, clientFor, recreateTestDb };
