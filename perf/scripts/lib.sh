@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────
-# PREP-3 — perf 스크립트 · 인수 검사 공용 함수 (source 전용)
+# PREP-3 · PREP-4 — perf 스크립트 · 인수 검사 공용 함수 (source 전용)
 #
 # 사용법:  source "<저장소>/perf/scripts/lib.sh"
 #          (호출하는 스크립트가 set -euo pipefail 을 건다 — 이 파일은 셸 옵션을 바꾸지 않는다)
-# 사용처:  PREP-3 의 새 스크립트(build_template.sh · reset_db.sh)와 새 인수 검사(perf/checks/prep3_*.sh)만.
+# 사용처:  PREP-3 이후의 새 스크립트(build_template.sh · reset_db.sh · run_experiment.sh)와
+#          새 인수 검사(perf/checks/prep3_*.sh · prep4_*.sh)만.
 #          이미 수용된 perf/checks/prep0~2_*.sh 는 이 파일을 쓰지 않는다 (PREP-3 오케스트레이션 결정).
 # 환경변수 (기본값):
 #   PG_USER=kbo_user                컨테이너 안 psql 사용자
@@ -13,16 +14,17 @@
 #   TEMPLATE_DB=kbo_perf_template   리셋 원본 템플릿 DB
 #   SNAPSHOT_DB=kbo_s1_snapshot     1학기 kbo_db 복제본
 # 호출자가 정하는 변수:
-#   WORK_DIR   run_compose_sh · rc_of · err_of 가 <이름>.rc / <이름>.err 를 두는 임시 디렉터리
+#   WORK_DIR   rc_of · err_of 가 읽는 <이름>.rc / <이름>.err 의 임시 디렉터리 (인수 검사)
 #
 # 함수:
 #   pass / fail / FAILED_ROWS        인수 검사 행 판정 출력
+#   rc_of / err_of                   인수 검사가 남긴 실행 결과 파일 읽기
 #   psql_q <db> <sql>                컨테이너 안 psql — 결과만, 실패하면 "ERR:<메시지>"
 #   db_exists <name>                 pg_database 에 있으면 1, 없으면 0
-#   run_compose_sh / rc_of / err_of  compose.sh 실행 (자원 제한 · PG_CONF 환경변수 정리)
 #   wait_apps / check_db_6           두 앱 인스턴스의 /check/db 대기 · 6회 확인
 #   require_no_lock                  측정 lock 이 있으면 exit 2
 #   psql_do <db> <sql>               psql_q + 실패 시 stderr · 반환 1
+#   compose_do <인자...>             저장소 루트에서 compose.sh 실행 (환경변수 그대로)
 #   stop_apps / start_apps / verify_apps   app-1 · app-2 정지 · 시작 · /check/db 확인 (override 구성)
 #   wait_apps_listen                 nginx 를 거치기 전에 두 앱 컨테이너가 listen 할 때까지 대기
 #   restart_stopped_apps             실패 정리 — 이 실행이 멈춘 앱을 다시 띄운다 (판정 없음)
@@ -31,6 +33,18 @@
 #   expand_seed / print_fingerprints seed_perf.sql include 펼침 · 템플릿 지문 출력
 #   build_template_db                시드로 템플릿 DB 생성 (이미 있으면 거부)
 #   drop_unfinished_template         빌드 실패 시 이번 빌드가 만든 미완성 템플릿만 정리
+#   (PREP-4 측정 실행 — run_experiment.sh)
+#   valid_id <이름>                  실험 · 기준 ID 이름 규칙 (compose.sh 의 PG_CONF 규칙과 같다)
+#   acquire_lock / release_lock      측정 lock 원자 생성 · 이 실행이 만든 lock 만 삭제
+#   resolve_applies <기준ID> <ID>    기준 목록 + 이번 ID 적용물 풀기 (위치 · 존재 · 이중 적용 · conf 수 검사)
+#   watch_status                     감시 경로의 커밋 안 된 변경 (git status --porcelain)
+#   make_stamp_dir <상위 디렉터리>   UTC 스탬프 폴더를 -p 없이 만든다 (이미 있으면 거부)
+#   psql_stdin <db> [psql 옵션...]   stdin 의 SQL 을 컨테이너 psql 한 세션으로 실행
+#   apps_db_direct                   두 앱 컨테이너 안에서 /check/db 직접 확인 ("ok" | "ng:…")
+#   start_samplers / stop_samplers   wait_event 1초 · docker stats 샘플러 (정지 플래그 파일 방식)
+#   kill_sampler_sessions            남은 샘플러 세션(application_name=perf_sampler) 정리
+#   now_iso                          UTC 시각 (밀리초, ISO 8601)
+#   json_str / json_str_or_null / json_lines   JSON 문자열 · 빈 값이면 null · 문자열 배열 (jq 없이)
 # ──────────────────────────────────────────────
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -54,7 +68,7 @@ MEASURE_DB="kbo_db"
 # app-1 · app-2 의 컨테이너 이름 (docker-compose.yml container_name)
 APP_CONTAINERS=(kbo-app-1 kbo-app-2)
 
-# compose.sh 호출 전에 지우는 환경변수 (PG_CONF + 자원 제한 6개)
+# 인수 검사가 스크립트를 부르기 전에 지우는 환경변수 (PG_CONF + 자원 제한 6개)
 CLEAR_VARS=(PG_CONF PG_CPUS PG_MEM APP_CPUS APP_MEM REDIS_CPUS REDIS_MEM)
 
 # ──────────────────────────────────────────────
@@ -74,30 +88,14 @@ fail() {
 }
 
 # ──────────────────────────────────────────────
-# compose.sh 실행 — 출처: perf/checks/prep2_pg_runtime.sh
+# 인수 검사의 실행 결과 파일 — 출처: perf/checks/prep2_pg_runtime.sh
+# (검사가 WORK_DIR 에 <이름>.rc / <이름>.err 를 남기고 읽는다)
 # ──────────────────────────────────────────────
 
-# run_compose_sh <이름> [env 할당...] -- <compose.sh 인자...>
-#   CLEAR_VARS 를 지운 뒤 할당한 값만 넣어 `bash perf/scripts/compose.sh …` 를 실행한다.
-#   stdout+stderr → $WORK_DIR/<이름>.err, 종료 코드 → <이름>.rc (이 함수는 실패를 돌려주지 않는다)
-run_compose_sh() {
-  local name="$1"; shift
-  local assigns=()
-  while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do assigns+=("$1"); shift; done
-  shift
-  local unset_args=()
-  local v
-  for v in "${CLEAR_VARS[@]}"; do unset_args+=("-u" "$v"); done
-  local rc=0
-  (cd "$ROOT_DIR" && env "${unset_args[@]}" ${assigns[@]+"${assigns[@]}"} bash "$COMPOSE_SH" "$@") \
-    >"${WORK_DIR:?WORK_DIR 가 정해지지 않았다}/$name.err" 2>&1 || rc=$?
-  echo "$rc" >"$WORK_DIR/$name.rc"
-}
-
-# rc_of <이름> — run_compose_sh 의 종료 코드
+# rc_of <이름> — 검사가 남긴 <이름>.rc (종료 코드)
 rc_of() { cat "${WORK_DIR:?WORK_DIR 가 정해지지 않았다}/$1.rc"; }
 
-# err_of <이름> — run_compose_sh 출력의 마지막 5줄 (한 줄, 240자)
+# err_of <이름> — 검사가 남긴 <이름>.err 의 마지막 5줄 (한 줄, 240자)
 err_of() { tr -d '\r' <"${WORK_DIR:?WORK_DIR 가 정해지지 않았다}/$1.err" | tail -5 | tr '\n' ' ' | cut -c1-240; }
 
 # ──────────────────────────────────────────────
@@ -197,9 +195,15 @@ psql_do() {
   printf '%s' "$out"
 }
 
+# compose_do <compose.sh 인자...> — 저장소 루트에서 override 구성 compose.sh 를 실행한다 (출력은 stderr).
+#   PG_CONF · 자원 제한 · REDIS_ENABLED 는 호출한 셸의 환경 그대로 넘어간다
+compose_do() {
+  (cd "$ROOT_DIR" && bash "$COMPOSE_SH" "$@") >&2
+}
+
 # compose_app <하위 명령> — override 구성으로 app-1 · app-2 에 stop / start 를 실행한다 (출력은 stderr)
 compose_app() {
-  (cd "$ROOT_DIR" && bash "$COMPOSE_SH" "$1" app-1 app-2) >&2
+  compose_do "$1" app-1 app-2
 }
 
 # stop_apps — app-1 · app-2 를 멈춘다 (측정 DB 연결을 끊기 위해). 이미 멈췄으면 아무것도 하지 않는다
@@ -392,4 +396,240 @@ drop_unfinished_template() {
     echo "[정리] 빌드가 끝나지 않은 $TEMPLATE_DB 를 지운다" >&2
     psql_q postgres "DROP DATABASE IF EXISTS $TEMPLATE_DB WITH (FORCE)" >/dev/null
   fi
+}
+
+# ──────────────────────────────────────────────
+# 측정 실행 (PREP-4) — perf/scripts/run_experiment.sh 가 쓴다
+# - 거부 사유는 stderr 에 내고 0 이 아닌 값을 돌려준다 (호출하는 쪽이 exit 한다)
+# ──────────────────────────────────────────────
+
+# 실험 ID · 기준 ID · 적용물 이름 규칙 (compose.sh 의 PG_CONF 규칙과 같다 — 경로 구분자 · 앞 '.' 금지)
+NAME_RE='[A-Za-z0-9_][A-Za-z0-9_.-]*'
+ID_RE="^${NAME_RE}\$"
+# 기준 목록 항목으로 허용하는 위치 (perf/ 기준 경로)
+APPLY_CONF_RE="^pg/${NAME_RE}\\.conf\$"
+APPLY_SQL_RE="^sql/experiments/${NAME_RE}\\.sql\$"
+# 커밋 안 된 변경이 있으면 본 측정을 거부하는 경로 (PREP-4 오케 결정 3)
+WATCH_PATHS=(server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml)
+# wait_event 샘플러 세션의 application_name — postgres DB 에 붙으므로 pgss 덤프(kbo_db dbid)에서 빠진다
+SAMPLER_APP="perf_sampler"
+# docker stats 샘플 대상
+STATS_CONTAINERS=(kbo-postgres kbo-app-1 kbo-app-2 kbo-redis kbo-nginx)
+
+# 이 실행이 만든 lock 의 내용 (비어 있으면 이 실행은 lock 을 갖고 있지 않다)
+LOCK_TOKEN=""
+# 샘플러 상태 (stop_samplers 가 정리한다)
+SAMPLER_DIR=""
+SAMPLER_PIDS=()
+
+# valid_id <이름> — 이름 규칙에 맞으면 0
+valid_id() { [[ "$1" =~ $ID_RE ]]; }
+
+# acquire_lock <내용> — LOCK_FILE 을 원자적으로 만든다 (noclobber = O_EXCL 생성 — 동시에 시작해도 하나만 성공).
+#   이미 있으면 stderr 에 그 내용을 알리고 1. 성공하면 LOCK_TOKEN=<내용> (비어 있지 않아야 한다)
+acquire_lock() {
+  if ( set -o noclobber; printf '%s\n' "$1" >"$LOCK_FILE" ) 2>/dev/null; then
+    LOCK_TOKEN="$1"
+    return 0
+  fi
+  echo "측정 lock perf/.experiment.lock 이 이미 있다 — 다른 측정이 진행 중이거나 남은 lock 이다 (내용: $(tr -d '\r' <"$LOCK_FILE" 2>/dev/null | head -c 200 | tr '\n' ' '))" >&2
+  echo "시작하지 않는다. 진행 중인 측정이 없음을 확인한 뒤에만 사용자가 직접 지운다" >&2
+  return 1
+}
+
+# release_lock — 이 실행이 만든 lock (내용이 LOCK_TOKEN 그대로) 만 지운다. 다른 실행의 lock 은 건드리지 않는다
+release_lock() {
+  if [ -n "$LOCK_TOKEN" ] && [ -f "$LOCK_FILE" ] \
+     && [ "$(tr -d '\r' <"$LOCK_FILE" 2>/dev/null)" = "$LOCK_TOKEN" ]; then
+    rm -f -- "$LOCK_FILE"
+  fi
+  LOCK_TOKEN=""
+}
+
+# resolve_applies <기준ID> <ID> — perf/bases/<기준ID>.list 의 항목(적용 순서) 뒤에 이번 ID 의 적용물
+#   (perf/pg/<ID>.conf → perf/sql/experiments/<ID>.sql 중 있는 것)을 붙여 "<perf/ 기준 경로>|<conf|sql>|<base|id>" 줄로 출력한다.
+#   목록은 한 줄에 하나, CR · 앞뒤 공백 · 빈 줄을 무시한다. 거부(stderr, 1): 목록 없음 · 허용 위치 밖 항목 ·
+#   항목 파일 없음 · 같은 적용물이 두 번(이중 적용) · conf 가 2개 이상 (PG_CONF 는 하나만 고를 수 있다)
+#   호출하는 쪽은 반환값이 0 일 때만 출력을 쓴다 (검사하면서 바로 출력한다)
+resolve_applies() {
+  local base="$1" id="$2" list="perf/bases/$1.list" line p i kind
+  local items=() sources=() confs=()
+  local -A seen=()
+  if [ ! -f "$ROOT_DIR/$list" ]; then
+    echo "기준 목록 $list 가 없다 — --base $base 를 쓸 수 없다 (빈 파일 = 아무것도 얹지 않은 기준)" >&2
+    return 1
+  fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line//$'\r'/}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [ -n "$line" ] || continue
+    items+=("$line")
+    sources+=(base)
+  done <"$ROOT_DIR/$list"
+  if [ -f "$ROOT_DIR/perf/pg/$id.conf" ]; then items+=("pg/$id.conf"); sources+=(id); fi
+  if [ -f "$ROOT_DIR/perf/sql/experiments/$id.sql" ]; then items+=("sql/experiments/$id.sql"); sources+=(id); fi
+
+  for i in "${!items[@]}"; do
+    p="${items[$i]}"
+    if [[ "$p" =~ $APPLY_CONF_RE ]]; then
+      kind=conf
+      confs+=("$p")
+    elif [[ "$p" =~ $APPLY_SQL_RE ]]; then
+      kind=sql
+    else
+      echo "기준 목록 $list 의 항목 '$p' 는 허용 위치 밖이다 (pg/<이름>.conf 또는 sql/experiments/<이름>.sql 만)" >&2
+      return 1
+    fi
+    if [ ! -f "$ROOT_DIR/perf/$p" ]; then
+      echo "기준 목록 $list 의 항목 파일 perf/$p 가 없다" >&2
+      return 1
+    fi
+    if [ -n "${seen[$p]:-}" ]; then
+      echo "적용물 $p 가 두 번 있다 (이중 적용 — 기준 목록 $list 와 이번 ID $id 의 적용물을 합친 목록)" >&2
+      return 1
+    fi
+    seen[$p]=1
+    printf '%s|%s|%s\n' "$p" "$kind" "${sources[$i]}"
+  done
+  if [ "${#confs[@]}" -ge 2 ]; then
+    echo "PG 설정(conf)은 하나만 고를 수 있다 — 기준 목록 $list 와 이번 ID $id 를 합쳐 ${#confs[@]}개: ${confs[*]}" >&2
+    return 1
+  fi
+}
+
+# watch_status — 감시 경로(WATCH_PATHS)의 git status --porcelain (untracked 는 파일 단위). 깨끗하면 빈 출력
+watch_status() {
+  git -C "$ROOT_DIR" status --porcelain --untracked-files=all -- "${WATCH_PATHS[@]}" | tr -d '\r'
+}
+
+# make_stamp_dir <저장소 기준 상위 디렉터리> — 상위는 만들고(-p), 그 아래 UTC 스탬프(YYYYMMDDTHHMMSSZ) 폴더는
+#   -p 없이 만든다 — 이미 있으면 기존 산출물을 덮어쓰지 않도록 stderr 에 알리고 1. 성공하면 저장소 기준 경로를 출력
+make_stamp_dir() {
+  local parent="$1" stamp
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+  mkdir -p -- "$ROOT_DIR/$parent" || return 1
+  if ! mkdir -- "$ROOT_DIR/$parent/$stamp" 2>/dev/null; then
+    echo "결과 폴더 $parent/$stamp 를 만들 수 없다 (이미 있음) — 기존 산출물을 덮어쓰지 않는다. 잠시 뒤 다시 실행한다" >&2
+    return 1
+  fi
+  printf '%s' "$parent/$stamp"
+}
+
+# psql_stdin <db> [psql 옵션...] — stdin 의 SQL 을 컨테이너 psql 한 세션으로 실행한다 (ON_ERROR_STOP, psqlrc 무시).
+#   결과는 stdout, 오류는 stderr 그대로. 파일 경로를 docker 인자로 넘기지 않는다 (Git Bash 경로 변환 회피)
+psql_stdin() {
+  local db="$1"
+  shift
+  (cd "$ROOT_DIR" && docker compose exec -T postgres psql -X -q -v ON_ERROR_STOP=1 -U "$PG_USER" -d "$db" "$@")
+}
+
+# apps_db_direct — 두 앱 컨테이너 안에서 /check/db 를 직접 본다 (nginx 라운드로빈에 기대지 않는다).
+#   둘 다 "status":"ok" 면 "ok", 아니면 "ng:<앱>=<응답 앞부분> …". wget 출력은 -O - 로 받는다 (wait_apps_listen 참고)
+apps_db_direct() {
+  local c out bad=""
+  for c in "${APP_CONTAINERS[@]}"; do
+    out="$(docker exec "$c" wget -q -T 5 -O - http://127.0.0.1:3000/check/db 2>&1 | tr -d '\r\n' | cut -c1-160 || true)"
+    case "$out" in
+      *'"status":"ok"'*) ;;
+      *) bad="$bad ${c#kbo-}=${out:-응답 없음}" ;;
+    esac
+  done
+  if [ -z "$bad" ]; then printf 'ok'; else printf 'ng:%s' "${bad# }"; fi
+}
+
+# wait_event 1초 샘플 — 한 줄 SQL (샘플 시각 = 문장 시작 시각, 같은 샘플의 행은 같은 ts)
+WAIT_EVENT_HEADER="ts,pid,backend_type,datname,application_name,state,wait_event_type,wait_event,query_id,query"
+WAIT_EVENT_SQL="SELECT to_char(statement_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS ts, pid, backend_type, datname, application_name, state, wait_event_type, wait_event, query_id, left(regexp_replace(query, '\\s+', ' ', 'g'), 200) AS query FROM pg_stat_activity WHERE pid <> pg_backend_pid();"
+DOCKER_STATS_HEADER="ts,name,cpu_perc,mem_usage,mem_perc,net_io,block_io,pids"
+
+# start_samplers <저장소 기준 회차 디렉터리> — 백그라운드 샘플러 2개를 띄운다 (정지 플래그 파일이 생길 때까지).
+#   wait_events.csv : 1초마다 위 SQL 을 psql 한 세션(postgres DB, application_name=SAMPLER_APP)의 stdin 으로 흘린다.
+#                     플래그가 생기면 stdin 이 닫혀(EOF) psql 이 끝난다. 결과는 호스트에서 파일로 쓴다
+#   docker_stats.csv: docker stats --no-stream 반복, 줄마다 UTC 샘플 시각 (BlockIO 포함)
+#   두 루프 모두 플래그를 보기 전에 한 번은 샘플한다
+start_samplers() {
+  local dir="$ROOT_DIR/$1" flag
+  SAMPLER_DIR="$(mktemp -d)"
+  flag="$SAMPLER_DIR/stop"
+  # 예비 정리 — 이전 실행이 남긴 샘플러 세션
+  kill_sampler_sessions
+  printf '%s\n' "$WAIT_EVENT_HEADER" >"$dir/wait_events.csv"
+  printf '%s\n' "$DOCKER_STATS_HEADER" >"$dir/docker_stats.csv"
+  (
+    while :; do
+      printf '%s\n' "$WAIT_EVENT_SQL"
+      [ ! -e "$flag" ] || break
+      sleep 1
+    done
+  ) | psql_stdin "dbname=postgres application_name=$SAMPLER_APP" -t --csv \
+    | tr -d '\r' | sed '/^$/d' >>"$dir/wait_events.csv" &
+  SAMPLER_PIDS+=("$!")
+  # docker stats --no-stream 은 한 번에 1~2초 걸린다 — 사이에 1초를 쉬어 측정 중 docker CLI 를 쉬지 않고 띄우지 않는다
+  (
+    while :; do
+      ts="$(now_iso)"
+      docker stats --no-stream \
+        --format '{{.Name}},{{.CPUPerc}},{{.MemUsage}},{{.MemPerc}},{{.NetIO}},{{.BlockIO}},{{.PIDs}}' \
+        "${STATS_CONTAINERS[@]}" 2>/dev/null | tr -d '\r' | awk -v ts="$ts" 'NF { print ts "," $0 }' || true
+      [ ! -e "$flag" ] || break
+      sleep 1
+    done
+  ) >>"$dir/docker_stats.csv" &
+  SAMPLER_PIDS+=("$!")
+}
+
+# stop_samplers — 플래그를 만들고 샘플러가 끝나기를 기다린다 (최대 30초, 넘으면 kill).
+#   남은 샘플러 세션은 서버 쪽에서 끝낸다. 샘플러가 없으면 아무것도 하지 않는다 (여러 번 불러도 된다)
+stop_samplers() {
+  local p deadline
+  [ -n "$SAMPLER_DIR" ] || return 0
+  : >"$SAMPLER_DIR/stop"
+  deadline=$((SECONDS + 30))
+  for p in ${SAMPLER_PIDS[@]+"${SAMPLER_PIDS[@]}"}; do
+    while kill -0 "$p" 2>/dev/null && [ "$SECONDS" -lt "$deadline" ]; do sleep 0.2; done
+    kill "$p" 2>/dev/null || true
+    wait "$p" 2>/dev/null || true
+  done
+  SAMPLER_PIDS=()
+  kill_sampler_sessions
+  rm -rf -- "$SAMPLER_DIR"
+  SAMPLER_DIR=""
+}
+
+# kill_sampler_sessions — application_name=SAMPLER_APP 인 세션을 서버 쪽에서 끝낸다 (판정 없음)
+kill_sampler_sessions() {
+  psql_q postgres "SELECT COUNT(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE application_name = '$SAMPLER_APP'" >/dev/null
+}
+
+# now_iso — 지금 UTC 시각 (밀리초, ISO 8601) — manifest · docker_stats.csv 의 시각 형식
+now_iso() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
+
+# json_str <문자열> — JSON 문자열 리터럴 (\ " 줄바꿈 · CR · 탭 이스케이프, 그 밖의 제어 문자 제거)
+json_str() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  s="${s//[$'\001'-$'\037']/}"
+  printf '"%s"' "$s"
+}
+
+# json_str_or_null <문자열> — 비어 있으면 null, 아니면 json_str
+json_str_or_null() {
+  if [ -n "$1" ]; then json_str "$1"; else printf 'null'; fi
+}
+
+# json_lines — stdin 의 줄(CR 제거, 빈 줄 제외)을 JSON 문자열 배열로
+json_lines() {
+  local line out="" sep=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line//$'\r'/}"
+    [ -n "$line" ] || continue
+    out="$out$sep$(json_str "$line")"
+    sep=","
+  done
+  printf '[%s]' "$out"
 }
