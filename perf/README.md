@@ -141,7 +141,9 @@ Redis `FLUSHALL` → manifest(running) → `pg_stat_statements_reset()` → 워�
 회차 ×3: 두 앱 health → `pg_stat_statements_reset()` · `pg_stat_reset_shared('io')` → 샘플러 시작 → k6 → 샘플러 정지 → pgss · pg_stat_io 덤프 → 두 앱 health →
 EXPLAIN → manifest(completed).
 모니터링은 리셋 **뒤에** 멈춘다 — 리셋이 앱을 stop/start 할 때 비워진 IP 를 앱이 받으면 nginx(시작 때 한 번만 이름을 푼다)가 옛 IP 로 보내 리셋 확인이 502 로 실패한다.
-회차 전후 health 가 ok 가 아니거나 k6 exit ≠ 0 이면 그 회차를 `runs[].valid=false` 로 남기고(경고 출력) 다음 회차를 계속한다.
+회차 전후 health 가 ok 가 아니거나 k6 exit ≠ 0 이거나 랭킹 응답 실패율(그 회차 `k6_summary.json` 의 `ranking_failed.rate`)이
+`MAX_FAIL_RATE`(0.01 — experiment-protocol §4 "실패율 ≤ 1%")를 넘으면 — 요약이 없거나 값이 없어도 — 그 회차를 `runs[].valid=false` 로 남기고 다음 회차를 계속한다.
+무효 회차가 있어도 exit 0 이고, 끝에 stderr 로 `무효 회차` 경고를 출력한다 (ranking.js 에 thresholds 가 없어 응답이 전부 실패해도 k6 는 exit 0 이다).
 
 **끝나거나 실패하면** (trap) 샘플러 정리 → (실패면) 리셋 중 멈춘 앱 시작 · manifest `status=failed`(+ `failed_step`) → 멈춘 prometheus · grafana 다시 시작 → **이 실행이 만든** lock 만 삭제.
 측정 중에는 `perf/.experiment.lock` 이 있다 — 그동안 인수 검사 · `npm test` 를 돌리지 않는다.
@@ -177,7 +179,9 @@ git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty
 데이터: `votes_indexes[{name, definition, size_bytes}]`(DDL 적용 뒤) · `votes_1561_after_reset` · `reset{template, strategy:"WAL_LOG", seconds}` /
 환경: `images{postgres, redis, nginx, app-1, app-2: {ref, id, repo_digests}}` · `resources{PG_CPUS … REDIS_MEM(null = compose 기본값), inspect{컨테이너: nano_cpus, memory, memory_swap}}` · `k6_version` ·
 `redis_enabled{requested, app_env{app-1, app-2}, init_log{app-1, app-2: 'Vote 초기화 완료' 횟수}}` · `redis_flushall` · `apps_started_at` · `postgres_started_at` · `running_containers`(측정 직전 `docker ps`) · `monitoring_stopped` /
-회차: `runs[{n, started_at, ended_at, k6_exit, health_before, health_after, valid}]` (health = 두 앱 컨테이너 안 `/check/db`, "ok" 또는 "ng:…").
+회차: `runs[{n, started_at, ended_at, k6_exit, ranking_failed_rate, health_before, health_after, valid}]` (health = 두 앱 컨테이너 안 `/check/db`, "ok" 또는 "ng:…";
+`ranking_failed_rate` = 그 회차 k6 요약의 `ranking_failed.rate`, 요약 · 값이 없으면 null;
+`valid` = health 전후 ok · `k6_exit` 0 · `ranking_failed_rate` ≤ 0.01 — null 이면 false).
 
 `perf/k6/ranking.js` 를 직접 돌릴 때: `k6 run -e SMOKE=1 [-e VUS=… -e DURATION=… -e URL=… -e SUMMARY_PATH=<저장소 기준 상대 경로>] perf/k6/ranking.js`
 (`SMOKE=1` 이면 기본값이 10 VU · 10초). 응답 검사: HTTP 200 · `success=true` · `data` 가 비어 있지 않은 배열이고 URL 의 limit 이하 ·

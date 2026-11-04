@@ -39,6 +39,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 RUNS=3
+# 회차 유효 기준 — 랭킹 응답 실패율(k6 요약 ranking_failed.rate) 상한 (experiment-protocol §4 유효성: 실패율 ≤ 1%)
+MAX_FAIL_RATE=0.01
 RANKING_JS="perf/k6/ranking.js"
 SNAPSHOT_SQL="perf/sql/snapshot_stats.sql"
 EXPLAIN_SQL="perf/sql/explain_ranking.sql"
@@ -96,6 +98,29 @@ run_k6() {
   if [ -n "$P_URL" ]; then args+=(-e "URL=$P_URL"); fi
   if [ -n "${2:-}" ]; then args+=(-e "SUMMARY_PATH=$2"); fi
   (cd "$ROOT_DIR" && MSYS_NO_PATHCONV=1 k6 "${args[@]}" "$RANKING_JS")
+}
+
+# failed_rate_of <k6 요약 경로> — 요약의 ranking_failed.rate (ranking.js 의 2칸 들여쓴 JSON).
+#   요약이 없거나 값이 숫자가 아니면(null 등) 빈 값
+failed_rate_of() {
+  [ -f "$1" ] || return 0
+  awk '
+    { sub(/\r$/, "") }
+    /^ *"ranking_failed": *\{/ { inside = 1; next }
+    inside && /^ *\}/ { exit }
+    inside && /^ *"rate": / {
+      v = $0
+      sub(/^ *"rate": */, "", v)
+      sub(/ *,? *$/, "", v)
+      if (v ~ /^-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$/) print v
+      exit
+    }
+  ' "$1"
+}
+
+# within_fail_rate <실패율> — 실패율 ≤ MAX_FAIL_RATE 이면 0 (비교는 여기 한 곳)
+within_fail_rate() {
+  awk -v r="$1" -v max="$MAX_FAIL_RATE" 'BEGIN { exit !(r + 0 <= max + 0) }'
 }
 
 # images_json — 컨테이너별 이미지 {ref, id, repo_digests}
@@ -496,14 +521,21 @@ for n in $(seq 1 "$RUNS"); do
   psql_stdin "$MEASURE_DB" --csv <"$ROOT_DIR/$SNAPSHOT_SQL" >"$ROOT_DIR/$RUN_DIR/pgss.csv" || die "회차 $n pg_stat_statements 덤프 실패"
   printf '%s\n' "$PG_STAT_IO_SQL" | psql_stdin "$MEASURE_DB" --csv >"$ROOT_DIR/$RUN_DIR/pg_stat_io.csv" || die "회차 $n pg_stat_io 덤프 실패"
   H_AFTER="$(apps_db_direct)"
+  FAIL_RATE="$(failed_rate_of "$ROOT_DIR/$RUN_DIR/k6_summary.json")"
   VALID=false
-  if [ "$H_BEFORE" = "ok" ] && [ "$H_AFTER" = "ok" ] && [ "$K6RC" = "0" ]; then VALID=true; else INVALID_RUNS="$INVALID_RUNS $n"; fi
+  # 유효 = health 전후 ok · k6 exit 0 · 실패율이 있고 MAX_FAIL_RATE 이하 (요약 · 값이 없으면 무효)
+  if [ "$H_BEFORE" = "ok" ] && [ "$H_AFTER" = "ok" ] && [ "$K6RC" = "0" ] \
+    && [ -n "$FAIL_RATE" ] && within_fail_rate "$FAIL_RATE"; then
+    VALID=true
+  else
+    INVALID_RUNS="$INVALID_RUNS $n"
+  fi
   if [ -z "$PARAM_URL" ] && [ -f "$ROOT_DIR/$RUN_DIR/k6_summary.json" ]; then
     PARAM_URL="$(sed -n 's/^ *"url": *"\(.*\)",*$/\1/p' "$ROOT_DIR/$RUN_DIR/k6_summary.json" | head -n 1 || true)"
   fi
-  RUNS_JSON="$RUNS_JSON${RUNS_JSON:+, }{\"n\": $n, \"started_at\": $(json_str "$R_START"), \"ended_at\": $(json_str "$R_END"), \"k6_exit\": $K6RC, \"health_before\": $(json_str "$H_BEFORE"), \"health_after\": $(json_str "$H_AFTER"), \"valid\": $VALID}"
+  RUNS_JSON="$RUNS_JSON${RUNS_JSON:+, }{\"n\": $n, \"started_at\": $(json_str "$R_START"), \"ended_at\": $(json_str "$R_END"), \"k6_exit\": $K6RC, \"ranking_failed_rate\": ${FAIL_RATE:-null}, \"health_before\": $(json_str "$H_BEFORE"), \"health_after\": $(json_str "$H_AFTER"), \"valid\": $VALID}"
   write_manifest
-  echo "[회차 $n] k6 exit=$K6RC · health $H_BEFORE → $H_AFTER · valid=$VALID"
+  echo "[회차 $n] k6 exit=$K6RC · ranking_failed_rate=${FAIL_RATE:-null} · health $H_BEFORE → $H_AFTER · valid=$VALID"
 done
 
 # ──────────────────────────────────────────────
@@ -518,6 +550,6 @@ ENDED_AT="$(now_iso)"
 write_manifest
 echo "[완료] $OUT_DIR"
 if [ -n "$INVALID_RUNS" ]; then
-  echo "run_experiment: 경고 — 무효 회차:$INVALID_RUNS (manifest runs[].valid=false — health 또는 k6 exit 확인)" >&2
+  echo "run_experiment: 경고 — 무효 회차:$INVALID_RUNS (manifest runs[].valid=false — health · k6 exit · ranking_failed_rate 확인)" >&2
 fi
 exit 0
