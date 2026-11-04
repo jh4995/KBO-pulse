@@ -68,7 +68,13 @@
 #         행 R11a 에서 이 검사가 만든 lock(내용 prep4-check 그대로일 때)만 지운다. 그 밖의 lock 은 건드리지 않는다.
 #         perf/results/_prep4_probe/ 는 검사 시작 때 없었을 때(전제로 확인)만 — 행 R10 의 본 측정이 만들었으면 — 지운다.
 #         R30 폴러가 남아 있으면 멈춘다.
-#         postgres 가 _prep4_probe.conf 를 마운트한 채 남았으면 되돌리는 명령을 경고로 출력한다 (실행하지 않는다).
+#       trap 정리의 맨 끝(모든 판정 뒤) — 환경 복구 (계획 §12-3, 전제 통과 뒤 시작 상태 기록부터 무장):
+#         측정 상태(probe conf · REDIS_ENABLED=false 로 재생성된 앱 · 옛 app IP 를 쥔 nginx)로 남으면 뒤따르는 검사가 실패하므로
+#         PG_CONF=base 로 `bash perf/scripts/compose.sh up -d --wait --force-recreate --no-deps postgres`
+#         → REDIS_ENABLED · PG_CONF · 자원 제한 등을 환경에서 지우고(.env · 기본값) `… up -d --force-recreate --no-deps app-1 app-2`
+#         → `… restart nginx` → 두 앱 확인(컨테이너 안 /health 대기 → nginx 경유 /check/db 6회 app-1 · app-2).
+#         perf/.experiment.lock 이 남아 있으면 건너뛴다. 실패해도 판정 · exit 코드는 바꾸지 않고 경고만 출력한다.
+#         그래도 postgres 가 _prep4_probe.conf 를 마운트한 채 남았으면 되돌리는 명령을 경고로 출력한다 (실행하지 않는다).
 #       이 검사의 임시 파일은 전부 WORK_DIR(mktemp, 저장소 밖)에 둔다.
 # ──────────────────────────────────────────────
 set -euo pipefail
@@ -128,6 +134,31 @@ REDIS_KEY_ARMED=0
 SMOKE_OUT_ARMED=0
 PROBE_MAIN_ARMED=0
 MON_POLL_PID=""
+ENV_RESTORE_ARMED=0
+
+# restore_env — 측정 상태로 남은 컨테이너를 기본 구성으로 되돌린다 (trap 정리 끝, 판정 없음 · 실패는 경고하고 1)
+#   PG_CONF=base 로 postgres 재생성 → .env 값(REDIS_ENABLED 등을 환경에서 지움)으로 app-1 · app-2 재생성 → nginx 재시작
+#   → 두 앱 확인(컨테이너 안 /health 대기 후 nginx 경유 /check/db 6회).
+#   perf/.experiment.lock 이 있으면 다른 측정이 진행 중일 수 있어 아무것도 하지 않는다.
+restore_env() {
+  if [ -e "$LOCK_FILE" ]; then
+    echo "[정리] 경고: $LOCK_FILE 가 있어 환경 복구를 건너뛴다 (측정 중일 수 있음)" >&2
+    return 1
+  fi
+  echo "[정리] 환경 복구 — postgres(PG_CONF=base) · app-1 · app-2(.env 값) 재생성 · nginx 재시작" >&2
+  (
+    for v in "${RUN_CLEAR[@]}"; do unset "$v"; done
+    export PG_CONF=base
+    compose_do up -d --wait --force-recreate --no-deps postgres || { echo "[정리] 경고: postgres 재생성 실패" >&2; exit 1; }
+    compose_do up -d --force-recreate --no-deps app-1 app-2 || { echo "[정리] 경고: app-1 · app-2 재생성 실패" >&2; exit 1; }
+    compose_do restart nginx || { echo "[정리] 경고: nginx 재시작 실패" >&2; exit 1; }
+  ) || return 1
+  wait_apps_listen
+  if ! verify_apps >&2; then
+    echo "[정리] 경고: 복구 뒤 두 앱 확인 실패" >&2
+    return 1
+  fi
+}
 
 # remove_fixtures — 이 검사가 만든 fixture 파일을 지우고, 만든 디렉터리는 비었을 때만 지운다 (여러 번 불러도 된다)
 remove_fixtures() {
@@ -168,6 +199,10 @@ cleanup() {
   if [ "$PROBE_MAIN_ARMED" = "1" ] && [ -e "$ROOT_DIR/$PROBE_MAIN_DIR" ]; then
     echo "[정리] $PROBE_MAIN_DIR 를 지운다 (검사 시작 때 없었다)" >&2
     rm -rf -- "${ROOT_DIR:?}/$PROBE_MAIN_DIR"
+  fi
+  # 환경 복구 — 모든 판정 뒤 (판정 · exit 코드는 바꾸지 않는다, 실패는 경고만)
+  if [ "$ENV_RESTORE_ARMED" = "1" ]; then
+    restore_env || echo "[정리] 경고: 환경 복구가 끝까지 되지 않았다 (판정 · exit 코드는 그대로)" >&2
   fi
   if docker inspect -f '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' kbo-postgres 2>/dev/null | grep -qF "$PROBE_ID.conf"; then
     echo "[정리] 경고: kbo-postgres 가 $FX_CONF 를 마운트한 채 남았다 (fixture 는 지웠다). 되돌리는 명령:" >&2
@@ -754,6 +789,7 @@ OID0="$(db_oid_of "$MEASURE_DB")"
 SMOKE_OUT_ARMED=1
 PROBE_MAIN_ARMED=1   # 전제에서 perf/results/_prep4_probe 가 없음을 확인했다 — 이후 생기면 trap 이 지운다 (계획 §11 R10)
 REDIS_KEY_ARMED=1
+ENV_RESTORE_ARMED=1  # 여기부터 컨테이너를 바꿀 수 있다 — trap 이 끝에서 기본 구성으로 되돌린다 (계획 §12-3)
 SET0="$(docker exec kbo-redis redis-cli SET "$REDIS_KEY" 1 2>&1 | tr -d '\r' || true)"
 echo "[준비] 검사 시작 $(date -u +%Y-%m-%dT%H:%M:%SZ) · HEAD=$HEAD0 · $MEASURE_DB oid=$OID0 · 모니터링: $MON0 · Redis SET $REDIS_KEY=$SET0"
 
@@ -942,10 +978,13 @@ if ( set -o noclobber; printf '%s\n' "$LOCK_MARK" >"$LOCK_FILE" ) 2>/dev/null; t
   state_snap r11a.after
   RC11A="$(rc_of r11a)"
   LOCK11A="$(lock_state)"
+  # 내용은 파일에서 직접 비교한다 — lock_state 는 줄바꿈을 공백으로 바꿔 '있음(prep4-check )' 가 된다 (계획 §12-1)
+  LOCKC11A=""
+  if [ -e "$LOCK_FILE" ]; then LOCKC11A="$(tr -d '\r\n' <"$LOCK_FILE" 2>/dev/null || true)"; fi
   DIFF11A="$(state_diff r11a.before r11a.after 1)"
   NAMED11A=0
   err_has r11a ".experiment.lock" && NAMED11A=1
-  if [ "$RC11A" != "0" ] && [ "$NAMED11A" = "1" ] && [ "$LOCK11A" = "있음($LOCK_MARK)" ] && [ -z "$DIFF11A" ]; then
+  if [ "$RC11A" != "0" ] && [ "$NAMED11A" = "1" ] && [ -e "$LOCK_FILE" ] && [ "$LOCKC11A" = "$LOCK_MARK" ] && [ -z "$DIFF11A" ]; then
     pass R11a "lock(내용 $LOCK_MARK) 있는 채 실행 → exit=$RC11A · stderr 에 '.experiment.lock' · lock 그대로 · 새 폴더 0 · $MEASURE_DB oid 불변"
   else
     fail R11a "lock 이 이미 있으면 시작을 거부하고 그 lock 을 지우지 않는다" \
@@ -973,7 +1012,7 @@ RC12=0
 OUT12="$(tr -d '\r' <"$WORK_DIR/pgss12.out")"
 ERR12="$(tr -d '\r' <"$WORK_DIR/pgss12.err" | tail -3 | tr '\n' ' ' | cut -c1-240)"
 HEADER12="$(printf '%s\n' "$OUT12" | head -n 1)"
-NOTE12="snapshot_stats.sql exit=$RC12$([ -n "$ERR12" ] && echo " · stderr: $ERR12") · 준비(reset=${PRE12:0:40} · kbo 마커=$M_KBO · 다른 DB 마커=$M_OTHER)"
+NOTE12="snapshot_stats.sql exit=$RC12${ERR12:+ · stderr: $ERR12} · 준비(reset=${PRE12:0:40} · kbo 마커=$M_KBO · 다른 DB 마커=$M_OTHER)"
 
 # 행 R12: 덤프는 kbo_db 의 쿼리를 남긴다
 if [ "$RC12" = "0" ] && printf '%s' "$OUT12" | grep -qF prep4_marker_kbo; then
