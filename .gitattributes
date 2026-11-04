@@ -1,0 +1,4 @@
+# 셸 스크립트 · PG 설정 · SQL 은 컨테이너(Linux)와 Git Bash 에서 함께 쓰므로 항상 LF 로 체크아웃한다
+*.sh   text eol=lf
+*.conf text eol=lf
+*.sql  text eol=lf
