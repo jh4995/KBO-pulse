@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────
-# PREP-3 인수 검사 — 템플릿 DB 에서 kbo_db 리셋 (명세표 행 R0–R26)
+# PREP-3 인수 검사 — 템플릿 DB 에서 kbo_db 리셋 (명세표 행 R0–R27)
 #
 # 행:   R0 템플릿 생성 · R1 연결 중 리셋 · R2 리셋 후 앱 연결 · R3 리셋 #1 후 1561=200,000 ·
 #       R4 더럽힌 뒤 리셋 #2 후 1561=200,000 · R5 1561 분포 = 의도 매핑 · R6 두 리셋 분포 동일 ·
@@ -9,10 +9,10 @@
 #       R15 다섯 경기 밖 0 · R16 시퀀스 · R17 probe DDL 되돌림 · R18 votes 지문 동일 ·
 #       R19 템플릿 · 스냅샷 불변 · R20 1학기 스냅샷 존재 · R21 스냅샷 확보 · 건너뜀 · R22 리셋 시간 ·
 #       R23 pg_stat_statements · R24 override 구성 불변 · R25 VACUUM ANALYZE 상태 ·
-#       R26 템플릿이 없으면 kbo_db 를 건드리지 않고 실패
+#       R26 템플릿이 없으면 kbo_db 를 건드리지 않고 실패 · R27 리셋은 작업 트리에 파일을 남기거나 다시 쓰지 않는다
 #
 # 사용법:  bash perf/checks/prep3_reset.sh
-# 전제:    perf/.experiment.lock 이 없다. docker 데몬이 응답한다. 저장소 루트에 .env 가 있다. curl 이 있다.
+# 전제:    perf/.experiment.lock 이 없다. docker 데몬이 응답한다. 저장소 루트에 .env 가 있다. curl · git 이 있다.
 #          override 구성(bash perf/scripts/compose.sh up …)으로 postgres · app-1 · app-2 · nginx 가 실행 중이다.
 #          kbo_db 가 있다. probe DB(kbo_prep3_probe_snap · kbo_prep3_probe_absent)가 없다.
 #          kbo_db 에 probe 인덱스 · 테이블이 없다.
@@ -29,15 +29,15 @@
 #         (0) 검사 시작 때 스냅샷 유무 · kbo_db oid · votes count · md5 기록 (R20 · R26 기준)
 #             R26 — TEMPLATE_DB=kbo_prep3_probe_absent(없는 이름)로 리셋. 템플릿 유무와 상관없이 실행한다
 #         (1) 템플릿이 없으면 build_template.sh (R0). R0 이 실패하면(템플릿 없음) 리셋을 부르지 않고
-#             R1–R25 를 "템플릿 없음으로 판정 불가" 로 실패 처리한 뒤 끝낸다
+#             R1–R25 · R27 을 "템플릿 없음으로 판정 불가" 로 실패 처리한 뒤 끝낸다
 #         (2) kbo_db · 템플릿 · 스냅샷 oid, postgres 자원 제한 · shared_buffers 기록
 #         (3) kbo_db 에 pg_sleep(600) 세션을 잡아 둔다 (application_name=prep3_hold)
-#         (4) 리셋 #1 → M1 측정
+#         (4) 리셋 #1 → M1 측정. 리셋 #1 직전 · 직후에 작업 트리 상태(경로별 mtime · 크기 포함)를 기록한다 (R27)
 #         (5) 더럽히기 — 리셋 #1 이 exit 0 이고 R3 이 맞았을 때만:
 #             1561 user 1~100 투표 삭제 · user 200,001~200,010 이 1561 · 1557 투표 ·
 #             _prep3_probe_idx · _prep3_probe 생성. 아니면 (5)(6) 과 R21 을 건너뛰고
 #             거기에 기대는 행은 "리셋 #1 실패로 판정 불가" 로 실패 처리한다 (측정 DB 를 더럽히지 않는다)
-#         (6) 리셋 #2 → M2 측정
+#         (6) 리셋 #2 → M2 측정. 리셋 #2 직전 · 직후에 작업 트리 상태(경로별 mtime · 크기 포함)를 기록한다 (R27)
 #         (7) R21 — kbo_db 를 다시 더럽힌 뒤 SNAPSHOT_DB=kbo_prep3_probe_snap 으로 리셋 2회
 #       build_template.sh · reset_db.sh 는 `bash perf/scripts/…` 로 호출하고, PG_CONF 와 자원 제한 환경변수 6개를
 #       지운 뒤 TEMPLATE_DB · SNAPSHOT_DB 만 넣는다. 실패하면 전제 실패가 아니라 그 행의 실패로 적는다
@@ -50,6 +50,13 @@
 #       trap 은 잡힌 세션 종료, kbo_db 의 probe 인덱스 · 테이블 삭제, 이 검사가 만든 probe DB
 #       (kbo_prep3_probe_snap) 삭제만 한다. 템플릿 · 1학기 스냅샷은 지우지 않는다.
 #       kbo_prep3_probe_absent 는 만들지도 지우지도 않는다 (리셋이 만들면 R26 실제 칸에 적는다).
+#       R27 은 `git -C <저장소> status --porcelain --untracked-files=all -z` 의 경로마다
+#       (상태 코드 + 경로, rename · copy 는 새 경로) mtime · 크기(GNU stat `%y %s`, 디렉터리 · 없는 경로는 '-')를
+#       리셋 #1 직전 · 직후, 리셋 #2 직전 · 직후에 기록해 각 쌍을 비교한다. 새 경로(추가) · 사라진 경로(사라짐) ·
+#       이미 있던 경로의 mtime/크기 변경(다시 씀)이 하나라도 있으면 실패다 — 이미 있는 untracked 파일을
+#       리셋이 다시 써도 porcelain 출력은 같으므로 mtime · 크기로 잡는다.
+#       (R26 · R21 의 리셋 호출은 비교 구간에 끼지 않는다).
+#       이 검사의 임시 파일은 전부 WORK_DIR(mktemp, 저장소 밖)에 둔다 — 저장소 안에 파일을 만들지 않는다.
 # ──────────────────────────────────────────────
 set -euo pipefail
 
@@ -112,8 +119,12 @@ cleanup() {
   terminate_hold
   if [ "$PROBE_OBJ_ARMED" = "1" ] && [ "$(db_exists "$MEASURE_DB")" = "1" ]; then
     local left
-    left="$(psql_q "$MEASURE_DB" "DROP INDEX IF EXISTS $PROBE_IDX; DROP TABLE IF EXISTS $PROBE_TBL; SELECT 'ok'")"
-    [ "$left" = "ok" ] || echo "[정리] 경고: probe 인덱스 · 테이블 삭제 실패 — $left" >&2
+    # IF EXISTS 의 NOTICE("… does not exist, skipping")가 결과에 섞이지 않게 client_min_messages 를 올리고,
+    # 경고는 psql 이 실패했을 때(ERR: 접두)만 낸다
+    left="$(psql_q "$MEASURE_DB" "SET client_min_messages = warning; DROP INDEX IF EXISTS $PROBE_IDX; DROP TABLE IF EXISTS $PROBE_TBL; SELECT 'ok'")"
+    case "$left" in
+      ERR:*) echo "[정리] 경고: probe 인덱스 · 테이블 삭제 실패 — $left" >&2 ;;
+    esac
   fi
   if [ "$PROBE_SNAP_ARMED" = "1" ]; then
     drop_probe_snap
@@ -227,6 +238,54 @@ measure() {
 # idx_names <측정> — r17idx 의 인덱스 이름만
 idx_names() { m "$1" r17idx | tr ';' '\n' | cut -d'=' -f1 | paste -sd',' -; }
 
+# tree_snap <이름> — 작업 트리 상태를 $WORK_DIR/<이름>.tree 에 "<상태 코드> <경로><TAB><mtime 크기>" 줄로 정렬해 남긴다.
+#   git status --porcelain --untracked-files=all -z 로 받아 공백이 있는 경로도 그대로 다룬다
+#   (rename · copy 는 새 경로만 — -z 출력에서 뒤따르는 원래 경로 필드는 건너뛴다).
+#   mtime · 크기는 GNU stat `%y %s` (나노초까지). 디렉터리 · 없는 경로는 '-'.
+#   git 종료 코드를 <이름>.tree.rc 에, stderr 를 <이름>.tree.err 에 남긴다
+tree_snap() {
+  local rc=0 rec code path meta skip=0
+  git -C "$ROOT_DIR" status --porcelain --untracked-files=all -z \
+    >"$WORK_DIR/$1.tree.raw" 2>"$WORK_DIR/$1.tree.err" || rc=$?
+  : >"$WORK_DIR/$1.tree.lines"
+  while IFS= read -r -d '' rec; do
+    if [ "$skip" = "1" ]; then skip=0; continue; fi
+    code="${rec:0:2}"
+    path="${rec:3}"
+    case "$code" in *R*|*C*) skip=1 ;; esac
+    meta="-"
+    if [ -e "$ROOT_DIR/$path" ] && [ ! -d "$ROOT_DIR/$path" ]; then
+      meta="$(stat -c '%y %s' -- "$ROOT_DIR/$path" 2>/dev/null || echo '-')"
+    fi
+    printf '%s %s\t%s\n' "$code" "$path" "$meta" >>"$WORK_DIR/$1.tree.lines"
+  done <"$WORK_DIR/$1.tree.raw"
+  LC_ALL=C sort "$WORK_DIR/$1.tree.lines" >"$WORK_DIR/$1.tree"
+  echo "$rc" >"$WORK_DIR/$1.tree.rc"
+}
+
+# tree_diff <전> <후> <구간 이름> — 두 tree_snap 의 차이 (git 이 둘 다 exit 0 이고 같으면 빈 문자열)
+#   "<상태 코드> <경로>" 가 새로 생기면 추가, 없어지면 사라짐, 같은 줄의 mtime · 크기가 바뀌면 다시 씀
+tree_diff() {
+  local rc_a rc_b added removed rewritten out=""
+  rc_a="$(cat "$WORK_DIR/$1.tree.rc")"
+  rc_b="$(cat "$WORK_DIR/$2.tree.rc")"
+  if [ "$rc_a" != "0" ] || [ "$rc_b" != "0" ]; then
+    printf ' %s git status 실패 (전 exit=%s · 후 exit=%s · stderr: %s);' "$3" "$rc_a" "$rc_b" \
+      "$(cat "$WORK_DIR/$1.tree.err" "$WORK_DIR/$2.tree.err" | tr -d '\r' | tail -2 | tr '\n' ' ')"
+    return
+  fi
+  added="$(LC_ALL=C awk -F'\t' 'NR == FNR { a[$1] = 1; next } !($1 in a) { print $1 }' \
+    "$WORK_DIR/$1.tree" "$WORK_DIR/$2.tree" | paste -sd',' -)"
+  removed="$(LC_ALL=C awk -F'\t' 'NR == FNR { a[$1] = 1; next } !($1 in a) { print $1 }' \
+    "$WORK_DIR/$2.tree" "$WORK_DIR/$1.tree" | paste -sd',' -)"
+  rewritten="$(LC_ALL=C awk -F'\t' 'NR == FNR { a[$1] = $2; next } ($1 in a) && a[$1] != $2 { print $1 " (" a[$1] " → " $2 ")" }' \
+    "$WORK_DIR/$1.tree" "$WORK_DIR/$2.tree" | paste -sd',' -)"
+  [ -n "$added" ] && out="$out $3 추가 [$added];"
+  [ -n "$removed" ] && out="$out $3 사라짐 [$removed];"
+  [ -n "$rewritten" ] && out="$out $3 다시 씀 [$rewritten];"
+  printf '%s' "$out"
+}
+
 # ──────────────────────────────────────────────
 # 전제
 # ──────────────────────────────────────────────
@@ -285,7 +344,7 @@ finish() {
     echo "[경고] 리셋 #2 가 실패해 $MEASURE_DB 가 더럽힌 상태로 남았을 수 있다 (probe 인덱스 · 테이블은 trap 이 지운다)" >&2
   fi
   if [ "${#FAILED_ROWS[@]}" = "0" ]; then
-    echo "PREP-3 reset: 전 행 통과 (R0–R26)"
+    echo "PREP-3 reset: 전 행 통과 (R0–R27)"
     exit 0
   fi
   echo "PREP-3 reset: 실패 행 ${FAILED_ROWS[*]}"
@@ -346,7 +405,7 @@ else
 fi
 
 # ──────────────────────────────────────────────
-# 템플릿이 없으면 리셋을 부르지 않는다 — 리셋에 기대는 행 R1–R25 는 판정 불가로 실패
+# 템플릿이 없으면 리셋을 부르지 않는다 — 리셋에 기대는 행 R1–R25 · R27 은 판정 불가로 실패
 # ──────────────────────────────────────────────
 if [ "$TEMPLATE_OK" != "1" ]; then
   NO_TPL="템플릿 없음으로 판정 불가 (R0 실패 — $R0_NOTE) — 리셋을 부르지 않음"
@@ -378,6 +437,7 @@ R22|리셋 시간
 R23|리셋 후 pg_stat_statements 조회
 R24|override 구성 불변
 R25|템플릿의 VACUUM ANALYZE 상태
+R27|리셋 후 작업 트리 불변
 ROWS
   finish
 fi
@@ -427,7 +487,9 @@ echo "[준비] 리셋 전 /check/db: $V_PRE ($S_PRE) · 잡힌 세션 $([ "$HOLD
 # ──────────────────────────────────────────────
 # (4) 리셋 #1
 # ──────────────────────────────────────────────
+tree_snap pre1
 run_script reset1 "TEMPLATE_DB=$TEMPLATE_DB" "SNAPSHOT_DB=$SNAPSHOT_DB" -- "$RESET_SH"
+tree_snap post1
 RC_RESET1="$(rc_of reset1)"
 RESET1_NOTE="리셋 #1 $(script_note reset1)"
 RESET1_OK=0
@@ -657,7 +719,9 @@ if [ "$R3_OK" = "1" ]; then
   STEP5_DONE=1
 
   # ── (6) 리셋 #2
+  tree_snap pre2
   run_script reset2 "TEMPLATE_DB=$TEMPLATE_DB" "SNAPSHOT_DB=$SNAPSHOT_DB" -- "$RESET_SH"
+  tree_snap post2
   RC_RESET2="$(rc_of reset2)"
   RESET2_NOTE="리셋 #2 $(script_note reset2)"
   echo "[실행] 리셋 #2 exit=$RC_RESET2 · $(sec_of_ms "$(ms_of reset2)")s"
@@ -816,6 +880,27 @@ else
       "두 리셋 exit=0 · 1회차 후 $PROBE_SNAP votes md5 = 리셋 전 kbo_db md5($PRE21_MD5) · 2회차 후 oid 불변 · 정리 후 없음" \
       "1회차 $(script_note r21a) · 2회차 $(script_note r21b) · probe oid ${OID21A:-없음} → ${OID21B:-없음} · probe md5=$MD521A · 정리 후 존재=$LEFT21 · kbo_db 1561=$C1561_21"
   fi
+fi
+
+# ──────────────────────────────────────────────
+# 행 R27: 리셋은 작업 트리에 파일을 남기거나 다시 쓰지 않는다
+# - 리셋 #1 직전 ↔ 직후, 리셋 #2 직전 ↔ 직후를 각각 비교한다 (R26 · R21 의 리셋은 비교 구간 밖)
+# - 경로마다 상태 코드 · mtime · 크기를 비교한다 (새 경로 · 사라진 경로 · 다시 쓴 경로 0)
+# - 실행한 리셋마다 판정 (리셋 #2 를 건너뛰면 리셋 #1 만). 판정한 리셋이 모두 exit 0 이어야 통과
+# ──────────────────────────────────────────────
+PROBLEMS27="$(tree_diff pre1 post1 "리셋 #1")"
+[ "$STEP5_DONE" = "1" ] && PROBLEMS27="$PROBLEMS27$(tree_diff pre2 post2 "리셋 #2")"
+SCOPE27="리셋 #1$([ "$STEP5_DONE" = "1" ] && echo " · #2" || echo " (리셋 #2 미실행)")"
+WANT27="$SCOPE27 exit=0 · 각 리셋 직전 · 직후 git status --porcelain --untracked-files=all 의 경로별 상태 · mtime · 크기 동일 (추가 · 사라짐 · 다시 씀 0)"
+SEEN27="${PROBLEMS27:- 각 리셋 직전 · 직후 작업 트리 동일 (리셋 #1 직전 $(wc -l <"$WORK_DIR/pre1.tree" | tr -d ' ')줄)}"
+if [ "$RESET1_OK" != "1" ]; then
+  fail R27 "리셋 후 작업 트리 불변" "$WANT27" "리셋 실패로 판정 불가 ($RESET1_NOTE) ·$SEEN27"
+elif [ "$STEP5_DONE" = "1" ] && [ "$RESET2_OK" != "1" ]; then
+  fail R27 "리셋 후 작업 트리 불변" "$WANT27" "리셋 실패로 판정 불가 ($RESET2_NOTE) ·$SEEN27"
+elif [ -z "$PROBLEMS27" ]; then
+  pass R27 "$SCOPE27 exit=0 ·$SEEN27"
+else
+  fail R27 "리셋 후 작업 트리 불변" "$WANT27" "$PROBLEMS27"
 fi
 
 # ──────────────────────────────────────────────
