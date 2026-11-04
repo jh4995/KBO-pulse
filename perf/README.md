@@ -57,6 +57,49 @@ nginx · prometheus · grafana 는 제한하지 않는다. redis 의 `command`(`
 
 인수 검사: `bash perf/checks/prep2_compose_static.sh`(컨테이너 불변) · `bash perf/checks/prep2_pg_runtime.sh`(컨테이너 재생성, 끝나면 override + base 구성).
 
+### 1-2. 결정적 시드 · 템플릿 DB · 리셋 (PREP-3)
+
+매 실험은 같은 데이터 상태에서 출발한다 — 측정 DB `kbo_db` 를 템플릿 DB `kbo_perf_template` 에서 다시 만든다.
+템플릿 생성(약 1분, 처음 한 번)과 리셋(수 초, 실험마다)은 분리되어 있다. 둘 다 override 구성(1-1)이 떠 있는 상태에서 실행한다.
+
+```bash
+bash perf/scripts/build_template.sh     # 템플릿 생성 — kbo_perf_template 이 이미 있으면 거부(exit 1), --force 없음
+bash perf/scripts/reset_db.sh           # kbo_db 를 템플릿에서 재생성 → app-1 · app-2 재시작 → /check/db 확인
+```
+
+| 환경변수 | 기본값 | 뜻 |
+|---|---|---|
+| `TEMPLATE_DB` | `kbo_perf_template` | 빌드가 만들고 리셋이 원본으로 쓰는 템플릿 DB |
+| `SNAPSHOT_DB` | `kbo_s1_snapshot` | 1학기 `kbo_db` 복제본 — 비투표 테이블(teams · players · games · game_batters …)의 출처 |
+| `PG_USER` · `APP_URL` · `APP_WAIT` | `kbo_user` · `http://localhost` · `60` | 컨테이너 psql 사용자 · `/check/db` 주소 · 앱 대기 시간(초) |
+
+**1학기 스냅샷** — 두 스크립트 모두 먼저 `kbo_s1_snapshot` 을 확보한다. 없으면 앱을 멈추고 현재 `kbo_db` 를 `CREATE DATABASE kbo_s1_snapshot TEMPLATE kbo_db` 로 복제하고, 있으면 건너뛴다.
+리셋은 `kbo_db` 를 덮으므로 1학기 상태(votes 800,000 · users 200,000)는 이 스냅샷에만 남는다. 스냅샷 · 템플릿은 스크립트가 지우지 않는다 — 다시 만들려면 사용자가 직접 지운다.
+
+**빌드** (`build_template.sh`) — `kbo_s1_snapshot` 을 복제한 DB 에 `perf/sql/seed_perf.sql` 을 실행하고 `IS_TEMPLATE true` 로 지정한 뒤, 1557~1560 · 1561 · users 지문(md5)을 출력한다.
+컨테이너에는 `db/seed` · `perf/sql` 이 마운트되지 않으므로 스크립트가 `seed_perf.sql` 의 `-- @include <경로>` 표지를 그 파일 내용으로 펼쳐 **psql 한 세션의 stdin** 으로 흘린다
+(`ON_ERROR_STOP=1`, `-1` 미사용 — 04 의 `VACUUM`). 실패하면 이번 실행이 만든 미완성 템플릿만 지운다. `kbo_db` 는 바꾸지 않는다.
+
+`seed_perf.sql` 의 순서 (결정적 — 다시 빌드해도 지문이 같다):
+
+1. `SET TimeZone = 'UTC'` → `TRUNCATE votes, users RESTART IDENTITY`
+2. 유저 1~200,000 — `db/seed/03_users.sql` 그대로
+3. `SELECT setseed(0.2025)` → `db/seed/04_votes.sql` 그대로 → 1557~1560 각 200,000표 (같은 세션이라 04 의 `random()` 이 setseed 를 따른다)
+4. 1561 — `k6/vote_iter.js` 의 의도 매핑: 유저 u(1~200,000) → `VU=(u-1)/500+1`, `ITER=(u-1)%500`, `PLAYER_IDS[(VU+ITER)%22]`. 정확히 200,000표, 선수별 9,088~9,092표.
+   `voted_at` = 1561 경기일 + (u-1)×72ms (난수 · `now()` 없음)
+5. 유저 200,001~300,000 (`'user_' || i`, 투표 없음) → `VACUUM ANALYZE votes`, `users`
+
+결과: users 300,000 · votes 1,000,000 · 시퀀스 votes 1,000,000 / users 300,000. 쏠림 분포는 기본 템플릿에 넣지 않았다 (옵션, 후속).
+
+**리셋** (`reset_db.sh`) — 순서: 템플릿 존재 확인(없으면 앱 · 연결 · `kbo_db` 를 건드리지 않고 exit 1) → 스냅샷 확보 → app-1 · app-2 정지 →
+`DROP DATABASE kbo_db WITH (FORCE)`(남은 연결 정리) → `CREATE DATABASE kbo_db TEMPLATE kbo_perf_template` → **app-1 · app-2 시작 → `/check/db` 두 인스턴스 ok 확인**까지가 리셋이다.
+앱 Pool 에 `error` 리스너가 없어 끊긴 연결로 node 가 죽을 수 있으므로 앱 재시작을 절차에서 빼지 않는다.
+앱을 시작한 뒤에는 두 컨테이너 안에서 `/health` 가 응답할 때까지 기다린 다음에 nginx 로 `/check/db` 를 확인한다 — listen 전에 nginx 로 요청하면 nginx 가 두 앱을 fail_timeout(10초) 동안 빼 버려 그만큼 502 가 난다. postgres 는 재생성하지 않고, 시드를 실행하지 않으며, 측정 lock 은 검사하지 않는다(run_experiment 가 lock 상태에서 호출).
+실험 DDL(인덱스 · MV · 집계 테이블)과 데이터 변경은 리셋으로 모두 되돌아간다. `pg_stat_statements` 는 리셋 후 비어 있지 않을 수 있다 — 초기화는 run_experiment(PREP-4)가 한다.
+
+인수 검사: `bash perf/checks/prep3_static.sh`(파일 · git) · `bash perf/checks/prep3_reset.sh`(리셋 2회, 끝나면 kbo_db = 템플릿 상태) ·
+`bash perf/checks/prep3_template_repro.sh`(템플릿을 probe 이름으로 한 번 더 빌드해 지문 비교 — 약 1분 더 걸린다).
+
 ## 2. 측정 기준선 변경 기록 (E0 이전 적용 변경)
 
 1학기 DB 사용 조건과 2학기 E0 사이에 측정 대상 경로(DB 모드 투표 · 랭킹 쿼리, PG 설정, 커넥션 풀, 시드, 자원)를 바꾼 변경을 모두 적는다.
@@ -66,7 +109,7 @@ nginx · prometheus · grafana 는 제한하지 않는다. redis 의 `command`(`
 |---|---|---|---|
 | 경쟁 구간의 UNIQUE(`uidx_user_game`) 위반 응답 500 → 409 `DUPLICATE_VOTE` | PREP-1 | DB 모드 투표 | 응답 코드만 바뀜(500→409), 쿼리 수 · SQL 불변. 1학기 DB 모드 혼합 부하 실패율에는 이 500 이 포함되어 있어 실패율은 직접 비교 불가. development 모드의 500 스택 로그 출력도 사라진다 |
 | PG 설정 전달 `-c` → 설정 파일(`perf/pg/base.conf`, 값 불변 — `pg_settings` 가 `config_file` 외 동일) · 자원 제한 신설 postgres 2 vCPU/2GiB, app-1·app-2 각 1/512MiB, redis 1/512MiB, 네 컨테이너 스왑 없음(memswap = 메모리) (1학기 무제한) | PREP-2 | PG 설정 · 전체 자원 | 설정값은 비교 가능. 자원 제한으로 RPS·지연은 1학기와 직접 비교 불가 — E0 를 override 구성에서 새로 측정 |
-| 새 시드 | PREP-3 | 전체 | 1학기 수치와 직접 비교 불가 — E0 를 새로 측정한다 |
+| 새 결정적 시드 — users 200,000 → 300,000 (200,001~300,000 은 투표 없음), votes → 정확히 1,000,000 (1557~1560 각 200,000 · 1561 200,000). 1557~1560 선수 분포는 `setseed` 로 새로 뽑아 1학기와 다르고, 1561 은 k6 도착 순 실측(196,244) 대신 의도 매핑(선수별 9,088~9,092). votes 를 새로 쓰고 `VACUUM ANALYZE` 해 블록 배치 · visibility map(all-visible) · 1561 행 순서가 1학기 테이블과 다르다 | PREP-3 | 전체 (랭킹 · 투표 쿼리의 데이터 · 테이블 물리 상태) | 1학기 수치와 직접 비교 불가 — E0 를 새로 측정한다. 특히 E4 Index Only Scan 의 heap fetch · E0 버퍼 수치는 1학기 테이블 상태와 비교하지 않는다 |
 
 ## 3. 중간보고서 서술과 코드의 차이
 
@@ -75,6 +118,7 @@ nginx · prometheus · grafana 는 제한하지 않는다. redis 의 `command`(`
 | 보고서 위치 | 보고서 서술 | 코드 사실 | 처리 |
 |---|---|---|---|
 | 본론 §2.3 인덱스 | votes 에는 UNIQUE(user_id, game_id) 인덱스가 있고, game_id 로 찾는 랭킹 조회에는 활용되기 어렵다 | `idx_votes_game(game_id)` 이 스키마에 있다 (`db/schema/01_tables.sql:307`) | E0 의 EXPLAIN 과 실제 DB `\d votes` 로 확인 후, 결과보고서에서 E4 의 비교를 "단일 인덱스 → 커버링 인덱스"로 서술 |
+| 중간보고서의 1561 데이터 서술 | 1561 경기에 유저 1~200,000 이 `k6/vote_iter.js` 로 투표 (200,000건) | `k6/vote_iter.js` 는 shared-iterations 라 VU 가 정확히 500회씩 돌지 않아 userId 범위가 겹쳤다 — 1학기 실측 DB 모드 201 196,244 · 409 3,626 · status 0 130 (`results/vote_iter_DB.json`). 1학기 실제 상태는 재현할 수 없다 | 2학기는 의도 매핑 200,000건, 1학기 실측 196,244건과 1.9% 차이 (`perf/sql/seed_perf.sql`, 선수별 9,088~9,092표) |
 
 ## 4. 클라우드 재측정 절차
 
