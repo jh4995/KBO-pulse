@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────
-# PREP-4 인수 검사 — run_experiment.sh 실행 · 산출물 · lock · k6 판정 (명세표 행 R1–R46, R9a, R11a, K1)
+# PREP-4 인수 검사 — run_experiment.sh 실행 · 산출물 · lock · k6 판정 (명세표 행 R1–R47, R9a, R11a, R32b, K1)
 #
 # 사용법:  bash perf/checks/prep4_run.sh
 # 전제:    perf/.experiment.lock 이 없다. docker 데몬이 응답한다. 저장소 루트에 .env 가 있다.
@@ -8,7 +8,8 @@
 #          override 구성(bash perf/scripts/compose.sh up …)으로 postgres · app-1 · app-2 · nginx · redis 가 실행 중이다.
 #          kbo_db 가 있고 TEMPLATE_DB 가 템플릿(datistemplate)으로 있다.
 #          이 검사의 fixture 경로(perf/pg/_prep4_probe.conf · perf/sql/experiments/_prep4_*.sql · perf/bases/_prep4_*.list),
-#          출력 경로(perf/results/_smoke/_prep4_* · perf/results/_prep4_probe · perf/results/_prep4_fail),
+#          출력 경로(perf/results/_smoke/_prep4_* — R47 의 _smoke/_prep4_badurl 포함 · perf/results/_prep4_probe ·
+#          perf/results/_prep4_fail · perf/results/_prep4_badurl), R47 ID 의 자기 적용물(perf/pg/_prep4_badurl.conf · perf/sql/experiments/_prep4_badurl.sql),
 #          Redis 키 prep4:probe 가 없다.
 # 환경변수 (기본값):
 #   PG_USER=kbo_user                컨테이너 안 psql 사용자
@@ -28,16 +29,18 @@
 #       F1        R18 산출물 6종 + manifest · R19 본 결과 폴더 없음 · R20 적용 목록 순서 · R21 CRLF 목록 ·
 #                 R22 DDL 적용 · R23 conf 반영 · R24 postgres 재생성 · R25 1561 = 200,000 · R26 dirty 기록 ·
 #                 R27 REDIS_ENABLED=false 로 앱 재생성 · R28 Redis 비움 · R29 .env 불변 · R30 모니터링 정지 ·
-#                 R31 모니터링 복구 · R32 회차 health · R33 k6 요약 · R34 회차별 pgss · R35 wait_event ·
-#                 R36 docker stats · R37 pg_stat_io · R38 EXPLAIN · R39 샘플러 정리
+#                 R31 모니터링 복구 · R32 회차 health · R32b 정상 회차는 실패율 0 과 함께 유효 · R33 k6 요약 ·
+#                 R34 회차별 pgss · R35 wait_event · R36 docker stats · R37 pg_stat_io · R38 EXPLAIN · R39 샘플러 정리
 #       k6 판정   K1 형태가 틀린 응답은 실패로 센다
+#       무효 회차 R47 응답 실패율이 1% 를 넘는 회차는 무효로 남는다 (R32b 와 짝 — 계획 §13)
 #       실패 실행 R40 lock 삭제 · R41 모니터링 · 앱 복구 · R42 완료로 표시 안 함
 #       smoke #2  R43 기존 산출물 불변 · R44 빈 기준 목록 · R45 리셋이 DDL 을 되돌림 · R46 작업 트리 불변
 #
 # 주의: 컨테이너와 kbo_db 를 실제로 바꾼다 (리셋 · postgres · app 재생성). 순서 (계획 §6):
 #         ① 시작 상태 기록 (kbo_db oid · 컨테이너 StartedAt · prometheus · grafana 상태 · .env sha256 · mtime · Redis 키 SET)
 #         ② fixture 배치 (perf/pg · perf/sql/experiments · perf/bases — 없는 디렉터리는 만들고 정리 때 비었으면 지운다)
-#         ③ 거부 행 R1–R11a ④ pgss SQL R12–R14 ⑤ 동시 smoke 2개 R15–R39 ⑥ K1 (k6 직접) ⑦ 실패 실행 R40–R42
+#         ③ 거부 행 R1–R11a ④ pgss SQL R12–R14 ⑤ 동시 smoke 2개 R15–R39 (R32b 포함) ⑥ K1 (k6 직접)
+#         ⑥-2 R47 무효 회차 smoke (계획 §13 배치: K1 뒤 · 실패 실행 앞) ⑦ 실패 실행 R40–R42
 #         ⑧ fixture 제거 → smoke #2 (--base E0) R43–R46 → R29 (.env 는 모든 실행이 끝난 뒤 비교)
 #       run_experiment.sh 는 `bash perf/scripts/run_experiment.sh …` 를 저장소 루트에서 `timeout` 으로 감싸 부르고,
 #       PG_CONF · 자원 제한 6개 · REDIS_ENABLED · VUS · DURATION · WARMUP · URL · SMOKE* · SUMMARY_PATH 를 지운 뒤
@@ -61,10 +64,19 @@
 #         R30 은 manifest running_containers 와 함께, 동시 smoke 가 도는 동안 0.5초마다 폴링한 prometheus · grafana 상태에서
 #           둘 다 exited 인 표본이 1개 이상이어야 통과한다. 검사 시작 때 둘 다 running 이 아니면 정지를 관측할 수 없어 판정 불가(실패)다.
 #         R32 는 runs[].k6_exit = 0 (숫자 또는 "0") 도 본다.
+#       계획 §13 보강 (게이트 5): 계약 runs[].ranking_failed_rate = 그 회차 k6 요약의 ranking_failed.rate (요약이 없으면 null),
+#         회차 valid = health 전후 ok · k6 exit 0 · ranking_failed_rate ≤ 0.01 (null 이면 무효).
+#         ranking_failed_rate 는 숫자 또는 숫자 문자열로 읽는다. valid 는 JSON true/false 그대로 본다.
+#         R32b 는 F1 의 runs[] 마다 ranking_failed_rate = 0 · valid = true (R32 는 그대로 둔다).
+#         R47 은 `URL=$APP_URL/health`(기본 http://localhost/health — 200 이지만 랭킹 형태가 아님)를 그 실행에만 넘겨
+#           `_prep4_badurl --base E0 --smoke` 를 돌리고, exit 0 · stderr 에 '무효 회차' · manifest status=completed ·
+#           runs 3개 모두 valid=false · 각 ranking_failed_rate=1 · 각 k6_exit=0 을 본다. 출력은 _smoke/_prep4_badurl/ 아래 1개.
 #       판정 가능 조건 — 거부 행이 맞는 사유로 거부되지 않았으면 R11 은 그 호출을 "거부 미확인"으로 실패 처리한다.
-#         F1 행(R18–R39)은 이긴 실행이 exit 0 이고 F1 폴더가 정확히 1개일 때만, R41 · R42 는 R40 의 'division by zero' 가
-#         보일 때만, R46 은 smoke #2 가 exit 0 일 때만 통과할 수 있다 (실행이 일어나지 않은 채 통과하지 않게).
-#       trap 정리: 이 검사가 만든 fixture 파일 · 디렉터리(비었을 때), Redis 키 prep4:probe, perf/results/_smoke/_prep4_* 출력,
+#         F1 행(R18–R39 · R32b)은 이긴 실행이 exit 0 이고 F1 폴더가 정확히 1개일 때만, R41 · R42 는 R40 의 'division by zero' 가
+#         보일 때만, R46 은 smoke #2 가 exit 0 일 때만, R47 은 그 실행이 exit 0 이고 _smoke/_prep4_badurl 아래 폴더가
+#         정확히 1개 · 그 안에 manifest.json 이 있을 때만 통과할 수 있다 (실행이 일어나지 않은 채 통과하지 않게).
+#       trap 정리: 이 검사가 만든 fixture 파일 · 디렉터리(비었을 때), Redis 키 prep4:probe,
+#         perf/results/_smoke/_prep4_* 출력(R47 의 _smoke/_prep4_badurl 포함 — 전제에서 없음을 확인했다),
 #         행 R11a 에서 이 검사가 만든 lock(내용 prep4-check 그대로일 때)만 지운다. 그 밖의 lock 은 건드리지 않는다.
 #         perf/results/_prep4_probe/ 는 검사 시작 때 없었을 때(전제로 확인)만 — 행 R10 의 본 측정이 만들었으면 — 지운다.
 #         R30 폴러가 남아 있으면 멈춘다.
@@ -95,9 +107,11 @@ SNAPSHOT_SQL="perf/sql/snapshot_stats.sql"
 PROBE_ID="_prep4_probe"
 BASE_ID="_prep4_base"
 FAIL_ID="_prep4_fail"
+BADURL_ID="_prep4_badurl"
 SMOKE_ROOT="perf/results/_smoke"
 PROBE_SMOKE_DIR="$SMOKE_ROOT/$PROBE_ID"
 FAIL_SMOKE_DIR="$SMOKE_ROOT/$FAIL_ID"
+BADURL_SMOKE_DIR="$SMOKE_ROOT/$BADURL_ID"   # R47 출력 — trap 정리의 _smoke/_prep4_* 에 들어간다
 PROBE_MAIN_DIR="perf/results/$PROBE_ID"
 
 # fixture (저장소 기준 경로)
@@ -563,6 +577,32 @@ const H = {
     });
     bad.length ? out(false, bad.join(", ")) : out(true, "runs 3개 · k6_exit 0 · health_before/after ok · valid=true");
   },
+  // R32b — 정상 회차: runs 3개 · ranking_failed_rate 0 · valid true (계획 §13)
+  r32b(dir) {
+    const m = man(dir);
+    const runs = Array.isArray(m.runs) ? m.runs : null;
+    const bad = [];
+    if (!runs || runs.length !== 3) bad.push("runs " + (runs ? runs.length + "개" : "배열 아님"));
+    (runs || []).forEach((r, i) => {
+      if (num(r.ranking_failed_rate) !== 0) bad.push("runs[" + i + "].ranking_failed_rate=" + JSON.stringify(r.ranking_failed_rate));
+      if (r.valid !== true) bad.push("runs[" + i + "].valid=" + JSON.stringify(r.valid));
+    });
+    bad.length ? out(false, bad.join(", ")) : out(true, "runs 3개 · 각 ranking_failed_rate=0 · valid=true");
+  },
+  // R47 — 무효 회차: status completed · runs 3개 · valid false · ranking_failed_rate 1 · k6_exit 0 (계획 §13)
+  r47(dir) {
+    const m = man(dir);
+    const runs = Array.isArray(m.runs) ? m.runs : null;
+    const bad = [];
+    if (m.status !== "completed") bad.push("status=" + JSON.stringify(m.status));
+    if (!runs || runs.length !== 3) bad.push("runs " + (runs ? runs.length + "개" : "배열 아님"));
+    (runs || []).forEach((r, i) => {
+      if (r.valid !== false) bad.push("runs[" + i + "].valid=" + JSON.stringify(r.valid));
+      if (num(r.ranking_failed_rate) !== 1) bad.push("runs[" + i + "].ranking_failed_rate=" + JSON.stringify(r.ranking_failed_rate));
+      if (!(r.k6_exit === 0 || r.k6_exit === "0")) bad.push("runs[" + i + "].k6_exit=" + JSON.stringify(r.k6_exit));
+    });
+    bad.length ? out(false, bad.join(", ")) : out(true, "status=completed · runs 3개 · 각 valid=false · ranking_failed_rate=1 · k6_exit=0");
+  },
   // R33 — k6 요약
   r33(dir) {
     const bad = [], note = [];
@@ -759,13 +799,15 @@ if [ "$TPL0" != "1" ]; then
   exit 2
 fi
 for f in "$FX_CONF" "$FX_BASE_SQL" "$FX_ID_SQL" "$FX_BASE_LIST" "$FX_FAIL_SQL" "$FX_FAIL_LIST" \
-         "$FX_R7_LIST" "$FX_R8_LIST" "$FX_R9_LIST" "$FX_R9A_LIST" "perf/sql/experiments/$FAIL_ID.sql"; do
+         "$FX_R7_LIST" "$FX_R8_LIST" "$FX_R9_LIST" "$FX_R9A_LIST" "perf/sql/experiments/$FAIL_ID.sql" \
+         "perf/pg/$BADURL_ID.conf" "perf/sql/experiments/$BADURL_ID.sql"; do
   if [ -e "$ROOT_DIR/$f" ]; then
     echo "[전제] $f 가 이미 있습니다 — 이 검사가 만든 것이 아니므로 지우지 않는다" >&2
     exit 2
   fi
 done
-for d in "$ROOT_DIR/$SMOKE_ROOT"/_prep4_* "$ROOT_DIR/$PROBE_MAIN_DIR" "$ROOT_DIR/perf/results/$FAIL_ID"; do
+for d in "$ROOT_DIR/$SMOKE_ROOT"/_prep4_* "$ROOT_DIR/$BADURL_SMOKE_DIR" "$ROOT_DIR/$PROBE_MAIN_DIR" \
+         "$ROOT_DIR/perf/results/$FAIL_ID" "$ROOT_DIR/perf/results/$BADURL_ID"; do
   if [ -e "$d" ]; then
     echo "[전제] ${d#"$ROOT_DIR"/} 가 이미 있습니다 — 이 검사가 만든 것이 아니므로 지우지 않는다" >&2
     exit 2
@@ -1279,6 +1321,11 @@ fi
 
 f1_row R32 "회차마다 두 앱 health 를 확인한다" "runs 3개 · 각 k6_exit 0 · health_before/after ok · valid=true" r32 "$F1"
 
+# 행 R32b: 정상 회차는 실패율과 함께 유효로 남는다 (R32 보강 · R47 의 짝 — 계획 §13)
+f1_row R32b "정상 회차는 실패율과 함께 유효로 남는다" \
+  "F1 runs 3개 · 각 runs[].ranking_failed_rate = 0 · valid=true" \
+  r32b "$F1"
+
 f1_row R33 "k6 요약에 지표가 있고 실제 랭킹은 실패 0 이다" \
   "run별 http_reqs count>0 · rate · http_req_duration med · p(95) · p(99) · ranking_failed 0 · vus=10 · url=$EXPECTED_URL" \
   r33 "$F1"
@@ -1322,6 +1369,37 @@ if [ "${RES_K1%%$'\t'*}" = "ok" ]; then
 else
   fail K1 "형태가 틀린 응답은 실패로 센다" "SUMMARY_PATH 요약의 ranking_failed 실패율 = 1 · http_reqs > 0" \
     "${RES_K1#*$'\t'} · k6 exit=$RC_K1 · 출력: $(tr -d '\r' <"$WORK_DIR/k1.out" | grep -vE '^[[:space:]]*$' | tail -3 | tr '\n' ' ' | cut -c1-240)"
+fi
+
+# ──────────────────────────────────────────────
+# ⑥-2 R47 — 응답 실패율이 1% 를 넘는 회차는 무효로 남는다 (계획 §13 배치: K1 뒤 · 실패 실행 앞)
+#   URL 은 이 실행에만 넘긴다 (run_exp 가 RUN_CLEAR 로 URL 을 지운 뒤 할당한 값만 넣는다)
+# ──────────────────────────────────────────────
+echo "[실행] 무효 회차 smoke (URL=$APP_URL/health $BADURL_ID --base E0 --smoke)"
+run_exp badurl "$RUN_TIMEOUT" "URL=$APP_URL/health" -- "$BADURL_ID" --base E0 --smoke
+RC_BU="$(rc_of badurl)"
+BU_LIST="$(subdirs "$BADURL_SMOKE_DIR")"
+N_BU="$(count_lines "$BU_LIST")"
+BU=""
+[ "$RC_BU" = "0" ] && [ "$N_BU" = "1" ] && [ -f "$ROOT_DIR/$BU_LIST/manifest.json" ] && BU="$BU_LIST"
+INV_BU=0
+err_has badurl "무효 회차" && INV_BU=1
+R47_WANT="exit 0 · stderr 에 '무효 회차' · manifest status=completed · runs 3개 모두 valid=false · 각 ranking_failed_rate=1 · 각 k6_exit=0"
+echo "[실행] 무효 회차 smoke exit=$RC_BU · $BADURL_SMOKE_DIR 아래 폴더 ${N_BU}개 · 대상=${BU:-없음}"
+
+# 행 R47: 응답 실패율이 1% 를 넘는 회차는 무효로 남는다
+if [ -z "$BU" ]; then
+  fail R47 "응답 실패율이 1% 를 넘는 회차는 무효로 남는다" "$R47_WANT" \
+    "판정 불가 — 실행 exit 0 · 출력 폴더 1개 · manifest.json 이 있어야 판정한다 ($(script_note badurl) · $BADURL_SMOKE_DIR 아래 폴더 ${N_BU}개$([ "$N_BU" = "1" ] && [ ! -f "$ROOT_DIR/$BU_LIST/manifest.json" ] && echo " · manifest.json 없음"))"
+else
+  RES47="$(jsj r47 "$BU")"
+  V47="${RES47%%$'\t'*}"
+  if [ "$V47" = "ok" ] && [ "$INV_BU" = "1" ]; then
+    pass R47 "URL=$APP_URL/health $BADURL_ID --base E0 --smoke → exit=0 · stderr 에 '무효 회차' · ${RES47#*$'\t'} ($BU)"
+  else
+    fail R47 "응답 실패율이 1% 를 넘는 회차는 무효로 남는다" "$R47_WANT" \
+      "exit=$RC_BU · stderr 에 '무효 회차' $([ "$INV_BU" = "1" ] && echo 있음 || echo 없음) · manifest: $([ "$V47" = "ok" ] && echo "맞음 (${RES47#*$'\t'})" || echo "${RES47#*$'\t'}") ($BU)"
+  fi
 fi
 
 # ──────────────────────────────────────────────
@@ -1445,7 +1523,7 @@ fi
 # 결과
 # ──────────────────────────────────────────────
 if [ "${#FAILED_ROWS[@]}" = "0" ]; then
-  echo "PREP-4 run: 전 행 통과 (R1–R46, R9a, R11a, K1)"
+  echo "PREP-4 run: 전 행 통과 (R1–R47, R9a, R11a, R32b, K1)"
   exit 0
 fi
 echo "PREP-4 run: 실패 행 ${FAILED_ROWS[*]}"
