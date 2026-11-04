@@ -100,6 +100,94 @@ bash perf/scripts/reset_db.sh           # kbo_db 를 템플릿에서 재생성 �
 인수 검사: `bash perf/checks/prep3_static.sh`(파일 · git) · `bash perf/checks/prep3_reset.sh`(리셋 2회, 끝나면 kbo_db = 템플릿 상태) ·
 `bash perf/checks/prep3_template_repro.sh`(템플릿을 probe 이름으로 한 번 더 빌드해 지문 비교 — 약 1분 더 걸린다).
 
+### 1-3. 측정 실행 (PREP-4)
+
+한 번의 명령으로 리셋 → 설정 · DDL 적용 → 워밍업 → 부하 3회(회차마다 지표) → EXPLAIN 을 같은 조건으로 반복한다.
+override 구성(1-1)이 떠 있고 템플릿 DB(1-2)가 있는 상태에서 실행한다.
+
+```bash
+bash perf/scripts/run_experiment.sh E0 --base E0 --smoke      # 절차 확인 (10 VU · 10초 × 3, 약 1.5분) → perf/results/_smoke/E0/<스탬프>/
+bash perf/scripts/run_experiment.sh <ID> --base <기준ID>      # 본 측정 (400 VU · 2분 × 3, 약 8–9분) → perf/results/<ID>/<스탬프>/
+REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   # ④ Redis 사용만 true (E0~E7 은 기본 false)
+```
+
+`run_experiment.sh <ID> --base <기준ID> [--test read|mixed] [--smoke]`
+
+| 인자 · 환경변수 | 기본값 | 뜻 |
+|---|---|---|
+| `<ID>` | — | 실험 ID (영문 · 숫자 · `_` `.` `-`, 첫 글자는 영문 · 숫자 · `_`). 그 적용물 `perf/pg/<ID>.conf` → `perf/sql/experiments/<ID>.sql` 중 있는 것을 기준 위에 얹는다 |
+| `--base <기준ID>` | (필수) | 기준 상태 = `perf/bases/<기준ID>.list` |
+| `--test` | `read` | `read` = `perf/k6/ranking.js`. `mixed` 는 PREP-5 에서 추가 — 지금은 거부 |
+| `--smoke` | — | 짧은 부하, 출력은 `perf/results/_smoke/` 에만. 커밋 안 된 변경이 있어도 경고만 |
+| `REDIS_ENABLED` | `false` | app-1 · app-2 를 이 값으로 재생성한다 (`true` · `false` 외 거부). `.env` 는 고치지 않는다 |
+| `VUS` · `DURATION` · `WARMUP` | `400` · `2m` · `30s` | 본 측정 부하 (회차 3 고정) |
+| `SMOKE_VUS` · `SMOKE_DURATION` · `SMOKE_WARMUP` | `10` · `10s` · `5s` | `--smoke` 부하. 워밍업 시간이 0 이면 워밍업을 건너뛴다 |
+| `URL` | `http://localhost/api/vote/1561/ranking?limit=5` | 랭킹 URL (기본값은 `ranking.js` 에 있다) |
+| `*_CPUS` · `*_MEM` | 1-1 과 같다 | compose.sh 에 그대로 넘긴다. `PG_CONF` 는 받지 않는다 — 적용 목록의 conf 로 정한다(없으면 `base`) |
+
+**기준 목록** `perf/bases/<기준ID>.list` — 한 줄에 적용물 하나, 적용 순서대로, `perf/` 기준 경로(`pg/<이름>.conf` · `sql/experiments/<이름>.sql` 만).
+빈 파일 = 아무것도 얹지 않은 기준(`perf/bases/E0.list`). CR · 앞뒤 공백 · 빈 줄은 무시한다.
+목록이 없거나, 허용 위치 밖 항목 · 없는 파일이 있거나, 같은 적용물이 두 번 나오거나(목록에 이번 ID 의 적용물을 또 적은 경우 — 이중 적용),
+목록과 이번 ID 를 합쳐 conf 가 둘 이상이면 시작을 거부한다 (`PG_CONF` 는 하나만 고를 수 있다).
+
+**시작 거부** — 아무 상태도 바꾸지 않고 exit 1: 인자 오류 · 기준 목록 오류 · `REDIS_ENABLED` 값 ·
+`perf/.experiment.lock` 이 이미 있음(동시에 시작해도 lock 은 원자적으로 하나만 생긴다) ·
+**본 측정에서** 감시 경로(`server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml`)에 커밋 안 된 변경(`git status --porcelain`)이 있음.
+
+**순서** — lock → 결과 폴더 → 리셋(1-2) → 1561 투표 수 → prometheus · grafana 정지 → DDL(목록 순) →
+postgres 재생성(`up -d --wait --force-recreate --no-deps`, 적용 conf 로 — shared_buffers 를 비운다) →
+app-1 · app-2 재생성(`--no-deps`, `REDIS_ENABLED`) → nginx 재시작 → 두 앱 컨테이너 안 `/check/db` · env · 기동 로그(`Vote 초기화 완료`) 확인 →
+Redis `FLUSHALL` → manifest(running) → `pg_stat_statements_reset()` → 워밍업 →
+회차 ×3: 두 앱 health → `pg_stat_statements_reset()` · `pg_stat_reset_shared('io')` → 샘플러 시작 → k6 → 샘플러 정지 → pgss · pg_stat_io 덤프 → 두 앱 health →
+EXPLAIN → manifest(completed).
+모니터링은 리셋 **뒤에** 멈춘다 — 리셋이 앱을 stop/start 할 때 비워진 IP 를 앱이 받으면 nginx(시작 때 한 번만 이름을 푼다)가 옛 IP 로 보내 리셋 확인이 502 로 실패한다.
+회차 전후 health 가 ok 가 아니거나 k6 exit ≠ 0 이면 그 회차를 `runs[].valid=false` 로 남기고(경고 출력) 다음 회차를 계속한다.
+
+**끝나거나 실패하면** (trap) 샘플러 정리 → (실패면) 리셋 중 멈춘 앱 시작 · manifest `status=failed`(+ `failed_step`) → 멈춘 prometheus · grafana 다시 시작 → **이 실행이 만든** lock 만 삭제.
+측정 중에는 `perf/.experiment.lock` 이 있다 — 그동안 인수 검사 · `npm test` 를 돌리지 않는다.
+
+**종료 후 상태** — app-1 · app-2(지정한 `REDIS_ENABLED`) · postgres(적용 conf)는 **측정 상태 그대로 둔다**. 스크립트가 끝에 상태와 아래 되돌리는 명령을 출력한다:
+
+```bash
+bash perf/scripts/compose.sh up -d --wait --force-recreate --no-deps postgres    # base 설정
+bash perf/scripts/compose.sh up -d --force-recreate --no-deps app-1 app-2         # .env 의 REDIS_ENABLED
+bash perf/scripts/compose.sh restart nginx
+```
+
+측정 뒤 다른 인수 검사(`prep2_pg_runtime.sh` · `prep3_*.sh`)나 1학기 구성 작업을 하기 전에 이 세 명령을 먼저 실행한다 —
+측정 상태(앱 `REDIS_ENABLED` 가 `.env` 와 다름)에서 다른 스크립트가 `compose.sh up` 으로 앱을 다시 만들면, nginx 가 옛 IP 를 가리킨 채 남아 한 앱으로만 보내거나 502 를 낸다.
+
+**산출물** — 결과 폴더 `perf/results/<ID>/<UTC 스탬프 YYYYMMDDTHHMMSSZ>/`(smoke 는 `perf/results/_smoke/<ID>/<스탬프>/`).
+스탬프 폴더는 `-p` 없이 만들어 이미 있으면 거부한다 — 같은 ID 를 다시 측정하면 새 스탬프 폴더가 생기고 기존 산출물은 바뀌지 않는다.
+`card.md` · `notes.md` 는 `perf/results/<ID>/` 바로 아래에 사람이 둔다. `perf/results/_smoke/` 와 lock 은 gitignore 대상이다.
+
+| 파일 | 형식 | 내용 |
+|---|---|---|
+| `manifest.json` | JSON | 아래 키 |
+| `explain.txt` | psql 텍스트 | `perf/sql/explain_ranking.sql` — 측정 대상 랭킹 SQL 의 `EXPLAIN (ANALYZE, BUFFERS)` (1561, 5), 회차 3 뒤 |
+| `run<n>/k6_summary.json` | JSON | 실효 `vus` · `duration` · `url`, `http_reqs`(count, rate), `http_req_duration`(avg, min, med, max, p(90), p(95), p(99)), `http_req_failed`(rate), `ranking_failed`(rate · passes = 실패 수 · fails = 성공 수), `iterations`, `test_run_duration_ms` |
+| `run<n>/pgss.csv` | CSV (헤더) | `perf/sql/snapshot_stats.sql` — kbo_db(dbid = current_database())의 `pg_stat_statements`: queryid · calls · total/mean/min/max/stddev_exec_time · rows · shared_blks_hit/read/dirtied/written · temp_blks · blk_read/write_time · plans · query. 회차 시작 때 초기화 |
+| `run<n>/pg_stat_io.csv` | CSV (헤더) | `pg_stat_io`(PG16) 전체 행 — backend_type · object · context · reads · hits · writes · extends · evictions … · stats_reset. 회차 시작 때 `pg_stat_reset_shared('io')` |
+| `run<n>/wait_events.csv` | CSV (헤더) | 1초마다 `pg_stat_activity`(샘플러 자신 제외): ts(UTC) · pid · backend_type · datname · application_name · state · wait_event_type · wait_event · query_id · query(200자). 샘플러는 `postgres` DB 에 `application_name=perf_sampler` 로 붙어 pgss 덤프에서 빠진다 |
+| `run<n>/docker_stats.csv` | CSV (헤더) | `docker stats --no-stream` 반복(약 2초 간격): ts(UTC) · name · cpu_perc · mem_usage · mem_perc · net_io · block_io · pids — kbo-postgres · app-1 · app-2 · redis · nginx |
+
+`manifest.json` 키 — 실행: `id` · `base` · `test` · `smoke` · `status`(running · completed · failed) · `failed_step` · `started_at` · `ended_at` · `output_dir` · `params{vus, duration, warmup, url, runs}` /
+git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty}` /
+적용 · 설정: `applies[{path, kind(conf|sql), source(base|id), sha256}]`(적용 순서) · `pg_conf` · `show{이름: {setting(SHOW 형태), source, sourcefile}}`(shared_buffers · effective_cache_size · work_mem · maintenance_work_mem · random_page_cost · max_connections · jit · max_parallel_workers_per_gather · shared_preload_libraries · pg_stat_statements.track) · `nondefault_settings` · `pending_restart_count` · `file_settings_error_count` · `postmaster_start_time` · `server_version` /
+데이터: `votes_indexes[{name, definition, size_bytes}]`(DDL 적용 뒤) · `votes_1561_after_reset` · `reset{template, strategy:"WAL_LOG", seconds}` /
+환경: `images{postgres, redis, nginx, app-1, app-2: {ref, id, repo_digests}}` · `resources{PG_CPUS … REDIS_MEM(null = compose 기본값), inspect{컨테이너: nano_cpus, memory, memory_swap}}` · `k6_version` ·
+`redis_enabled{requested, app_env{app-1, app-2}, init_log{app-1, app-2: 'Vote 초기화 완료' 횟수}}` · `redis_flushall` · `apps_started_at` · `postgres_started_at` · `running_containers`(측정 직전 `docker ps`) · `monitoring_stopped` /
+회차: `runs[{n, started_at, ended_at, k6_exit, health_before, health_after, valid}]` (health = 두 앱 컨테이너 안 `/check/db`, "ok" 또는 "ng:…").
+
+`perf/k6/ranking.js` 를 직접 돌릴 때: `k6 run -e SMOKE=1 [-e VUS=… -e DURATION=… -e URL=… -e SUMMARY_PATH=<저장소 기준 상대 경로>] perf/k6/ranking.js`
+(`SMOKE=1` 이면 기본값이 10 VU · 10초). 응답 검사: HTTP 200 · `success=true` · `data` 가 비어 있지 않은 배열이고 URL 의 limit 이하 ·
+행마다 `player_id` 와 숫자 `vote_count` · `vote_count` 숫자 내림차순 — 하나라도 어긋나면 `ranking_failed` 실패. 1561 은 상위 13명 동점이라 선수 구성 · 순서는 보지 않는다.
+
+소요 시간 (로컬 실측): smoke 1회 약 95초 (리셋 ~7초 · postgres `up --wait` ~11초 · 앱 재생성 · nginx 재시작 · 워밍업 5초 · 회차 3 × 약 15초).
+본 측정은 워밍업 30초 + 3 × (2분 + 덤프) + 준비 약 1분 ≈ 8–9분 (예상).
+
+인수 검사: `bash perf/checks/prep4_static.sh`(파일 · git · k6 inspect) · `bash perf/checks/prep4_run.sh`(거부 · 동시 실행 · smoke 2회 · 실패 실행 — 컨테이너와 kbo_db 를 바꾼다).
+
 ## 2. 측정 기준선 변경 기록 (E0 이전 적용 변경)
 
 1학기 DB 사용 조건과 2학기 E0 사이에 측정 대상 경로(DB 모드 투표 · 랭킹 쿼리, PG 설정, 커넥션 풀, 시드, 자원)를 바꾼 변경을 모두 적는다.
@@ -110,6 +198,7 @@ bash perf/scripts/reset_db.sh           # kbo_db 를 템플릿에서 재생성 �
 | 경쟁 구간의 UNIQUE(`uidx_user_game`) 위반 응답 500 → 409 `DUPLICATE_VOTE` | PREP-1 | DB 모드 투표 | 응답 코드만 바뀜(500→409), 쿼리 수 · SQL 불변. 1학기 DB 모드 혼합 부하 실패율에는 이 500 이 포함되어 있어 실패율은 직접 비교 불가. development 모드의 500 스택 로그 출력도 사라진다 |
 | PG 설정 전달 `-c` → 설정 파일(`perf/pg/base.conf`, 값 불변 — `pg_settings` 가 `config_file` 외 동일) · 자원 제한 신설 postgres 2 vCPU/2GiB, app-1·app-2 각 1/512MiB, redis 1/512MiB, 네 컨테이너 스왑 없음(memswap = 메모리) (1학기 무제한) | PREP-2 | PG 설정 · 전체 자원 | 설정값은 비교 가능. 자원 제한으로 RPS·지연은 1학기와 직접 비교 불가 — E0 를 override 구성에서 새로 측정 |
 | 새 결정적 시드 — users 200,000 → 300,000 (200,001~300,000 은 투표 없음), votes → 정확히 1,000,000 (1557~1560 각 200,000 · 1561 200,000). 1557~1560 선수 분포는 `setseed` 로 새로 뽑아 1학기와 다르고, 1561 은 k6 도착 순 실측(196,244) 대신 의도 매핑(선수별 9,088~9,092). votes 를 새로 쓰고 `VACUUM ANALYZE` 해 블록 배치 · visibility map(all-visible) · 1561 행 순서가 1학기 테이블과 다르다 | PREP-3 | 전체 (랭킹 · 투표 쿼리의 데이터 · 테이블 물리 상태) | 1학기 수치와 직접 비교 불가 — E0 를 새로 측정한다. 특히 E4 Index Only Scan 의 heap fetch · E0 버퍼 수치는 1학기 테이블 상태와 비교하지 않는다 |
+| 측정 절차 — ① k6 원시 `--out json` → 요약 JSON(`handleSummary`, p(99) 포함) ② 응답 검사 강화(1학기 `status 200` · `success` · 배열 → 비어 있지 않은 배열 · limit 이하 · 행마다 `player_id` · 숫자 `vote_count` · 숫자 내림차순, 실패는 `ranking_failed`) ③ 측정마다 리셋 뒤 postgres 재생성(빈 shared_buffers) + 워밍업 30초 ④ 측정 중 prometheus · grafana 정지 ⑤ `REDIS_ENABLED` 를 명시해 app 재생성(기본 false) + Redis `FLUSHALL`. server 코드 · 랭킹 SQL · PG 설정값 · 시드 · 인덱스는 불변 | PREP-4 | 랭킹 읽기 측정 전체 | 1학기 랭킹 측정은 측정 사이 캐시 상태 · 모니터링 부하 · 응답 판정이 달라 수치를 직접 비교하지 않는다 — E0 를 이 절차로 새로 측정한다 |
 
 ## 3. 중간보고서 서술과 코드의 차이
 
