@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────
-# PREP-4 인수 검사 — run_experiment.sh 실행 · 산출물 · lock · k6 판정 (명세표 행 R1–R47, R9a, R11a, R32b, K1)
+# PREP-4 인수 검사 — run_experiment.sh 실행 · 산출물 · lock · k6 판정 (명세표 행 R1–R47 (R3 없음), R9a, R11a, R32b, K1)
 #
 # 사용법:  bash perf/checks/prep4_run.sh
 # 전제:    perf/.experiment.lock 이 없다. docker 데몬이 응답한다. 저장소 루트에 .env 가 있다.
@@ -21,7 +21,7 @@
 #   R10_TIMEOUT=60                  행 R10(본 측정 거부)의 상한(초)
 # 종료 코드: 0 = 전 행 통과, 1 = 한 행 이상 실패, 2 = 전제 불충족
 #
-# 행:   거부      R1 --base 없음 · R2 경로 문자 ID · R3 --test mixed · R4 --test bogus · R5 REDIS_ENABLED 값 ·
+# 행:   거부      R1 --base 없음 · R2 경로 문자 ID · R4 --test bogus · R5 REDIS_ENABLED 값 ·
 #                 R6 기준 목록 없음 · R7 목록 항목 파일 없음 · R8 허용 위치 밖 항목 · R9 conf 2개 · R9a 이중 적용 ·
 #                 R10 커밋 안 된 변경이면 본 측정 거부 · R11 거부는 상태 불변 · R11a lock 이 있으면 거부 · 그 lock 보존
 #       pgss SQL  R12 kbo_db 쿼리 남김 · R13 다른 DB 쿼리 거름 · R14 필요한 열
@@ -35,6 +35,7 @@
 #       무효 회차 R47 응답 실패율이 1% 를 넘는 회차는 무효로 남는다 (R32b 와 짝 — 계획 §13)
 #       실패 실행 R40 lock 삭제 · R41 모니터링 · 앱 복구 · R42 완료로 표시 안 함
 #       smoke #2  R43 기존 산출물 불변 · R44 빈 기준 목록 · R45 리셋이 DDL 을 되돌림 · R46 작업 트리 불변
+#       (R3 "--test mixed 는 아직 거부" 는 PREP-5 에서 제거했다 — mixed 를 받는다. 혼합 실행은 perf/checks/prep5_run.sh 가 본다)
 #
 # 주의: 컨테이너와 kbo_db 를 실제로 바꾼다 (리셋 · postgres · app 재생성). 순서 (계획 §6):
 #         ① 시작 상태 기록 (kbo_db oid · 컨테이너 StartedAt · prometheus · grafana 상태 · .env sha256 · mtime · Redis 키 SET)
@@ -931,13 +932,6 @@ else
     "$(printf '%s / ' "${R2_NOTES[@]}" | sed 's# / $##')"
 fi
 
-# 행 R3: --test mixed 는 아직 거부한다
-if refuse R3 "--test mixed 거부" r3 "$REFUSE_TIMEOUT" "" "mixed" -- "$PROBE_ID" --base "$BASE_ID" --test mixed --smoke; then
-  pass R3 "--test mixed → $REFUSE_NOTE"
-else
-  fail R3 "--test mixed 는 아직 거부한다" "exit≠0 · stderr 에 'mixed'" "$REFUSE_NOTE"
-fi
-
 # 행 R4: 알 수 없는 --test 값은 거부한다
 if refuse R4 "--test bogus 거부" r4 "$REFUSE_TIMEOUT" "" "bogus" -- "$PROBE_ID" --base "$BASE_ID" --test bogus --smoke; then
   pass R4 "--test bogus → $REFUSE_NOTE"
@@ -1004,10 +998,11 @@ else
 fi
 
 # 행 R11: R1~R10 의 거부는 아무 상태도 바꾸지 않는다
+#   거부 11회 = R1 · R2(2회) · R4 · R5 · R6 · R7 · R8 · R9 · R9a · R10 (R3 은 PREP-5 에서 제거)
 if [ "${#R11_PROBLEMS[@]}" = "0" ]; then
-  pass R11 "R1–R10 거부 11회 각각 직후 lock 없음 · perf/ 아래 새 폴더 0 · $MEASURE_DB oid · postgres · app StartedAt · 모니터링 상태 불변"
+  pass R11 "R1–R10 (R3 없음) 거부 11회 각각 직후 lock 없음 · perf/ 아래 새 폴더 0 · $MEASURE_DB oid · postgres · app StartedAt · 모니터링 상태 불변"
 else
-  fail R11 "R1~R10 의 거부는 아무 상태도 바꾸지 않는다" \
+  fail R11 "R1~R10 (R3 없음) 의 거부는 아무 상태도 바꾸지 않는다" \
     "각 거부(맞는 사유) 직후 lock 없음 · 새 폴더 0 · $MEASURE_DB oid · kbo-postgres · kbo-app-1 · kbo-app-2 StartedAt · prometheus · grafana 상태 = 시작 때" \
     "$(printf '%s / ' "${R11_PROBLEMS[@]}" | sed 's# / $##')"
 fi
@@ -1523,7 +1518,7 @@ fi
 # 결과
 # ──────────────────────────────────────────────
 if [ "${#FAILED_ROWS[@]}" = "0" ]; then
-  echo "PREP-4 run: 전 행 통과 (R1–R47, R9a, R11a, R32b, K1)"
+  echo "PREP-4 run: 전 행 통과 (R1–R47 (R3 없음), R9a, R11a, R32b, K1)"
   exit 0
 fi
 echo "PREP-4 run: 실패 행 ${FAILED_ROWS[*]}"

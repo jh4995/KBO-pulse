@@ -45,6 +45,12 @@
 #   kill_sampler_sessions            남은 샘플러 세션(application_name=perf_sampler) 정리
 #   now_iso                          UTC 시각 (밀리초, ISO 8601)
 #   json_str / json_str_or_null / json_lines   JSON 문자열 · 빈 값이면 null · 문자열 배열 (jq 없이)
+#   (PREP-5 혼합 측정 — run_experiment.sh)
+#   k6_rate_of <요약 경로> <지표 이름>   k6 요약 JSON 에서 그 지표 블록의 rate (없으면 빈 출력)
+#   lock_wait_summary <wait_events.csv>  Lock 대기 집계 JSON 한 줄 (샘플 수 · Lock 세션 합 · wait_event 별)
+#   foreign_containers               stdin 의 컨테이너 이름 중 kbo- 로 시작하지 않는 것
+#   card_state <저장소 루트> <ID>    perf/results/<ID>/card.md 상태 (missing | untracked | modified | clean)
+#   refresh_nginx                    nginx 재시작 (앱 IP 가 바뀐 뒤 고정 upstream 갱신)
 # ──────────────────────────────────────────────
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -632,4 +638,42 @@ json_lines() {
     sep=","
   done
   printf '[%s]' "$out"
+}
+
+# ──────────────────────────────────────────────
+# 혼합 측정 (PREP-5) — perf/scripts/run_experiment.sh 가 쓴다 (스텁)
+# ──────────────────────────────────────────────
+
+# k6_rate_of <요약 경로> <지표 이름> — k6 요약 JSON 에서 <지표 이름> 블록의 rate 를 출력한다.
+#   파일 · 블록 · 숫자가 없으면 빈 출력 · 0
+k6_rate_of() {
+  echo "k6_rate_of 미구현" >&2
+  return 1
+}
+
+# lock_wait_summary <wait_events.csv> — stdout 에 JSON 한 줄:
+#   샘플 수(서로 다른 ts) · wait_event_type = 'Lock' 세션 수 합(세션 · 초) · wait_event 별 객체. CSV 따옴표를 존중한다
+lock_wait_summary() {
+  echo "lock_wait_summary 미구현" >&2
+  return 1
+}
+
+# foreign_containers — stdin 의 컨테이너 이름(줄마다) 중 kbo- 로 시작하지 않는 것을 줄마다 출력한다
+foreign_containers() {
+  echo "foreign_containers 미구현" >&2
+  return 1
+}
+
+# card_state <저장소 루트> <ID> — perf/results/<ID>/card.md 의 상태를 출력한다:
+#   missing | untracked | modified | clean
+card_state() {
+  echo "card_state 미구현" >&2
+  return 1
+}
+
+# refresh_nginx — override 구성으로 nginx 를 재시작한다 (compose_do). 실패면 1
+#   앱 컨테이너가 다시 만들어져 IP 가 바뀌면 nginx 고정 upstream(resolver 없음)이 옛 IP 로 502 를 낸다
+refresh_nginx() {
+  echo "refresh_nginx 미구현" >&2
+  return 1
 }
