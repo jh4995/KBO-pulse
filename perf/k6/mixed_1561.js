@@ -180,6 +180,9 @@ const voteFailed = new Rate("vote_failed");
 const rankingReqs = new Counter("ranking_reqs");
 const rankingDuration = new Trend("ranking_duration", true);
 const rankingFailed = new Rate("ranking_failed");
+// 부하 구간 밖이라 요청 없이 버린 투표 반복 — constant-arrival-rate 는 rate × duration 보다 1회 더 시작할 수 있어
+// 경계 구성(회차 투표 상한 = 구간 크기)에서는 마지막 반복이 구간을 넘을 수 있다 (실측 0 또는 1)
+const loadOutOfRange = new Counter("load_out_of_range");
 
 // 부하 투표 응답 status 별 · 실패 code 별 (k6 지표는 초기화 때만 만들 수 있어 키를 미리 정한다 — 목록 밖은 other)
 const STATUS_KEYS = ["0", "200", "201", "400", "404", "409", "429", "500", "502", "503", "504"];
@@ -329,7 +332,11 @@ function codeKeyOf(res) {
 export function vote() {
   const i = exec.scenario.iterationInTest;
   const user = LOAD_USER_START + i;
-  if (user > LOAD_USER_END) return; // 초기화 검사(회차 투표 상한)로 일어나지 않는다
+  // 초기화 검사는 rate × duration 만 막는다 — 실행기가 1회 더 시작한 반복은 요청 없이 버리고 센다 (요약 load_out_of_range)
+  if (user > LOAD_USER_END) {
+    loadOutOfRange.add(1);
+    return;
+  }
   const player = FAULT_VOTE_PLAYER !== null ? FAULT_VOTE_PLAYER : LOAD_PLAYERS[i % LOAD_PLAYERS.length];
   const res = http.post(`${BASE_URL}/api/vote/${GAME_ID}/${player}`, JSON.stringify({ userId: user }), {
     headers: JSON_HEADERS,
@@ -490,7 +497,7 @@ function counts(metrics, prefix, keys) {
  * 테스트 끝 요약 — SUMMARY_PATH 가 있으면 그 파일에 JSON(pretty — 2칸 들여쓰기, run_experiment.sh 가 줄 단위로 읽는다), stdout 에는 한 줄 요약.
  * JSON: smoke · duration · config(실효 구성) · http_reqs(count, rate — 모든 요청) · http_req_duration · http_req_failed ·
  *       vote · ranking(count, rate, avg, min, med, max, p(90), p(95), p(99) — 부하만) · vote_failed · ranking_failed(rate, passes = 실패 수, fails = 성공 수) ·
- *       vote_status{status: 수} · vote_fail_codes{code: 수} (0 인 키는 없다) · dropped_iterations ·
+ *       vote_status{status: 수} · vote_fail_codes{code: 수} (0 인 키는 없다) · dropped_iterations · load_out_of_range ·
  *       reflect_lag{player, poll_interval_ms, probe_interval_ms, timeout_ms, samples, reflected, unreflected, incomplete, first_poll,
  *                   votes, votes_created, polls, lag_request_ms{avg, max}, lag_response_ms{avg, max}, resolution_ms{avg, max},
  *                   response_minus_request_ms{min}} · iterations · test_run_duration_ms
@@ -538,6 +545,7 @@ export function handleSummary(data) {
     vote_status: counts(m, "vote_status_", STATUS_COUNTER_KEYS),
     vote_fail_codes: counts(m, "vote_code_", CODE_COUNTER_KEYS),
     dropped_iterations: n("dropped_iterations"),
+    load_out_of_range: n("load_out_of_range"),
     reflect_lag: {
       player: PROBE_PLAYER,
       poll_interval_ms: POLL_INTERVAL.ms,

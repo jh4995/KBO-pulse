@@ -253,6 +253,7 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 `run<n>/k6_summary.json`(mixed, 2칸 들여쓴 JSON): `config`(실효 구성) · `http_reqs{count, rate}`(모든 요청 = 부하 투표 + 부하 랭킹 + 측정 투표 + 측정 조회) · `http_req_duration` ·
 `vote` · `ranking`(count, rate, avg, min, med, max, p(90), p(95), p(99) — 부하만) · `vote_failed` · `ranking_failed`(rate · passes = 실패 수 · fails = 성공 수) ·
 `vote_status{HTTP status: 수}` · `vote_fail_codes{error.code: 수}`(500 원인을 code 별로 — 목록 밖은 `other`, JSON code 가 없으면 `none`. 0 인 키는 없다) · `dropped_iterations` ·
+`load_out_of_range`(부하 구간 밖이라 요청 없이 버린 투표 반복 — constant-arrival-rate 는 rate × 시간보다 1회 더 시작할 수 있어, 회차 투표 상한이 구간 크기와 같은 경계 구성에서 0 또는 1 — 기본 구성에서는 0) ·
 `reflect_lag{player, poll_interval_ms, probe_interval_ms, timeout_ms, samples(= reflected + unreflected), reflected, unreflected, incomplete, first_poll(첫 조회에서 반영된 표본), votes(측정 투표 요청), votes_created(측정 투표 201), polls(측정 조회 요청), lag_request_ms{avg, max}, lag_response_ms{avg, max}, resolution_ms{avg, max}, response_minus_request_ms{min}}`.
 
 `manifest.json`(mixed, 1-3 키에 더해): `params.mixed` = 회차 1 요약의 `config`{vote_rate, ranking_vus, duration, probe_interval, poll_interval, probe_timeout, probe_player, load_users{start, end}, probe_users{start, end}, fault_vote_player, fault_poll_url, ranking_url, poll_url} ·
