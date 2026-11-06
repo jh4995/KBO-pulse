@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────
-# PREP-5 인수 검사 — 파일 · git · k6 inspect · lib.sh 함수 정적 확인 (명세표 행 #1–#25, #53, #55–#57 정적 부분, 위치 PS)
+# PREP-5 인수 검사 — 파일 · git · k6 inspect · lib.sh 함수 정적 확인 (명세표 행 #1–#25, #53, #55–#57 정적 부분, #58, 위치 PS)
 #
 # 사용법:  bash perf/checks/prep5_static.sh
 # 전제:    git 저장소 안에서 실행한다. START_COMMIT 이 저장소에 있다. perf/README.md 가 있다.
@@ -13,6 +13,7 @@
 # 행:   k6 구성   #1 기본 구성 · #2 __ENV · #3 SMOKE=1 · #4 부하 유저 구간 시작 거부 · #5 회차 투표 상한 초과 거부 ·
 #                 #6 부하 · 측정 유저 구간 겹침 거부 · #7 상한 이하 · 기본 구성은 거부하지 않음 ·
 #                 #53 부하 · 측정 유저 구간 끝이 300,000 을 넘으면 거부
+#       k6 코드   #58 부하 구간 밖이라 버린 투표 반복을 센다 (정적)
 #       lib.sh    #8 k6_rate_of 지정 지표 · #9 값 없음 · #10 Lock 집계 · #11 Lock 아닌 대기 제외 · #12 헤더만 ·
 #                 #13 foreign_containers 거름 · #14 kbo-* 만 · #15 card_state 커밋 안 된 카드 · #16 clean 카드 ·
 #                 #17 앱 시작 뒤 refresh_nginx
@@ -43,6 +44,9 @@
 #     부하 또는 측정 구간 끝 > 300000 (출력에 300000 — 행 #53)
 #   구간 순서는 자유다 (측정 구간이 부하 구간 앞이어도 된다). 행 #53 의 부하 끝 검사는 겹침 사유가 섞이지 않게
 #     측정 200001–201000 · 부하 201001–300001 로 부르고, 같은 배치의 부하 끝 300000 이 거부되지 않는지(대조)를 함께 본다.
+#   버린 투표 반복 (행 #58 — 게이트 5 사이클 2): constant-arrival-rate 는 rate × duration 보다 1회 더 시작해 경계 구성
+#     (825/s × 2m)에서 부하 구간 밖 반복이 생긴다. 그 반복은 요청 없이 return 하되 Counter "load_out_of_range" 를 더하고,
+#     요약 최상위 키 load_out_of_range(정수 — 그 Counter 수)로 남긴다. 경계 거부로 바꾸지 않는다 (행 #7 유지).
 #
 # ── run_experiment.sh 계약 (행 #55–#57 정적 부분 — GREEN 은 이 형식을 그대로 쓴다) ──
 #   회차 valid 는 `if <조건> … then` 다음 줄 `VALID=true` 형식으로 정한다 (read · mixed 모두, 여러 곳이어도 된다).
@@ -72,6 +76,11 @@
 #       #19 는 run_experiment.sh 의 주석 · echo 줄을 뺀 줄에서 within_fail_rate() 정의 1개 · MAX_FAIL_RATE 참조(대입 줄 제외)가
 #         그 정의 본문 안에만 있음 · within_fail_rate 호출 ≥ 2 · k6_rate_of 호출에 ranking_failed 와 vote_failed 가 각각 있음.
 #       #22 는 prep4_static S8 의 원격 import 패턴 · S10 의 절대 경로 패턴 (sleep 은 측정 간격에 필요하므로 보지 않는다).
+#       #58 은 mixed_1561.js 의 주석 아닌 줄(// · /* · * 로 시작하는 줄 제외, 줄 끝 주석은 공백 뒤 // 부터 지움)에서 본다 —
+#         (a) `<const|let|var> <이름> = new Counter("load_out_of_range")` 정의 1개 (따옴표 ' " 모두)
+#         (b) `if (user > LOAD_USER_END)` 줄부터 처음 'return' 이 나오는 줄까지(최대 6줄)를 이어 붙였을 때 return 앞에 '<이름>.add('
+#         (c) handleSummary 본문에서 최상위 키 smoke: 와 같은 들여쓰기 · 같은 객체 안에 load_out_of_range: (또는 "load_out_of_range":)
+#         (d) (b) 의 분기 줄들(원문 — 주석 포함)에 '일어나지 않는다' 없음
 #       #24 는 README '## 1.' 절에서 단어 목록과, env 이름마다 "그 이름 + 기본값(+ smoke 기본값)"이 한 줄에 있는지 본다
 #         (숫자 사이 쉼표는 지우고 비교 — 200,001 = 200001).
 #
@@ -80,6 +89,8 @@
 #           #53 은 스텁이 초기화 검사를 하지 않아 inspect exit 0 으로 실패한다 (대조 구성 exit 0 은 스텁에서도 맞다).
 #           #55 는 valid 판정식에 dropped 가 없는 부분은 지금도 맞지만 dropped 경고 줄이 없어 실패한다.
 #           #56 · #57 은 votes_1561_consistent · card_state · "card" 가 run_experiment.sh 에 없어 실패한다.
+#           #58 (사이클 2) 은 Counter "load_out_of_range" 정의 · 분기의 add · 요약 키가 없고 분기 줄 주석이
+#             "일어나지 않는다" 라서 실패한다.
 # ──────────────────────────────────────────────
 set -euo pipefail
 
@@ -739,6 +750,83 @@ else
 fi
 
 # ──────────────────────────────────────────────
+# 행 #58: 부하 구간 밖이라 버린 투표 반복을 센다 — Counter 정의 · 분기에서 add 뒤 return · 요약 최상위 키 · 틀린 주석 없음
+# ──────────────────────────────────────────────
+JS58="$ROOT_DIR/$MIXED_JS"
+# 주석 아닌 줄 ("<줄 번호>:<내용>") — // · /* · * 로 시작하는 줄 제외, 줄 끝 주석은 공백 뒤 // 부터 지운다
+JS_NC="$(tr -d '\r' <"$JS58" | grep -nvE '^[[:space:]]*(//|/\*|\*)' | sed -E 's#[[:space:]]//.*$##' || true)"
+
+# (a) Counter 정의 — 변수 이름을 뽑는다
+DEF58="$(printf '%s\n' "$JS_NC" | grep -E "(const|let|var)[[:space:]]+[A-Za-z_\$][A-Za-z0-9_\$]*[[:space:]]*=[[:space:]]*new[[:space:]]+Counter\([[:space:]]*[\"']load_out_of_range[\"'][[:space:]]*\)" || true)"
+N_DEF58="$(count_lines "$DEF58")"
+VAR58=""
+[ "$N_DEF58" != "1" ] || VAR58="$(printf '%s' "$DEF58" | sed -E "s#^[0-9]+:.*(const|let|var)[[:space:]]+([A-Za-z_\$][A-Za-z0-9_\$]*)[[:space:]]*=.*#\2#")"
+
+# (b) 분기 — if (user > LOAD_USER_END) 줄부터 처음 return 이 나오는 줄까지 (최대 6줄)
+BRL58="$(printf '%s\n' "$JS_NC" | grep -E 'if[[:space:]]*\([[:space:]]*user[[:space:]]*>[[:space:]]*LOAD_USER_END[[:space:]]*\)' | head -1 | cut -d: -f1 || true)"
+BR58=""
+RETL58=""
+if [ -n "$BRL58" ]; then
+  # "<return 줄 번호 또는 빈칸>|<이어 붙인 분기>"
+  BR_JOIN58="$(printf '%s\n' "$JS_NC" | awk -v s="$BRL58" '
+    {
+      ln = $0; sub(/:.*/, "", ln); ln += 0
+      body = $0; sub(/^[0-9]+:/, "", body)
+    }
+    ln >= s && ln <= s + 5 && !done {
+      buf = buf " " body
+      if (body ~ /(^|[^A-Za-z0-9_$])return([^A-Za-z0-9_$]|$)/) { ret = ln; done = 1 }
+    }
+    END { print ret "|" buf }
+  ')"
+  RETL58="${BR_JOIN58%%|*}"
+  BR58="${BR_JOIN58#*|}"
+fi
+# return 앞부분에 <이름>.add( 가 있는가
+BEFORE_RET58="$(printf '%s' "$BR58" | awk '{ i = match($0, /(^|[^A-Za-z0-9_$])return([^A-Za-z0-9_$]|$)/); print (i > 0 ? substr($0, 1, i) : "") }')"
+ADD58=""
+if [ -n "$VAR58" ] && printf '%s' "$BEFORE_RET58" | grep -qF -- "$VAR58.add("; then ADD58=1; fi
+
+# (c) handleSummary 의 최상위 키 — smoke: 와 같은 들여쓰기 · 같은 객체 안
+KEY58="$(tr -d '\r' <"$JS58" | awk '
+  /^export function handleSummary/ { inside = 1; next }
+  inside && /^}/ { inside = 0 }
+  !inside { next }
+  /^[[:space:]]*(\/\/|\/\*|\*)/ { next }
+  ind == "" && match($0, /^[[:space:]]*smoke[[:space:]]*:/) { m = $0; sub(/[^[:space:]].*$/, "", m); ind = length(m); inobj = 1; next }
+  inobj && $0 !~ /^[[:space:]]*$/ {
+    lead = $0; sub(/[^[:space:]].*$/, "", lead)
+    if (length(lead) < ind) { inobj = 0; next }
+    if (length(lead) == ind && $0 ~ /^[[:space:]]*("load_out_of_range"|load_out_of_range)[[:space:]]*:/) print NR
+  }
+' | paste -sd',' - || true)"
+
+# (d) 분기 줄(원문 — 주석 포함)에 틀린 주석 "일어나지 않는다" 가 없다
+STALE58=""
+if [ -n "$BRL58" ]; then
+  END58="${RETL58:-$((BRL58 + 5))}"
+  STALE58="$(tr -d '\r' <"$JS58" | awk -v s="$BRL58" -v e="$END58" 'NR >= s && NR <= e && index($0, "일어나지 않는다") { print NR }' | paste -sd',' - || true)"
+fi
+
+BAD58=()
+[ "$N_DEF58" = "1" ] || BAD58+=("new Counter(\"load_out_of_range\") 를 변수에 담는 정의 ${N_DEF58}개 (기대 1)")
+if [ -z "$BRL58" ]; then
+  BAD58+=("if (user > LOAD_USER_END) 분기 없음")
+else
+  [ -n "$RETL58" ] || BAD58+=("분기(줄 $BRL58)부터 6줄 안에 return 없음")
+  [ -n "$ADD58" ] || BAD58+=("분기(줄 $BRL58–${RETL58:-?})의 return 앞에 '${VAR58:-<Counter 변수>}.add(' 없음 — 분기: '$(printf '%s' "$BR58" | sed -E 's/^[[:space:]]+//' | cut -c1-160)'")
+  [ -z "$STALE58" ] || BAD58+=("분기 줄 $STALE58 에 '일어나지 않는다'")
+fi
+[ -n "$KEY58" ] || BAD58+=("handleSummary 최상위(smoke: 와 같은 들여쓰기 · 같은 객체)에 load_out_of_range: 없음")
+if [ "${#BAD58[@]}" = "0" ]; then
+  pass 58 "Counter 정의 $(printf '%s' "$DEF58" | cut -d: -f1) ($VAR58) · 분기 줄 $BRL58–$RETL58 에서 $VAR58.add( 뒤 return · handleSummary 최상위 키 줄 $KEY58 · '일어나지 않는다' 없음"
+else
+  fail 58 "부하 구간 밖이라 버린 투표 반복을 센다" \
+    "$MIXED_JS 주석 아닌 줄: new Counter(\"load_out_of_range\") 정의 1개 · if (user > LOAD_USER_END) 분기에서 return 앞에 <그 변수>.add( · handleSummary 최상위 키 load_out_of_range · 분기 줄에 '일어나지 않는다' 없음" \
+    "$(printf '%s / ' "${BAD58[@]}" | sed 's# / $##')"
+fi
+
+# ──────────────────────────────────────────────
 # 행 #20: 새 k6 · md · list 는 LF 체크아웃
 # ──────────────────────────────────────────────
 ATTR20_PATHS=(perf/k6/mixed_1561.js perf/README.md perf/bases/E0.list)
@@ -887,7 +975,7 @@ fi
 # 결과
 # ──────────────────────────────────────────────
 if [ "${#FAILED_ROWS[@]}" = "0" ]; then
-  echo "PREP-5 static: 전 행 통과 (#1–#25, #53, #55–#57)"
+  echo "PREP-5 static: 전 행 통과 (#1–#25, #53, #55–#58)"
   exit 0
 fi
 echo "PREP-5 static: 실패 행 ${FAILED_ROWS[*]}"
