@@ -117,8 +117,8 @@ REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   
 |---|---|---|
 | `<ID>` | — | 실험 ID (영문 · 숫자 · `_` `.` `-`, 첫 글자는 영문 · 숫자 · `_`). 그 적용물 `perf/pg/<ID>.conf` → `perf/sql/experiments/<ID>.sql` 중 있는 것을 기준 위에 얹는다 |
 | `--base <기준ID>` | (필수) | 기준 상태 = `perf/bases/<기준ID>.list` |
-| `--test` | `read` | `read` = `perf/k6/ranking.js`. `mixed` 는 PREP-5 에서 추가 — 지금은 거부 |
-| `--smoke` | — | 짧은 부하, 출력은 `perf/results/_smoke/` 에만. 커밋 안 된 변경이 있어도 경고만 |
+| `--test` | `read` | `read` = `perf/k6/ranking.js`. `--test mixed` = `perf/k6/mixed_1561.js` (투표 + 랭킹 + 반영 지연, 1-4) |
+| `--smoke` | — | 짧은 부하, 출력은 `perf/results/_smoke/` 에만. 커밋 안 된 변경 · `kbo-*` 외 실행 중 컨테이너가 있어도 경고만, 카드는 확인하지 않는다 |
 | `REDIS_ENABLED` | `false` | app-1 · app-2 를 이 값으로 재생성한다 (`true` · `false` 외 거부). `.env` 는 고치지 않는다 |
 | `VUS` · `DURATION` · `WARMUP` | `400` · `2m` · `30s` | 본 측정 부하 (회차 3 고정) |
 | `SMOKE_VUS` · `SMOKE_DURATION` · `SMOKE_WARMUP` | `10` · `10s` · `5s` | `--smoke` 부하. 워밍업 시간이 0 이면 워밍업을 건너뛴다 |
@@ -130,20 +130,27 @@ REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   
 목록이 없거나, 허용 위치 밖 항목 · 없는 파일이 있거나, 같은 적용물이 두 번 나오거나(목록에 이번 ID 의 적용물을 또 적은 경우 — 이중 적용),
 목록과 이번 ID 를 합쳐 conf 가 둘 이상이면 시작을 거부한다 (`PG_CONF` 는 하나만 고를 수 있다).
 
-**시작 거부** — 아무 상태도 바꾸지 않고 exit 1: 인자 오류 · 기준 목록 오류 · `REDIS_ENABLED` 값 ·
-`perf/.experiment.lock` 이 이미 있음(동시에 시작해도 lock 은 원자적으로 하나만 생긴다) ·
-**본 측정에서** 감시 경로(`server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml`)에 커밋 안 된 변경(`git status --porcelain`)이 있음.
+**시작 거부** — 아무 상태도 바꾸지 않고 exit 1: 인자 오류 · 기준 목록 오류 · `REDIS_ENABLED` 값 · (mixed) `mixed_1561.js` 초기화 거부(1-4) ·
+`perf/.experiment.lock` 이 이미 있음(동시에 시작해도 lock 은 원자적으로 하나만 생긴다).
+**본 측정에서는** 아래 사유를 모두 모아 사유마다 `거부:` 로 시작하는 stderr 줄 하나(그 줄에 대상)로 내고 거부한다 — `--smoke` 는 앞의 둘을 경고만 하고 카드는 확인하지 않는다:
 
-**순서** — lock → 결과 폴더 → 리셋(1-2) → 1561 투표 수 → prometheus · grafana 정지 → DDL(목록 순) →
-postgres 재생성(`up -d --wait --force-recreate --no-deps`, 적용 conf 로 — shared_buffers 를 비운다) →
-app-1 · app-2 재생성(`--no-deps`, `REDIS_ENABLED`) → nginx 재시작 → 두 앱 컨테이너 안 `/check/db` · env · 기동 로그(`Vote 초기화 완료`) 확인 →
-Redis `FLUSHALL` → manifest(running) → `pg_stat_statements_reset()` → 워밍업 →
-회차 ×3: 두 앱 health → `pg_stat_statements_reset()` · `pg_stat_reset_shared('io')` → 샘플러 시작 → k6 → 샘플러 정지 → pgss · pg_stat_io 덤프 → 두 앱 health →
+- 감시 경로(`server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml`)에 커밋 안 된 변경(`git status --porcelain`) — 줄에 변경 경로
+- `kbo-` 로 시작하지 않는 실행 중 컨테이너(`docker ps`) — 줄에 이름. 정지는 사용자가 직접 한다 (스크립트는 다른 프로젝트 컨테이너를 건드리지 않는다)
+- 실험 카드 `perf/results/<ID>/card.md` 가 없음 · git 이 추적하지 않음(untracked) · 커밋 안 된 변경 — 줄에 카드 경로. 카드는 사전 등록이라 측정 전에 커밋한다
+
+**순서** — lock → 결과 폴더 → 준비 → manifest(running) → `pg_stat_statements_reset()` → 워밍업 →
+회차 ×3: 두 앱 health → (mixed) 1561 투표 수 → `pg_stat_statements_reset()` · `pg_stat_reset_shared('io')` → 샘플러 시작 → k6 → 샘플러 정지 → pgss · pg_stat_io 덤프 → 두 앱 health →
+회차 PG 상태(postmaster 시작 시각 · votes 인덱스 · (mixed) 1561 투표 수) → 락 대기 집계 →
 EXPLAIN → manifest(completed).
-모니터링은 리셋 **뒤에** 멈춘다 — 리셋이 앱을 stop/start 할 때 비워진 IP 를 앱이 받으면 nginx(시작 때 한 번만 이름을 푼다)가 옛 IP 로 보내 리셋 확인이 502 로 실패한다.
-회차 전후 health 가 ok 가 아니거나 k6 exit ≠ 0 이거나 랭킹 응답 실패율(그 회차 `k6_summary.json` 의 `ranking_failed.rate`)이
+준비 = 리셋(1-2, 앱 시작 뒤 nginx 재시작) → 1561 투표 수 → prometheus · grafana 정지(처음 한 번) → DDL(목록 순) →
+postgres 재생성(`up -d --wait --force-recreate --no-deps`, 적용 conf 로 — shared_buffers 를 비운다) →
+app-1 · app-2 재생성(`--no-deps`, `REDIS_ENABLED`) → nginx 재시작 → 두 앱 컨테이너 안 `/check/db` · env · 기동 로그(`Vote 초기화 완료`) 확인 → Redis `FLUSHALL`.
+`read` 는 준비를 실험 시작 때 **한 번** 하고, `mixed` 는 회차 2 · 3 앞에서 준비 → `pg_stat_statements_reset()` → 워밍업을 **다시** 한다 (1-4).
+nginx 는 앱을 다시 시작 · 재생성할 때마다 재시작한다(`lib.sh` `refresh_nginx` — `start_apps` · `restart_stopped_apps` · 앱 재생성 뒤) —
+앱이 다른 IP 를 받으면 nginx(고정 upstream, 시작 때 한 번만 이름을 푼다)가 옛 IP 로 보내 502 가 난다. 모니터링은 리셋 뒤에 멈춘다(PREP-4 순서 그대로).
+회차 전후 health 가 ok 가 아니거나 k6 exit ≠ 0 이거나 랭킹 응답 실패율(그 회차 `k6_summary.json` 의 `ranking_failed.rate`)이 — mixed 는 투표 실패율(`vote_failed.rate`)도 —
 `MAX_FAIL_RATE`(0.01 — experiment-protocol §4 "실패율 ≤ 1%")를 넘으면 — 요약이 없거나 값이 없어도 — 그 회차를 `runs[].valid=false` 로 남기고 다음 회차를 계속한다.
-무효 회차가 있어도 exit 0 이고, 끝에 stderr 로 `무효 회차` 경고를 출력한다 (ranking.js 에 thresholds 가 없어 응답이 전부 실패해도 k6 는 exit 0 이다).
+무효 회차가 있어도 exit 0 이고, 끝에 stderr 로 `무효 회차` 경고를 출력한다 (k6 스크립트에 thresholds 가 없어 응답이 전부 실패해도 k6 는 exit 0 이다).
 
 **끝나거나 실패하면** (trap) 샘플러 정리 → (실패면) 리셋 중 멈춘 앱 시작 · manifest `status=failed`(+ `failed_step`) → 멈춘 prometheus · grafana 다시 시작 → **이 실행이 만든** lock 만 삭제.
 측정 중에는 `perf/.experiment.lock` 이 있다 — 그동안 인수 검사 · `npm test` 를 돌리지 않는다.
@@ -173,15 +180,20 @@ bash perf/scripts/compose.sh restart nginx
 | `run<n>/wait_events.csv` | CSV (헤더) | 1초마다 `pg_stat_activity`(샘플러 자신 제외): ts(UTC) · pid · backend_type · datname · application_name · state · wait_event_type · wait_event · query_id · query(200자). 샘플러는 `postgres` DB 에 `application_name=perf_sampler` 로 붙어 pgss 덤프에서 빠진다 |
 | `run<n>/docker_stats.csv` | CSV (헤더) | `docker stats --no-stream` 반복(약 2초 간격): ts(UTC) · name · cpu_perc · mem_usage · mem_perc · net_io · block_io · pids — kbo-postgres · app-1 · app-2 · redis · nginx |
 
-`manifest.json` 키 — 실행: `id` · `base` · `test` · `smoke` · `status`(running · completed · failed) · `failed_step` · `started_at` · `ended_at` · `output_dir` · `params{vus, duration, warmup, url, runs}` /
-git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty}` /
+`manifest.json` 키 — 실행: `id` · `base` · `test` · `smoke` · `status`(running · completed · failed) · `failed_step` · `started_at` · `ended_at` · `output_dir` · `params{vus, duration, warmup, url, runs, mixed}`(`mixed` 는 1-4, read 는 null) /
+git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty}` · `card{path(perf/results/<ID>/card.md), checked(본 측정 true · smoke false — 확인 안 함), sha256(본 측정 카드 sha256 · smoke null)}` /
 적용 · 설정: `applies[{path, kind(conf|sql), source(base|id), sha256}]`(적용 순서) · `pg_conf` · `show{이름: {setting(SHOW 형태), source, sourcefile}}`(shared_buffers · effective_cache_size · work_mem · maintenance_work_mem · random_page_cost · max_connections · jit · max_parallel_workers_per_gather · shared_preload_libraries · pg_stat_statements.track) · `nondefault_settings` · `pending_restart_count` · `file_settings_error_count` · `postmaster_start_time` · `server_version` /
 데이터: `votes_indexes[{name, definition, size_bytes}]`(DDL 적용 뒤) · `votes_1561_after_reset` · `reset{template, strategy:"WAL_LOG", seconds}` /
 환경: `images{postgres, redis, nginx, app-1, app-2: {ref, id, repo_digests}}` · `resources{PG_CPUS … REDIS_MEM(null = compose 기본값), inspect{컨테이너: nano_cpus, memory, memory_swap}}` · `k6_version` ·
 `redis_enabled{requested, app_env{app-1, app-2}, init_log{app-1, app-2: 'Vote 초기화 완료' 횟수}}` · `redis_flushall` · `apps_started_at` · `postgres_started_at` · `running_containers`(측정 직전 `docker ps`) · `monitoring_stopped` /
-회차: `runs[{n, started_at, ended_at, k6_exit, ranking_failed_rate, health_before, health_after, valid}]` (health = 두 앱 컨테이너 안 `/check/db`, "ok" 또는 "ng:…";
+회차: `runs[{n, started_at, ended_at, k6_exit, ranking_failed_rate, health_before, health_after, valid, postmaster_start_time, votes_indexes, lock_wait, docker_stats_ms}]`
+(+ mixed 키는 1-4) (health = 두 앱 컨테이너 안 `/check/db`, "ok" 또는 "ng:…";
 `ranking_failed_rate` = 그 회차 k6 요약의 `ranking_failed.rate`, 요약 · 값이 없으면 null;
-`valid` = health 전후 ok · `k6_exit` 0 · `ranking_failed_rate` ≤ 0.01 — null 이면 false).
+`valid` = health 전후 ok · `k6_exit` 0 · `ranking_failed_rate` ≤ 0.01 — null 이면 false;
+`postmaster_start_time` = 그 회차의 `pg_postmaster_start_time()` (read 는 세 회차가 같다) · `votes_indexes` = 그 회차의 votes 인덱스;
+`lock_wait{samples, lock_sessions, by_event{wait_event: 수}}` = 그 회차 `wait_events.csv` 의 락 대기 — 서로 다른 샘플 시각 수 ·
+`wait_event_type = 'Lock'` 행 수(1초 샘플의 세션 수 합 = 세션 · 초) · wait_event 별 행 수 (`lib.sh` `lock_wait_summary`. 1초보다 짧은 대기는 빠질 수 있다);
+`docker_stats_ms{avg, max, count}` = 그 회차 docker stats 샘플러 1회 소요(ms) — k6 와 같은 호스트에서 도는 샘플러의 부담).
 
 `perf/k6/ranking.js` 를 직접 돌릴 때: `k6 run -e SMOKE=1 [-e VUS=… -e DURATION=… -e URL=… -e SUMMARY_PATH=<저장소 기준 상대 경로>] perf/k6/ranking.js`
 (`SMOKE=1` 이면 기본값이 10 VU · 10초). 응답 검사: HTTP 200 · `success=true` · `data` 가 비어 있지 않은 배열이고 URL 의 limit 이하 ·
@@ -191,6 +203,66 @@ git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty
 본 측정은 워밍업 30초 + 3 × (2분 + 덤프) + 준비 약 1분 ≈ 8–9분 (예상).
 
 인수 검사: `bash perf/checks/prep4_static.sh`(파일 · git · k6 inspect) · `bash perf/checks/prep4_run.sh`(거부 · 동시 실행 · smoke 2회 · 실패 실행 — 컨테이너와 kbo_db 를 바꾼다).
+
+### 1-4. 혼합 측정 — 투표 + 랭킹 + 반영 지연 + 락 대기 (PREP-5)
+
+쓰기 영향(투표 p95 · 락 대기)과 실시간 반영 지연을 같은 실행에서 잰다. 실행은 1-3 과 같고 `--test mixed` 만 붙인다.
+
+```bash
+bash perf/scripts/run_experiment.sh E0 --base E0 --test mixed --smoke   # 절차 확인 (투표 20/s · 랭킹 5 VU · 10초 × 3)
+bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 측정 (투표 200/s · 랭킹 20 VU · 2분 × 3)
+```
+
+`perf/k6/mixed_1561.js` 시나리오 — 모두 1561 경기, 시드에 있는 선수 · 유저만 쓴다:
+
+- `vote` — 투표 고정 도착률(`constant-arrival-rate`, open, `preAllocatedVUs` 50 · `maxVUs` 400). 유저 = 부하 구간 시작 + 시나리오 고유 반복 번호(회차 안에서 겹치지 않는다), 선수 = 측정 선수 P 를 뺀 21명 순환. **201 만 성공** — 유저가 겹치지 않으므로 409 도 실패다
+- `ranking` — 랭킹 고정 VU(`constant-vus`, closed), `limit=5`, 응답 검사는 `ranking.js` 와 같다
+- `probe` — 반영 지연 측정 VU 1개. `PROBE_INTERVAL` 마다 P 에 투표(측정 구간 유저)하고 `limit=22` 랭킹을 반복 조회한다
+
+| 환경변수 | 기본값 | `--smoke`(SMOKE=1) 기본값 | 뜻 |
+|---|---|---|---|
+| `VOTE_RATE` | `200` | `20` | 투표 도착률 (회/초) |
+| `RANKING_VUS` | `20` | `5` | 랭킹 조회 VU (혼합 워밍업 — 랭킹만, `ranking.js` — 의 VU 도 이 값) |
+| `DURATION` · `SMOKE_DURATION` | `2m` | `10s` | 세 시나리오 공통 부하 시간 (1-3 과 같은 변수) |
+| `WARMUP` · `SMOKE_WARMUP` | `30s` | `5s` | 회차마다 하는 워밍업 — 랭킹만, 투표 없음 (회차 시작 1561 = 200,000 유지) |
+| `PROBE_INTERVAL` | `1s` | `1s` | 측정 투표 간격 |
+| `POLL_INTERVAL` | `100ms` | `100ms` | 반영 확인 조회 간격 (첫 조회는 201 직후) |
+| `PROBE_TIMEOUT` | `30s` | `5s` | 반영 대기 상한 — 넘으면 실패가 아니라 미반영(`unreflected`). E7a 는 카드에서 REFRESH 주기보다 길게 정한다 |
+| `PROBE_PLAYER` | `806` | `806` | 측정 전용 선수 P (9,088표, 상위 13명 동점 밖). 부하 투표는 나머지 21명에게만 |
+| `LOAD_USER_START` · `LOAD_USER_END` | `200001` · `299000` | 같음 | 부하 투표 유저 구간 |
+| `PROBE_USER_START` · `PROBE_USER_END` | `299001` · `300000` | 같음 | 측정 투표 유저 구간 |
+| `FAULT_VOTE_PLAYER` | (없음) | (없음) | 검사용 — 부하 투표를 모두 이 선수 id 로 보낸다 (없는 id 면 500 `23503`) |
+| `FAULT_POLL_URL` | (없음) | (없음) | 검사용 — 반영 확인 조회를 이 URL 로 보낸다 (랭킹이 아니면 반영을 볼 수 없어 미반영) |
+
+`VOTE_RATE` · `PROBE_*` · `POLL_INTERVAL` · `LOAD_USER_*` · `PROBE_USER_*` · `FAULT_*` 는 호출 환경에 값이 있을 때만 `-e` 로 넘긴다(없으면 위 기본값). `RANKING_VUS` 는 늘 넘긴다(없으면 위 기본값 — 혼합 워밍업 VU 와 같은 값). `VUS` · `SMOKE_VUS` · `URL` 은 mixed 에서 쓰지 않는다.
+**시작 거부**(`k6 inspect` 로 lock 전에 확인): 구간 시작 < 200,001(유저 1~200,000 은 1561 에 이미 투표 — 409) · 구간 끝 > 300,000 · 부하 · 측정 구간이 겹침 ·
+`VOTE_RATE` × 부하 시간 > 부하 구간 크기(기본 99,000 — 825/s × 2분까지) · 측정 투표 상한(부하 시간 ÷ `PROBE_INTERVAL` + 1) > 측정 구간 크기 · P 가 1561 선수가 아님.
+
+**회차마다 리셋** — mixed 는 회차 2 · 3 앞에서 준비(리셋 → 1561 → DDL → postgres · app 재생성 → nginx → 확인 → FLUSHALL) → pgss 초기화 → 워밍업을 다시 한다.
+세 회차 모두 1561 = 200,000 에서 시작하고 같은 유저 구간을 다시 쓴다. 최상위 준비 값(`postgres_started_at` · `apps_started_at` · `show` …)은 마지막 준비의 값이다.
+
+**반영 지연 판정** — P 의 표 수는 측정 투표로만 바뀐다. 처음 조회한 P 의 `vote_count` + 측정 투표 201 수가 목표이고, 목표 이상인 첫 조회가 반영이다 (순위가 아니라 카운트 — 상위 13명 동점).
+지연(요청 시작 기준) = 그 조회의 요청 시작 − 201 응답 시각, 응답 기준 = 그 조회의 응답 − 201 응답, 분해능 = 그 조회 요청 시작 − 직전 조회 요청 시작(첫 조회면 201 응답).
+부하 중 랭킹 응답이 느리면 응답 기준은 즉시 반영 경로도 지연으로 보이므로 요청 시작 기준을 함께 둔다. DB live 경로(E0 · E4)는 0 근처여야 한다 — 측정기 자체 검증.
+타임아웃까지 못 보면 미반영, 부하 시간이 끝나 판정하지 못하면 미완료(표본에서 뺀다).
+
+**회차 유효** — 1-3 의 조건 + `vote_failed.rate` ≤ 0.01 (`within_fail_rate` 한 곳에서 비교). 투표 실패율은 부하 투표만 센다(측정 투표는 `reflect_lag` 에 따로).
+`dropped_iterations` > 0 · 1561 등식 불일치는 유효 판정에 넣지 않고 stderr 경고만 한다 (실험 카드 유효성 조건에 mixed `dropped_iterations` = 0 을 둔다).
+1학기 혼합 부하와 부하 모델 · 대상 · 실패 정의가 달라 수치를 직접 비교하지 않는다 (§2 PREP-5 행). 혼합 랭킹 VU(20)는 read(400)와 달라 혼합 랭킹 수치도 read 와 비교하지 않는다.
+
+`run<n>/k6_summary.json`(mixed, 2칸 들여쓴 JSON): `config`(실효 구성) · `http_reqs{count, rate}`(모든 요청 = 부하 투표 + 부하 랭킹 + 측정 투표 + 측정 조회) · `http_req_duration` ·
+`vote` · `ranking`(count, rate, avg, min, med, max, p(90), p(95), p(99) — 부하만) · `vote_failed` · `ranking_failed`(rate · passes = 실패 수 · fails = 성공 수) ·
+`vote_status{HTTP status: 수}` · `vote_fail_codes{error.code: 수}`(500 원인을 code 별로 — 목록 밖은 `other`, JSON code 가 없으면 `none`. 0 인 키는 없다) · `dropped_iterations` ·
+`reflect_lag{player, poll_interval_ms, probe_interval_ms, timeout_ms, samples(= reflected + unreflected), reflected, unreflected, incomplete, first_poll(첫 조회에서 반영된 표본), votes(측정 투표 요청), votes_created(측정 투표 201), polls(측정 조회 요청), lag_request_ms{avg, max}, lag_response_ms{avg, max}, resolution_ms{avg, max}, response_minus_request_ms{min}}`.
+
+`manifest.json`(mixed, 1-3 키에 더해): `params.mixed` = 회차 1 요약의 `config`{vote_rate, ranking_vus, duration, probe_interval, poll_interval, probe_timeout, probe_player, load_users{start, end}, probe_users{start, end}, fault_vote_player, fault_poll_url, ranking_url, poll_url} ·
+`runs[]` 에 `vote_failed_rate` · `votes_1561_start`(k6 전 — 통계 초기화 전에 읽는다) · `votes_1561_end`(k6 뒤 — pgss · pg_stat_io 덤프 뒤에 읽는다. 두 COUNT 가 회차 지표에 섞이지 않는다) · `votes_load_created`(요약 `vote_status.201`) · `votes_probe_created`(요약 `reflect_lag.votes_created`) ·
+`votes_1561_consistent`(끝 = 시작 + 부하 성공 + 측정 성공) · `dropped_iterations`. 락 대기 `runs[].lock_wait` 는 read · mixed 모두 남긴다 (1-3).
+
+소요 시간 (로컬 실측): mixed smoke 1회 약 4분 (회차마다 준비 약 50초 — 리셋 ~20초 · postgres `up --wait` · 앱 재생성 · nginx 재시작 — · 워밍업 5초 · 부하 10초).
+본 측정 예상: 3 × (준비 약 50초 + 워밍업 30초 + 2분 + 덤프) ≈ 11–12분.
+
+인수 검사: `bash perf/checks/prep5_static.sh`(k6 구성 · lib.sh 함수 · git · README) · `bash perf/checks/prep5_run.sh`(본 측정 거부 · mixed smoke 2회 · 리셋 nginx · read smoke — 컨테이너와 kbo_db 를 바꾼다).
 
 ## 2. 측정 기준선 변경 기록 (E0 이전 적용 변경)
 
@@ -203,6 +275,7 @@ git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty
 | PG 설정 전달 `-c` → 설정 파일(`perf/pg/base.conf`, 값 불변 — `pg_settings` 가 `config_file` 외 동일) · 자원 제한 신설 postgres 2 vCPU/2GiB, app-1·app-2 각 1/512MiB, redis 1/512MiB, 네 컨테이너 스왑 없음(memswap = 메모리) (1학기 무제한) | PREP-2 | PG 설정 · 전체 자원 | 설정값은 비교 가능. 자원 제한으로 RPS·지연은 1학기와 직접 비교 불가 — E0 를 override 구성에서 새로 측정 |
 | 새 결정적 시드 — users 200,000 → 300,000 (200,001~300,000 은 투표 없음), votes → 정확히 1,000,000 (1557~1560 각 200,000 · 1561 200,000). 1557~1560 선수 분포는 `setseed` 로 새로 뽑아 1학기와 다르고, 1561 은 k6 도착 순 실측(196,244) 대신 의도 매핑(선수별 9,088~9,092). votes 를 새로 쓰고 `VACUUM ANALYZE` 해 블록 배치 · visibility map(all-visible) · 1561 행 순서가 1학기 테이블과 다르다 | PREP-3 | 전체 (랭킹 · 투표 쿼리의 데이터 · 테이블 물리 상태) | 1학기 수치와 직접 비교 불가 — E0 를 새로 측정한다. 특히 E4 Index Only Scan 의 heap fetch · E0 버퍼 수치는 1학기 테이블 상태와 비교하지 않는다 |
 | 측정 절차 — ① k6 원시 `--out json` → 요약 JSON(`handleSummary`, p(99) 포함) ② 응답 검사 강화(1학기 `status 200` · `success` · 배열 → 비어 있지 않은 배열 · limit 이하 · 행마다 `player_id` · 숫자 `vote_count` · 숫자 내림차순, 실패는 `ranking_failed`) ③ 측정마다 리셋 뒤 postgres 재생성(빈 shared_buffers) + 워밍업 30초 ④ 측정 중 prometheus · grafana 정지 ⑤ `REDIS_ENABLED` 를 명시해 app 재생성(기본 false) + Redis `FLUSHALL`. server 코드 · 랭킹 SQL · PG 설정값 · 시드 · 인덱스는 불변 | PREP-4 | 랭킹 읽기 측정 전체 | 1학기 랭킹 측정은 측정 사이 캐시 상태 · 모니터링 부하 · 응답 판정이 달라 수치를 직접 비교하지 않는다 — E0 를 이 절차로 새로 측정한다 |
+| 혼합 측정 신설(`--test mixed`, `perf/k6/mixed_1561.js`) — 1561 투표 고정 도착률(open, 기본 200/s, 유저 200,001~299,000 · P 를 뺀 21명 · 201 만 성공) + 랭킹 고정 VU(closed, 기본 20, limit=5) + 반영 지연 측정 VU 1개(P=806 · 유저 299,001~300,000). 회차마다 리셋부터 워밍업(랭킹만)까지 다시 해 세 회차 모두 1561 = 200,000 에서 시작. 락 대기 집계(`runs[].lock_wait`, read 에도) 추가. 리셋(`start_apps`)이 앱 시작 뒤 nginx 를 재시작한다(read 는 앱 재생성 뒤 nginx 를 다시 재시작하므로 측정 시점 상태는 같다). server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | PREP-5 | 혼합(투표 + 랭킹) 측정 · 리셋 절차 | 1학기 혼합 부하(`k6/test_mixed_vote_ranking.js`: 500 VU closed · 쓰기 30% · 경기 1~1561 · 선수 1~810 · 유저 ≤ 50,000 무작위 · 201/409 모두 성공 · sleep 0~200ms, `k6/test_lock_contention.js`)와 부하 모델 · 대상 · 실패 정의가 달라 1학기 혼합 수치(실패율에는 PREP-1 의 경쟁 구간 500 도 섞여 있다)와 직접 비교하지 않는다. 혼합 랭킹 수치는 VU 가 달라 read(400 VU)와도 비교하지 않는다 |
 
 ## 3. 중간보고서 서술과 코드의 차이
 

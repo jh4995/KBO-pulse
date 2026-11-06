@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────
-# PREP-3 · PREP-4 — perf 스크립트 · 인수 검사 공용 함수 (source 전용)
+# PREP-3 · PREP-4 · PREP-5 — perf 스크립트 · 인수 검사 공용 함수 (source 전용)
 #
 # 사용법:  source "<저장소>/perf/scripts/lib.sh"
 #          (호출하는 스크립트가 set -euo pipefail 을 건다 — 이 파일은 셸 옵션을 바꾸지 않는다)
 # 사용처:  PREP-3 이후의 새 스크립트(build_template.sh · reset_db.sh · run_experiment.sh)와
-#          새 인수 검사(perf/checks/prep3_*.sh · prep4_*.sh)만.
+#          새 인수 검사(perf/checks/prep3_*.sh · prep4_*.sh · prep5_*.sh)만.
 #          이미 수용된 perf/checks/prep0~2_*.sh 는 이 파일을 쓰지 않는다 (PREP-3 오케스트레이션 결정).
 # 환경변수 (기본값):
 #   PG_USER=kbo_user                컨테이너 안 psql 사용자
@@ -25,9 +25,9 @@
 #   require_no_lock                  측정 lock 이 있으면 exit 2
 #   psql_do <db> <sql>               psql_q + 실패 시 stderr · 반환 1
 #   compose_do <인자...>             저장소 루트에서 compose.sh 실행 (환경변수 그대로)
-#   stop_apps / start_apps / verify_apps   app-1 · app-2 정지 · 시작 · /check/db 확인 (override 구성)
+#   stop_apps / start_apps / verify_apps   app-1 · app-2 정지 · 시작(+ nginx 재시작) · /check/db 확인 (override 구성)
 #   wait_apps_listen                 nginx 를 거치기 전에 두 앱 컨테이너가 listen 할 때까지 대기
-#   restart_stopped_apps             실패 정리 — 이 실행이 멈춘 앱을 다시 띄운다 (판정 없음)
+#   restart_stopped_apps             실패 정리 — 이 실행이 멈춘 앱을 다시 띄우고 nginx 를 재시작한다 (판정 없음)
 #   ensure_snapshot                  1학기 스냅샷 확보 (없을 때만 kbo_db 복제)
 #   reset_from_template              kbo_db 를 템플릿에서 재생성 (시드 실행 없음)
 #   expand_seed / print_fingerprints seed_perf.sql include 펼침 · 템플릿 지문 출력
@@ -43,14 +43,17 @@
 #   apps_db_direct                   두 앱 컨테이너 안에서 /check/db 직접 확인 ("ok" | "ng:…")
 #   start_samplers / stop_samplers   wait_event 1초 · docker stats 샘플러 (정지 플래그 파일 방식)
 #   kill_sampler_sessions            남은 샘플러 세션(application_name=perf_sampler) 정리
-#   now_iso                          UTC 시각 (밀리초, ISO 8601)
+#   now_iso / now_ms                 UTC 시각 (밀리초, ISO 8601) · epoch 밀리초
 #   json_str / json_str_or_null / json_lines   JSON 문자열 · 빈 값이면 null · 문자열 배열 (jq 없이)
+#   json_inner_or <JSON 객체> <대체>   객체의 바깥 {} 를 벗긴 키 목록 (비어 있으면 대체 문자열)
 #   (PREP-5 혼합 측정 — run_experiment.sh)
+#   k6_block_of <요약> <블록>          k6 요약 JSON 의 최상위 객체 블록 하나 (없거나 비었으면 빈 출력)
+#   k6_value_of <요약> <블록|-> <키>   k6 요약 JSON 의 숫자 하나 (없으면 빈 출력)
 #   k6_rate_of <요약 경로> <지표 이름>   k6 요약 JSON 에서 그 지표 블록의 rate (없으면 빈 출력)
 #   lock_wait_summary <wait_events.csv>  Lock 대기 집계 JSON 한 줄 (샘플 수 · Lock 세션 합 · wait_event 별)
 #   foreign_containers               stdin 의 컨테이너 이름 중 kbo- 로 시작하지 않는 것
 #   card_state <저장소 루트> <ID>    perf/results/<ID>/card.md 상태 (missing | untracked | modified | clean)
-#   refresh_nginx                    nginx 재시작 (앱 IP 가 바뀐 뒤 고정 upstream 갱신)
+#   refresh_nginx                    두 앱 listen 대기 → nginx 재시작 (앱 IP 가 바뀐 뒤 고정 upstream 갱신)
 # ──────────────────────────────────────────────
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -76,6 +79,10 @@ APP_CONTAINERS=(kbo-app-1 kbo-app-2)
 
 # 인수 검사가 스크립트를 부르기 전에 지우는 환경변수 (PG_CONF + 자원 제한 6개)
 CLEAR_VARS=(PG_CONF PG_CPUS PG_MEM APP_CPUS APP_MEM REDIS_CPUS REDIS_MEM)
+# run_experiment.sh --test mixed 가 perf/k6/mixed_1561.js 에 -e 로 넘기는 환경변수 (perf/README.md §1-4).
+#   RANKING_VUS 는 늘 넘기고(혼합 워밍업 VU 와 같은 값), 나머지는 호출 환경에 값이 있을 때만 넘긴다
+MIXED_ENV=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
+           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL)
 
 # ──────────────────────────────────────────────
 # 인수 검사 판정 — 출처: perf/checks/prep2_pg_runtime.sh
@@ -225,7 +232,8 @@ stop_apps() {
   fi
 }
 
-# start_apps — app-1 · app-2 를 시작하고 /check/db 로 두 인스턴스가 ok 인지 확인한다
+# start_apps — app-1 · app-2 를 시작하고, 두 앱이 listen 하면 nginx 를 재시작한 뒤(다시 시작한 앱의 IP 가 바뀌었을 수 있다)
+#   nginx 경유 /check/db 로 두 인스턴스가 ok 인지 확인한다
 start_apps() {
   echo "[앱] app-1 · app-2 시작"
   if ! compose_app start; then
@@ -233,7 +241,10 @@ start_apps() {
     return 1
   fi
   APPS_STOPPED=0
-  wait_apps_listen
+  if ! refresh_nginx; then
+    echo "nginx 재시작 실패" >&2
+    return 1
+  fi
   verify_apps
 }
 
@@ -251,13 +262,15 @@ wait_apps_listen() {
   done
 }
 
-# restart_stopped_apps — 실패로 끝날 때 이 실행이 멈춘 app-1 · app-2 를 다시 띄운다 (스크립트 trap 용, 판정 없음)
+# restart_stopped_apps — 실패로 끝날 때 이 실행이 멈춘 app-1 · app-2 를 다시 띄우고, listen 하면 nginx 를 재시작한다
+#   (스크립트 trap 용, 판정 없음)
 restart_stopped_apps() {
   if [ "$APPS_STOPPED" != "1" ]; then
     return 0
   fi
   echo "[정리] 실패 — app-1 · app-2 를 다시 시작한다" >&2
   compose_app start || true
+  refresh_nginx || echo "nginx 재시작 실패" >&2
 }
 
 # verify_apps — /check/db 6회가 200 · ok · app-1 · app-2 인지 확인한다 (아니면 1)
@@ -424,9 +437,12 @@ STATS_CONTAINERS=(kbo-postgres kbo-app-1 kbo-app-2 kbo-redis kbo-nginx)
 
 # 이 실행이 만든 lock 의 내용 (비어 있으면 이 실행은 lock 을 갖고 있지 않다)
 LOCK_TOKEN=""
-# 샘플러 상태 (stop_samplers 가 정리한다)
+# 샘플러 상태 (stop_samplers 가 정리한다). SAMPLER_DIR 은 이 실행의 임시 디렉터리 —
+#   stop(정지 플래그) · docker_stats_ms(docker stats 1회 소요 ms, 줄마다)를 둔다
 SAMPLER_DIR=""
 SAMPLER_PIDS=()
+# 마지막 stop_samplers 가 모은 docker stats 1회 소요 (JSON 또는 null)
+DOCKER_STATS_MS_JSON="null"
 
 # valid_id <이름> — 이름 규칙에 맞으면 0
 valid_id() { [[ "$1" =~ $ID_RE ]]; }
@@ -555,9 +571,10 @@ DOCKER_STATS_HEADER="ts,name,cpu_perc,mem_usage,mem_perc,net_io,block_io,pids"
 #   docker_stats.csv: docker stats --no-stream 반복, 줄마다 UTC 샘플 시각 (BlockIO 포함)
 #   두 루프 모두 플래그를 보기 전에 한 번은 샘플한다
 start_samplers() {
-  local dir="$ROOT_DIR/$1" flag
+  local dir="$ROOT_DIR/$1" flag ms_log
   SAMPLER_DIR="$(mktemp -d)"
   flag="$SAMPLER_DIR/stop"
+  ms_log="$SAMPLER_DIR/docker_stats_ms"
   # 예비 정리 — 이전 실행이 남긴 샘플러 세션
   kill_sampler_sessions
   printf '%s\n' "$WAIT_EVENT_HEADER" >"$dir/wait_events.csv"
@@ -572,12 +589,16 @@ start_samplers() {
     | tr -d '\r' | sed '/^$/d' >>"$dir/wait_events.csv" &
   SAMPLER_PIDS+=("$!")
   # docker stats --no-stream 은 한 번에 1~2초 걸린다 — 사이에 1초를 쉬어 측정 중 docker CLI 를 쉬지 않고 띄우지 않는다
+  #   1회 소요(ms)는 ms_log 에 줄마다 남긴다 — stop_samplers 가 DOCKER_STATS_MS_JSON 으로 모은다.
+  #   소요는 $EPOCHREALTIME(bash 5, µs — 소수점을 빼서 정수로)로 잰다 — date 를 띄우지 않는다
   (
     while :; do
       ts="$(now_iso)"
+      t0="${EPOCHREALTIME/[.,]/}"
       docker stats --no-stream \
         --format '{{.Name}},{{.CPUPerc}},{{.MemUsage}},{{.MemPerc}},{{.NetIO}},{{.BlockIO}},{{.PIDs}}' \
         "${STATS_CONTAINERS[@]}" 2>/dev/null | tr -d '\r' | awk -v ts="$ts" 'NF { print ts "," $0 }' || true
+      echo "$(( (${EPOCHREALTIME/[.,]/} - t0) / 1000 ))" >>"$ms_log"
       [ ! -e "$flag" ] || break
       sleep 1
     done
@@ -587,9 +608,11 @@ start_samplers() {
 
 # stop_samplers — 플래그를 만들고 샘플러가 끝나기를 기다린다 (최대 30초, 넘으면 kill).
 #   남은 샘플러 세션은 서버 쪽에서 끝낸다. 샘플러가 없으면 아무것도 하지 않는다 (여러 번 불러도 된다)
+#   docker stats 1회 소요를 DOCKER_STATS_MS_JSON 에 남긴다 — {"avg", "max", "count"} (ms), 기록이 없으면 null
 stop_samplers() {
-  local p deadline
+  local p deadline ms_log
   [ -n "$SAMPLER_DIR" ] || return 0
+  ms_log="$SAMPLER_DIR/docker_stats_ms"
   : >"$SAMPLER_DIR/stop"
   deadline=$((SECONDS + 30))
   for p in ${SAMPLER_PIDS[@]+"${SAMPLER_PIDS[@]}"}; do
@@ -599,6 +622,11 @@ stop_samplers() {
   done
   SAMPLER_PIDS=()
   kill_sampler_sessions
+  DOCKER_STATS_MS_JSON="null"
+  if [ -s "$ms_log" ]; then
+    DOCKER_STATS_MS_JSON="$(awk '$1 ~ /^[0-9]+$/ { n++; s += $1; if ($1 > m) m = $1 }
+      END { if (n) printf "{\"avg\": %.1f, \"max\": %d, \"count\": %d}", s / n, m, n; else printf "null" }' "$ms_log")"
+  fi
   rm -rf -- "$SAMPLER_DIR"
   SAMPLER_DIR=""
 }
@@ -610,6 +638,9 @@ kill_sampler_sessions() {
 
 # now_iso — 지금 UTC 시각 (밀리초, ISO 8601) — manifest · docker_stats.csv 의 시각 형식
 now_iso() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
+
+# now_ms — 지금 epoch 밀리초 (경과 시간 계산용)
+now_ms() { date +%s%3N; }
 
 # json_str <문자열> — JSON 문자열 리터럴 (\ " 줄바꿈 · CR · 탭 이스케이프, 그 밖의 제어 문자 제거)
 json_str() {
@@ -640,40 +671,157 @@ json_lines() {
   printf '[%s]' "$out"
 }
 
+# json_inner_or <JSON 객체> <대체> — 객체 텍스트의 바깥 { } 를 벗긴 키 목록을 출력한다 (다른 객체에 키를 이어 붙일 때).
+#   객체가 빈 문자열이면(조회 실패 등) <대체>(보통 같은 키를 null 로 둔 목록)를 그대로 출력한다
+json_inner_or() {
+  local s="$1"
+  if [ -z "$s" ]; then
+    printf '%s' "$2"
+    return 0
+  fi
+  s="${s#\{}"
+  printf '%s' "${s%\}}"
+}
+
 # ──────────────────────────────────────────────
-# 혼합 측정 (PREP-5) — perf/scripts/run_experiment.sh 가 쓴다 (스텁)
+# 혼합 측정 (PREP-5) — perf/scripts/run_experiment.sh 가 쓴다
 # ──────────────────────────────────────────────
 
+# k6 요약 JSON(JSON.stringify(…, null, 2) 형식 — 최상위 키는 2칸, 블록 안 키는 4칸 들여쓰기)의 최상위 객체 블록 찾기 —
+#   k6_block_of · k6_value_of 가 앞에 붙여 쓰는 awk 규칙 (awk 변수 blk = 블록 이름).
+#   CR 을 지우고, 2칸 `"<blk>": {` 줄을 만나면 inside=1 (그 줄은 건너뛴다), 블록 안에서 2칸 `}` 줄을 만나면 closed=1 로 끝낸다.
+#   여는 줄이 `{}` 로 끝나는 빈 블록이면 값이 없다 — 바로 끝낸다 (다음 블록으로 넘어가 그 키를 읽지 않는다)
+K6_BLOCK_AWK='
+  { sub(/\r$/, "") }
+  !inside && index($0, "  \"" blk "\": {") == 1 {
+    if ($0 ~ /\{ *\} *,? *$/) exit
+    inside = 1
+    next
+  }
+  inside && /^  \}/ { closed = 1; exit }
+'
+
+# k6_block_of <요약 경로> <블록 이름> — k6 요약 JSON 의 최상위 객체 블록을 JSON 텍스트로 출력한다
+#   (안쪽 줄은 2칸 더 들여쓴다 — manifest 에 그대로 붙인다). 파일 · 블록이 없거나, 닫히지 않았거나, 빈 블록이면 빈 출력 · 0
+k6_block_of() {
+  [ -f "$1" ] || return 0
+  awk -v blk="$2" "$K6_BLOCK_AWK"'
+    inside { buf = buf "\n  " $0 }
+    END { if (closed) print "{" buf "\n  }" }
+  ' "$1"
+}
+
+# k6_value_of <요약 경로> <블록 이름 | -> <키> — k6 요약 JSON 에서 숫자 하나를 출력한다. 블록 이름이 '-' 면 최상위 <키>.
+#   파일 · 블록 · 키가 없거나, 빈 블록이거나, 값이 숫자가 아니면(null 등) 빈 출력 · 0
+k6_value_of() {
+  [ -f "$1" ] || return 0
+  awk -v blk="$2" -v key="$3" "$K6_BLOCK_AWK"'
+    function emit(line,   v) {
+      v = line
+      sub(/^ *"[^"]*": */, "", v)
+      sub(/ *,? *$/, "", v)
+      if (v ~ /^-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$/) print v
+      exit
+    }
+    blk == "-" && index($0, "  \"" key "\":") == 1 { emit($0) }
+    inside && index($0, "    \"" key "\":") == 1 { emit($0) }
+  ' "$1"
+}
+
 # k6_rate_of <요약 경로> <지표 이름> — k6 요약 JSON 에서 <지표 이름> 블록의 rate 를 출력한다.
-#   파일 · 블록 · 숫자가 없으면 빈 출력 · 0
+#   파일 · 블록 · 숫자가 없으면 빈 출력 · 0 (ranking.js · mixed_1561.js 요약 형식 공용)
 k6_rate_of() {
-  echo "k6_rate_of 미구현" >&2
-  return 1
+  k6_value_of "$1" "$2" rate
 }
 
 # lock_wait_summary <wait_events.csv> — stdout 에 JSON 한 줄:
-#   샘플 수(서로 다른 ts) · wait_event_type = 'Lock' 세션 수 합(세션 · 초) · wait_event 별 객체. CSV 따옴표를 존중한다
+#   {"samples": <서로 다른 ts 수>, "lock_sessions": <wait_event_type = 'Lock' 행 수(세션 · 초)>, "by_event": {<wait_event>: <행 수>}}
+#   열은 헤더 이름(ts · wait_event_type · wait_event)으로 찾는다. CSV 따옴표(따옴표 안 쉼표 · "" 이스케이프)를 존중한다.
+#   by_event 는 처음 나온 순서. 파일이 없으면 stderr 에 알리고 1
 lock_wait_summary() {
-  echo "lock_wait_summary 미구현" >&2
-  return 1
+  if [ ! -f "$1" ]; then
+    echo "lock_wait_summary: 파일이 없다 — $1" >&2
+    return 1
+  fi
+  awk '
+    # csv <줄> — f[1..n] 에 칸을 채우고 n 을 돌려준다 (따옴표 안 쉼표 · "" 이스케이프)
+    function csv(line,   n, i, c, q, cur) {
+      n = 0
+      if (index(line, "\"") == 0) { n = split(line, f, ","); return n }
+      cur = ""; q = 0
+      for (i = 1; i <= length(line); i++) {
+        c = substr(line, i, 1)
+        if (q) {
+          if (c == "\"") {
+            if (substr(line, i + 1, 1) == "\"") { cur = cur "\""; i++ } else q = 0
+          } else cur = cur c
+        } else if (c == "\"") q = 1
+        else if (c == ",") { f[++n] = cur; cur = "" }
+        else cur = cur c
+      }
+      f[++n] = cur
+      return n
+    }
+    function jstr(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return "\"" s "\"" }
+    { sub(/\r$/, "") }
+    NR == 1 {
+      csv($0)
+      for (i in f) col[f[i]] = i
+      if (!("ts" in col) || !("wait_event_type" in col) || !("wait_event" in col)) {
+        print "lock_wait_summary: 헤더에 ts · wait_event_type · wait_event 열이 없다" > "/dev/stderr"
+        bad = 1; exit 1
+      }
+      next
+    }
+    $0 == "" { next }
+    {
+      delete f
+      csv($0)
+      ts = f[col["ts"]]
+      if (!(ts in seen)) { seen[ts] = 1; samples++ }
+      if (f[col["wait_event_type"]] == "Lock") {
+        locks++
+        ev = f[col["wait_event"]]
+        if (!(ev in by)) order[++nev] = ev
+        by[ev]++
+      }
+    }
+    END {
+      if (bad) exit 1
+      out = ""
+      for (i = 1; i <= nev; i++) out = out (i > 1 ? ", " : "") jstr(order[i]) ": " by[order[i]]
+      printf "{\"samples\": %d, \"lock_sessions\": %d, \"by_event\": {%s}}\n", samples, locks, out
+    }
+  ' "$1"
 }
 
-# foreign_containers — stdin 의 컨테이너 이름(줄마다) 중 kbo- 로 시작하지 않는 것을 줄마다 출력한다
+# foreign_containers — stdin 의 컨테이너 이름(줄마다, CR · 앞뒤 공백 · 빈 줄 무시) 중 kbo- 로 시작하지 않는 것을 줄마다 출력한다.
+#   없으면 빈 출력 · 0
 foreign_containers() {
-  echo "foreign_containers 미구현" >&2
-  return 1
+  tr -d '\r' | awk '{ sub(/^[ \t]+/, ""); sub(/[ \t]+$/, "") } $0 != "" && index($0, "kbo-") != 1'
 }
 
 # card_state <저장소 루트> <ID> — perf/results/<ID>/card.md 의 상태를 출력한다:
-#   missing | untracked | modified | clean
+#   missing(파일 없음) | untracked(git 이 추적하지 않음 — ignore 포함) | modified(작업 트리 · index 에 커밋 안 된 변경) | clean
 card_state() {
-  echo "card_state 미구현" >&2
-  return 1
+  local root="$1" path="perf/results/$2/card.md"
+  if [ ! -f "$root/$path" ]; then
+    echo missing
+  elif ! git -C "$root" ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
+    echo untracked
+  elif [ -n "$(git -C "$root" status --porcelain -- "$path" | tr -d '\r')" ]; then
+    echo modified
+  else
+    echo clean
+  fi
 }
 
-# refresh_nginx — override 구성으로 nginx 를 재시작한다 (compose_do). 실패면 1
-#   앱 컨테이너가 다시 만들어져 IP 가 바뀌면 nginx 고정 upstream(resolver 없음)이 옛 IP 로 502 를 낸다
+# refresh_nginx — 두 앱이 listen 할 때까지 기다린 뒤(wait_apps_listen) override 구성으로 nginx 를 재시작한다 (compose_do).
+#   실패면 0 이 아닌 값 — 실패 문구는 호출하는 쪽이 낸다.
+#   앱 컨테이너가 다시 만들어지거나 다시 시작해 IP 가 바뀌면 nginx 고정 upstream(nginx/nginx.conf, resolver 없음 —
+#   시작 때 한 번만 이름을 푼다)이 옛 IP 로 502 를 낸다. 앱을 시작 · 재생성한 뒤에 부른다
 refresh_nginx() {
-  echo "refresh_nginx 미구현" >&2
-  return 1
+  wait_apps_listen
+  echo "[nginx] 재시작 (앱 IP 갱신)"
+  compose_do restart nginx
 }
