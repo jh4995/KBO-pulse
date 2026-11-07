@@ -84,11 +84,15 @@ export default function ErrorState({
         )}
       </div>
 
-      {import.meta.env.DEV && error?.status && (
-        <p className="state-box__debug">
-          {error.status} {error.code ?? ""}
-        </p>
-      )}
+      {/* status가 0(네트워크 실패)일 때 `0 && ...`이 화면에 "0"을 그리지 않도록 불리언으로 비교 */}
+      {import.meta.env.DEV &&
+        Boolean(error) &&
+        (error.status > 0 || Boolean(error.code)) && (
+          <p className="state-box__debug">
+            {error.status > 0 ? `${error.status} ` : ""}
+            {error.code ?? ""}
+          </p>
+        )}
     </div>
   );
 }
