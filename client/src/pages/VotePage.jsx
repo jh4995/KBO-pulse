@@ -4,17 +4,31 @@
 // 합쳐서 리스트로 보여준다. POST /api/vote/:gameId/:playerId 로 투표
 // (userId는 gameApi.castVote가 자동으로 붙여줌).
 //
-// 주의: GET /api/stats/players는 statsService.getPlayers가 아직 구현되지
-// 않아 지금은 500이 난다. 이 화면은 그 실패를 감지하면 선수 ID를 직접
-// 입력해서 투표할 수 있는 임시 폴백으로 전환한다 — A 담당자가 getPlayers를
-// 구현하면 폴백 없이 정상 목록이 뜬다.
+// [4차] 상태별 화면
+//   로딩         -> Skeleton (2분할 모양)
+//   경기 로드 실패 -> ErrorState (404면 "진행 중인 경기가 아니에요")
+//   명단 로드 실패 -> ErrorState + 다시 시도 (이전의 player_id 직접 입력 폴백은 제거)
+//   명단 0명      -> EmptyState
+//   투표 400 GAME_NOT_LIVE -> "투표가 마감됐어요" + 랭킹 이동
+//   투표 409      -> "이미 투표하셨습니다"
 
-import { useState } from 'react';
-import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ApiError, castVote, fetchGameStatus, fetchPlayersByTeam } from '../api/gameApi';
-import { getTeamColor } from '../teamTheme';
-import './kbo-pages.css';
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ApiError,
+  castVote,
+  fetchGameStatus,
+  fetchPlayersByTeam,
+  userMessage,
+} from "../api/gameApi";
+import { getTeamColor } from "../teamTheme";
+import Skeleton from "../components/Skeleton";
+import ErrorState from "../components/ErrorState";
+import EmptyState from "../components/EmptyState";
+import "./kbo-pages.css";
+
+// 경기 목록 화면 경로. 라우트가 다르면 여기만 바꾸면 된다.
+const GAME_LIST_PATH = "/games";
 
 function votedKey(gameId) {
   return `kbo-pulse:voted:${gameId}`;
@@ -23,21 +37,22 @@ function votedKey(gameId) {
 export default function VotePage() {
   const { gameId } = useParams();
   const navigate = useNavigate();
+  const [reloadKey, setReloadKey] = useState(0);
 
   const [game, setGame] = useState(null);
   const [homePlayers, setHomePlayers] = useState([]);
   const [awayPlayers, setAwayPlayers] = useState([]);
-  const [rosterUnavailable, setRosterUnavailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  const [rosterError, setRosterError] = useState(null);
 
-  const [manualPlayerId, setManualPlayerId] = useState('');
   const [votingId, setVotingId] = useState(null);
   const [votedPlayerId, setVotedPlayerId] = useState(
     () => localStorage.getItem(votedKey(gameId)) || null
   );
   const [voteError, setVoteError] = useState(null);
   const [alreadyVoted, setAlreadyVoted] = useState(false);
+  const [voteClosed, setVoteClosed] = useState(null); // GAME_NOT_LIVE ApiError
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +60,7 @@ export default function VotePage() {
     async function load() {
       setLoading(true);
       setLoadError(null);
+      setRosterError(null);
       try {
         const status = await fetchGameStatus(gameId);
         if (cancelled) return;
@@ -58,17 +74,11 @@ export default function VotePage() {
           if (cancelled) return;
           setHomePlayers(Array.isArray(home) ? home : []);
           setAwayPlayers(Array.isArray(away) ? away : []);
-        } catch {
-          // GET /api/stats/players 500 (getPlayers 미구현) -> 수동 입력 폴백
-          if (!cancelled) setRosterUnavailable(true);
+        } catch (err) {
+          if (!cancelled) setRosterError(err);
         }
       } catch (err) {
-        if (!cancelled) {
-          setLoadError(
-            err.message ||
-              '경기 정보를 불러오지 못했습니다. (라이브 상태가 아니면 404일 수 있어요)'
-          );
-        }
+        if (!cancelled) setLoadError(err);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -78,53 +88,153 @@ export default function VotePage() {
     return () => {
       cancelled = true;
     };
-  }, [gameId]);
+  }, [gameId, reloadKey]);
+
+  const retry = () => setReloadKey((k) => k + 1);
+  const goRanking = () => navigate(`/games/${gameId}/ranking`);
+  const goGameList = () => navigate(GAME_LIST_PATH);
 
   const hasVoted = Boolean(votedPlayerId) || alreadyVoted;
 
   async function doVote(playerId) {
-    if (votingId || hasVoted) return;
+    if (votingId || hasVoted || voteClosed) return;
     setVotingId(playerId);
     setVoteError(null);
     try {
       await castVote(gameId, playerId);
       localStorage.setItem(votedKey(gameId), String(playerId));
-      setVotedPlayerId(playerId);
+      setVotedPlayerId(String(playerId));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setAlreadyVoted(true);
+      } else if (err instanceof ApiError && err.code === "GAME_NOT_LIVE") {
+        setVoteClosed(err);
       } else {
-        setVoteError(err.message || '투표 처리 중 문제가 발생했습니다.');
+        setVoteError(err);
       }
     } finally {
       setVotingId(null);
     }
   }
 
-  function handleManualVote(e) {
-    e.preventDefault();
-    const id = Number(manualPlayerId);
-    if (!id) return;
-    doVote(id);
-  }
-
-  const groups = [
-    { label: game?.awayTeam ?? '원정팀', players: awayPlayers },
-    { label: game?.homeTeam ?? '홈팀', players: homePlayers },
-  ];
-
+  // ── 로딩 ──
   if (loading) {
     return (
       <div className="kbo-screen">
-        <div className="kbo-state">경기 정보를 불러오는 중...</div>
+        <Skeleton variant="columns" rows={6} label="경기 정보를 불러오는 중" />
       </div>
     );
   }
 
+  // ── 경기 정보 로드 실패 ──
   if (loadError) {
+    const notLive = loadError.status === 404;
     return (
       <div className="kbo-screen">
-        <div className="kbo-state kbo-state--error">{loadError}</div>
+        <ErrorState
+          error={loadError}
+          title={notLive ? "진행 중인 경기가 아니에요" : undefined}
+          description={
+            notLive
+              ? "경기가 시작 전이거나 이미 끝났어요. 다른 경기를 선택해 주세요."
+              : undefined
+          }
+          onRetry={retry}
+          action={{ label: "경기 목록으로", onClick: goGameList }}
+        />
+      </div>
+    );
+  }
+
+  const groups = [
+    { label: game?.awayTeam ?? "원정팀", players: awayPlayers },
+    { label: game?.homeTeam ?? "홈팀", players: homePlayers },
+  ];
+  const rosterEmpty =
+    !rosterError && homePlayers.length === 0 && awayPlayers.length === 0;
+
+  let body;
+  if (voteClosed) {
+    body = (
+      <ErrorState
+        error={voteClosed}
+        title="투표가 마감됐어요"
+        description="경기가 끝나서 더 이상 투표할 수 없어요. 최종 결과는 랭킹에서 확인해 주세요."
+        action={{ label: "랭킹 보러 가기", onClick: goRanking }}
+      />
+    );
+  } else if (rosterError) {
+    body = (
+      <ErrorState
+        error={rosterError}
+        title={
+          rosterError.kind === "client"
+            ? "선수 명단을 불러올 수 없어요"
+            : undefined
+        }
+        onRetry={retry}
+      />
+    );
+  } else if (rosterEmpty) {
+    body = (
+      <EmptyState
+        title="선수 명단이 없어요"
+        description="이 경기의 출전 선수 정보가 아직 등록되지 않았어요."
+        action={{ label: "경기 목록으로", onClick: goGameList }}
+      />
+    );
+  } else {
+    body = (
+      <div className="vote-columns">
+        {groups.map((group) => (
+          <div className="vote-column" key={group.label}>
+            <div className="player-group-label player-group-label--sticky">
+              {group.label}
+            </div>
+            <div className="player-list">
+              {group.players.length === 0 && (
+                <EmptyState compact title="선수 명단이 없어요" />
+              )}
+              {group.players.map((player) => {
+                const playerId = player.player_id ?? player.id;
+                // localStorage 값은 문자열이라 문자열끼리 비교 (새로고침 후에도 선택 표시 유지)
+                const isPicked =
+                  votedPlayerId != null &&
+                  String(votedPlayerId) === String(playerId);
+                return (
+                  <div className="player-row" key={playerId}>
+                    <span className="player-row__name">
+                      <span
+                        className="player-row__dot"
+                        style={{ background: getTeamColor(group.label) }}
+                      />
+                      {player.name}
+                      {player.position && (
+                        <span className="player-row__position">
+                          {player.position}
+                        </span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      className={`vote-btn ${
+                        isPicked ? "vote-btn--picked" : ""
+                      }`}
+                      disabled={hasVoted || Boolean(votingId)}
+                      onClick={() => doVote(playerId)}
+                    >
+                      {votingId === playerId
+                        ? "..."
+                        : isPicked
+                        ? "투표함"
+                        : "투표"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -138,77 +248,9 @@ export default function VotePage() {
         <p>오늘의 MVP라고 생각하는 선수에게 투표하세요.</p>
       </div>
 
-      {rosterUnavailable && !hasVoted && (
-        <form className="vote-panel" style={{ maxWidth: 480, margin: '0 auto' }} onSubmit={handleManualVote}>
-          <p style={{ color: 'var(--chalk-dim)', fontSize: 13, marginTop: 0 }}>
-            선수 목록 API가 아직 준비되지 않아, player_id를 직접 입력해서
-            투표를 테스트할 수 있어요.
-          </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input
-              type="number"
-              value={manualPlayerId}
-              onChange={(e) => setManualPlayerId(e.target.value)}
-              placeholder="player_id"
-              style={{
-                flex: 1,
-                padding: '10px 12px',
-                background: 'transparent',
-                border: '1px solid var(--panel-border)',
-                color: 'var(--chalk)',
-              }}
-            />
-            <button type="submit" className="vote-btn" disabled={Boolean(votingId)}>
-              투표
-            </button>
-          </div>
-        </form>
-      )}
+      {body}
 
-      {!rosterUnavailable && (
-        <div className="vote-columns">
-          {groups.map((group) => (
-            <div className="vote-column" key={group.label}>
-              <div className="player-group-label player-group-label--sticky">
-                {group.label}
-              </div>
-              <div className="player-list">
-                {group.players.length === 0 && (
-                  <div className="kbo-state">선수 명단이 없습니다.</div>
-                )}
-                {group.players.map((player) => {
-                  const playerId = player.player_id ?? player.id;
-                  const isPicked = votedPlayerId === playerId;
-                  return (
-                    <div className="player-row" key={playerId}>
-                      <span className="player-row__name">
-                        <span
-                          className="player-row__dot"
-                          style={{ background: getTeamColor(group.label) }}
-                        />
-                        {player.name}
-                        {player.position && (
-                          <span className="player-row__position">{player.position}</span>
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        className={`vote-btn ${isPicked ? 'vote-btn--picked' : ''}`}
-                        disabled={hasVoted || votingId === playerId}
-                        onClick={() => doVote(playerId)}
-                      >
-                        {isPicked ? '투표함' : '투표'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {votedPlayerId && (
+      {votedPlayerId && !alreadyVoted && (
         <p className="vote-feedback vote-feedback--ok">투표가 완료됐습니다.</p>
       )}
       {alreadyVoted && (
@@ -216,14 +258,14 @@ export default function VotePage() {
           이미 이 경기에 투표하셨습니다. 결과는 랭킹에서 확인하세요.
         </p>
       )}
-      {voteError && <p className="vote-feedback vote-feedback--error">{voteError}</p>}
+      {voteError && (
+        <p className="vote-feedback vote-feedback--error">
+          {userMessage(voteError, "투표 처리 중 문제가 발생했어요.")}
+        </p>
+      )}
 
-      {hasVoted && (
-        <button
-          type="button"
-          className="kbo-primary-btn"
-          onClick={() => navigate(`/games/${gameId}/ranking`)}
-        >
+      {hasVoted && !voteClosed && (
+        <button type="button" className="kbo-primary-btn" onClick={goRanking}>
           랭킹 보러 가기
         </button>
       )}

@@ -3,38 +3,103 @@
 // 응답 포맷: utils/response.js의 success(data) -> { success: true, data }
 //           errorHandler.js -> 실패 시 { success: false, error: { code, message } }
 // 이 파일에서는 .data만 꺼내서 화면에 넘긴다.
+//
+// [4차] 에러 분류: 모든 실패는 ApiError로 던지고, kind 필드로 종류를 구분한다.
+//   network : 서버에 도달하지 못함 (서버 다운, 네트워크 끊김, 타임아웃)
+//   client  : 4xx — 요청 자체가 거절됨 (GAME_NOT_LIVE, DUPLICATE_VOTE 등). 재시도해도 결과가 같다.
+//   server  : 5xx — 서버 내부 문제. 잠시 후 재시도하면 될 수 있다.
+// 사용자에게 해야 할 안내가 종류마다 다르기 때문에 화면은 status 대신 kind를 본다.
+//
+// [4차] 목 모드: VITE_USE_MOCK=true 이면 실제 fetch 대신 mockApi.js가 가짜 Response를 돌려준다.
+// 가짜 응답도 아래 request()의 분류 로직을 그대로 거치므로, 에러 처리 경로까지 함께 검증된다.
 
 const BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api';
+const USE_MOCK = import.meta.env?.VITE_USE_MOCK === 'true';
+const TIMEOUT_MS = 10000;
 
 class ApiError extends Error {
-  constructor(message, status, code) {
+  constructor(message, status = 0, code = null, kind = 'unknown') {
     super(message);
+    this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.kind = kind; // 'network' | 'client' | 'server' | 'unknown'
+  }
+}
+
+// 백엔드가 꺼져 있으면 Vite 개발 서버 프록시나 nginx가 대신 5xx를 돌려준다(빈 바디 또는 HTML).
+// 우리 서버의 errorHandler는 항상 JSON을 주므로, JSON이 아닌 5xx와 502/504는
+// "서버 내부 에러"가 아니라 "서버에 도달하지 못함"으로 본다.
+function classifyStatus(status, hasJsonBody) {
+  if (status >= 500) {
+    if (!hasJsonBody || status === 502 || status === 504) return 'network';
+    return 'server';
+  }
+  if (status >= 400) return 'client';
+  return 'unknown';
+}
+
+async function doFetch(path, options) {
+  if (USE_MOCK) {
+    // 동적 import라서 목 모드가 아니면 프로덕션 빌드에 mockApi.js가 포함되지 않는다.
+    const { mockFetch } = await import('./mockApi');
+    return mockFetch(path, options);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(`${BASE_URL}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 async function request(path, options = {}) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+  let res;
+  try {
+    res = await doFetch(path, options);
+  } catch (err) {
+    // fetch 자체가 실패 = 응답을 하나도 못 받음 (서버 다운, CORS, 네트워크 끊김, 타임아웃)
+    const timedOut = err?.name === 'AbortError';
+    throw new ApiError(
+      timedOut ? '서버 응답이 너무 늦어요.' : '서버에 연결할 수 없어요.',
+      0,
+      timedOut ? 'TIMEOUT' : 'NETWORK_ERROR',
+      'network'
+    );
+  }
 
   let body = null;
   try {
     body = await res.json();
   } catch {
-    // 바디 없음 (204 등)
+    // 바디 없음 (204 등) 또는 JSON이 아닌 응답 (프록시 에러 페이지 등)
   }
 
   if (!res.ok) {
-    const message = body?.error?.message || body?.message || `요청 실패 (${res.status})`;
-    const code = body?.error?.code;
-    throw new ApiError(message, res.status, code);
+    const kind = classifyStatus(res.status, body !== null);
+    const message =
+      body?.error?.message || body?.message || `요청 실패 (${res.status})`;
+    const code = body?.error?.code ?? null;
+    throw new ApiError(message, res.status, code, kind);
   }
 
   // success(data) 포맷이면 data만, 아니면 body 그대로
   return body && Object.prototype.hasOwnProperty.call(body, 'data') ? body.data : body;
+}
+
+// 화면 한 줄 안내용 문구 (투표 실패처럼 전체 화면을 바꾸지 않는 곳에서 사용).
+// 전체 화면 에러는 components/ErrorState를 쓴다.
+export function userMessage(err, fallback = '요청을 처리하지 못했어요.') {
+  if (!(err instanceof ApiError)) return fallback;
+  if (err.kind === 'network') return '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+  if (err.kind === 'server') return '서버에 일시적인 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+  return err.message || fallback;
 }
 
 // ── 익명 사용자 ID ──────────────────────────────
@@ -103,6 +168,7 @@ export async function fetchGameStatus(gameId) {
 // ── /api/vote ──────────────────────────────────
 // POST /api/vote/:gameId/:playerId — 선수 MVP 투표. body에 userId 필수.
 // 중복 투표(같은 user_id + game_id)는 서버가 409 + code: DUPLICATE_VOTE로 응답.
+// 진행 중이 아닌 경기에 투표하면 400 + code: GAME_NOT_LIVE.
 export function castVote(gameId, playerId) {
   return request(`/vote/${gameId}/${playerId}`, {
     method: 'POST',
