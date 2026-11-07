@@ -262,7 +262,7 @@ function RankingTab() {
           type="number"
           value={seasonInput}
           onChange={(e) => setSeasonInput(e.target.value)}
-          placeholder="시즌 연도 (예: 2024, 비우면 전체)"
+          placeholder="시즌 연도 (비우면 전체)"
           className="stats-search__input"
         />
         <button
