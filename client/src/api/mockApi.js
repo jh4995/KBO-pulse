@@ -199,8 +199,8 @@ const SCENARIOS = [
       const name = decodeURIComponent(m[1]);
       const hit = PLAYERS.find((pl) => pl.name.includes(name));
       if (!hit) return ok([]); // 검색 결과 없음 재현: 목록에 없는 이름으로 검색
-      // 20건 자르기 확인용으로 30경기치 기록 생성
-      const records = Array.from({ length: 30 }, (_, i) => {
+      // 20건씩 끊어 그리기 확인용으로 120경기치 기록 생성 (실제 서버는 전 경기를 한 번에 줌)
+      const records = Array.from({ length: 120 }, (_, i) => {
         const d = new Date();
         d.setDate(d.getDate() - i);
         const atBats = 3 + (i % 3);
@@ -219,10 +219,29 @@ const SCENARIOS = [
       return pl ? ok(pl) : fail(404, 'PLAYER_NOT_FOUND', '선수를 찾을 수 없습니다.');
     }
     if (method === 'GET' && p === '/stats/ranking') {
-      // 실제 응답 필드명은 StatsPage 작업(5차) 때 서버 응답에 맞춰 조정할 것
+      // StatsPage는 row[category] 값을 읽는다 (예: row.home_runs, row.avg)
+      const category = q.get('category') || 'home_runs';
+      const season = q.get('season');
       const limit = Number(q.get('limit')) || 10;
+      if (season && Number(season) < 2020) return ok([]); // 기록 없는 시즌 재현: 2019 이하 입력
+      const RANK_BASE = {
+        home_runs: [40, -3],
+        avg: [0.352, -0.011],
+        rbi: [120, -7],
+        era: [2.1, 0.19], // 낮을수록 1위
+        wins: [18, -1],
+      };
+      const [start, step] = RANK_BASE[category] ?? RANK_BASE.home_runs;
       return ok(
-        PLAYERS.slice(0, limit).map((pl, i) => ({ ...pl, rank: i + 1, value: 40 - i * 3 }))
+        PLAYERS.filter((_, i) => i % 7 === 0)
+          .slice(0, limit)
+          .map((pl, i) => ({
+            player_id: pl.player_id,
+            name: pl.name,
+            team_short: pl.team_short,
+            season_year: Number(season) || new Date().getFullYear(),
+            [category]: Number((start + step * i).toFixed(3)),
+          }))
       );
     }
   

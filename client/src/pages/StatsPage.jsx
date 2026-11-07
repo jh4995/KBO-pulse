@@ -2,49 +2,101 @@
 // GET /api/stats/players/name/:name — 선수 이름으로 최근 경기 기록 검색
 // GET /api/stats/ranking?category=&season=&limit= — 부문별 랭킹
 // 두 기능을 한 화면에서 탭처럼 전환한다.
+//
+// [5차] 750KB 응답 대응 (선수 검색)
+//   검색 API가 선수의 전 경기 기록을 한 번에 내려줘서 응답이 1건당 약 750KB다.
+//   전부 <tr>로 그리면 렌더링이 버벅이므로, 날짜 내림차순 정렬 후 최근 20경기만 그리고
+//   "20경기 더 보기"로 늘린다. 전송량 자체는 프론트에서 줄일 수 없어서
+//   서버에 limit 파라미터를 추가하는 건 팀 이관 사항으로 남긴다.
+//
+// [5차] 상태 화면: Skeleton / ErrorState / EmptyState 적용
+// [5차] 빠르게 검색어·부문을 바꿀 때 늦게 도착한 이전 응답이 새 결과를 덮어쓰지 않도록 요청 번호로 막는다.
 
-import { useEffect, useState } from 'react';
-import { ApiError, fetchStatsRanking, searchPlayerByName } from '../api/gameApi';
-import { getTeamColor } from '../teamTheme';
-import './kbo-pages.css';
+import { useEffect, useRef, useState } from "react";
+import {
+  ApiError,
+  fetchStatsRanking,
+  searchPlayerByName,
+} from "../api/gameApi";
+import { getTeamColor } from "../teamTheme";
+import Skeleton from "../components/Skeleton";
+import ErrorState from "../components/ErrorState";
+import EmptyState from "../components/EmptyState";
+import "./kbo-pages.css";
+
+const SEARCH_PAGE_SIZE = 20;
 
 const RANKING_CATEGORIES = [
-  { value: 'home_runs', label: '홈런' },
-  { value: 'avg', label: '타율' },
-  { value: 'rbi', label: '타점' },
-  { value: 'era', label: '평균자책점' },
-  { value: 'wins', label: '다승' },
+  { value: "home_runs", label: "홈런", digits: 0 },
+  { value: "avg", label: "타율", digits: 3 },
+  { value: "rbi", label: "타점", digits: 0 },
+  { value: "era", label: "평균자책점", digits: 2, lowerIsBetter: true },
+  { value: "wins", label: "다승", digits: 0 },
 ];
 
+function sortByDateDesc(rows) {
+  return [...rows].sort((a, b) =>
+    String(b.game_date).localeCompare(String(a.game_date))
+  );
+}
+
+function formatDate(value) {
+  return value ? String(value).slice(0, 10) : "-";
+}
+
+// ── 선수 검색 ──────────────────────────────────
 function SearchTab() {
-  const [name, setName] = useState('');
-  const [rows, setRows] = useState(null);
+  const [name, setName] = useState("");
+  const [query, setQuery] = useState(""); // 실제로 검색한 이름 (입력 중인 값과 구분)
+  const [rows, setRows] = useState(null); // null = 아직 검색 안 함
+  const [visibleCount, setVisibleCount] = useState(SEARCH_PAGE_SIZE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const requestRef = useRef(0);
 
-  async function handleSearch(e) {
-    e.preventDefault();
-    if (!name.trim()) return;
+  async function runSearch(q) {
+    const requestId = ++requestRef.current;
+    setQuery(q);
     setLoading(true);
     setError(null);
     setRows(null);
+    setVisibleCount(SEARCH_PAGE_SIZE);
+
+    const startedAt = performance.now();
     try {
-      const data = await searchPlayerByName(name.trim());
-      setRows(Array.isArray(data) ? data : []);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
-        setRows([]);
-      } else {
-        setError(err.message || '검색 중 문제가 발생했습니다.');
+      const data = await searchPlayerByName(q);
+      if (requestId !== requestRef.current) return; // 더 최근 검색이 있음
+      const sorted = sortByDateDesc(Array.isArray(data) ? data : []);
+      setRows(sorted);
+      if (import.meta.env.DEV) {
+        console.info(
+          `[stats] "${q}" ${sorted.length}건 수신 (${Math.round(
+            performance.now() - startedAt
+          )}ms), ` + `렌더링 ${Math.min(sorted.length, SEARCH_PAGE_SIZE)}건`
+        );
       }
+    } catch (err) {
+      if (requestId !== requestRef.current) return;
+      if (err instanceof ApiError && err.status === 404) setRows([]);
+      else setError(err);
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) setLoading(false);
     }
   }
 
+  function handleSubmit(e) {
+    e.preventDefault();
+    const q = name.trim();
+    if (!q || loading) return;
+    runSearch(q);
+  }
+
+  const visibleRows = rows ? rows.slice(0, visibleCount) : [];
+  const remaining = rows ? rows.length - visibleRows.length : 0;
+
   return (
     <div>
-      <form className="stats-search" onSubmit={handleSearch}>
+      <form className="stats-search" onSubmit={handleSubmit}>
         <input
           type="text"
           value={name}
@@ -52,88 +104,137 @@ function SearchTab() {
           placeholder="선수 이름 (예: 김하성)"
           className="stats-search__input"
         />
-        <button type="submit" className="kbo-primary-btn" style={{ margin: 0, width: 'auto' }}>
-          검색
+        <button
+          type="submit"
+          className="kbo-primary-btn"
+          style={{ margin: 0, width: "auto" }}
+          disabled={loading}
+        >
+          {loading ? "검색 중" : "검색"}
         </button>
       </form>
 
-      {loading && <div className="kbo-state">검색 중...</div>}
-      {error && <div className="kbo-state kbo-state--error">{error}</div>}
+      {loading && <Skeleton rows={5} label="기록을 검색하는 중" />}
 
-      {rows && rows.length === 0 && (
-        <div className="kbo-state">"{name}" 선수의 기록을 찾을 수 없습니다.</div>
+      {!loading && error && (
+        <ErrorState error={error} onRetry={() => runSearch(query)} />
       )}
 
-      {rows && rows.length > 0 && (
-        <div className="stats-table-wrap">
-          <table className="stats-table">
-            <thead>
-              <tr>
-                <th>날짜</th>
-                <th>안타</th>
-                <th>타수</th>
-                <th>타점</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, i) => (
-                <tr key={i}>
-                  <td>{row.game_date}</td>
-                  <td>{row.hits}</td>
-                  <td>{row.at_bats}</td>
-                  <td>{row.rbi}</td>
+      {!loading && !error && rows && rows.length === 0 && (
+        <EmptyState
+          compact
+          title={`"${query}" 선수의 기록을 찾을 수 없어요`}
+          description="이름을 정확히 입력했는지 확인해 주세요."
+        />
+      )}
+
+      {!loading && !error && rows && rows.length > 0 && (
+        <>
+          <p
+            className="stats-caption"
+            style={{
+              fontSize: 13,
+              color: "var(--chalk-dim)",
+              margin: "12px 0 8px",
+            }}
+          >
+            {query} · 전체 {rows.length.toLocaleString("ko-KR")}경기 중 최근{" "}
+            {visibleRows.length}경기
+          </p>
+          <div className="stats-table-wrap">
+            <table className="stats-table">
+              <thead>
+                <tr>
+                  <th>날짜</th>
+                  <th>안타</th>
+                  <th>타수</th>
+                  <th>타점</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {visibleRows.map((row, i) => (
+                  <tr key={`${row.game_date}-${i}`}>
+                    <td>{formatDate(row.game_date)}</td>
+                    <td>{row.hits ?? "-"}</td>
+                    <td>{row.at_bats ?? "-"}</td>
+                    <td>{row.rbi ?? "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {remaining > 0 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                marginTop: 12,
+              }}
+            >
+              <button
+                type="button"
+                className="state-btn"
+                onClick={() => setVisibleCount((n) => n + SEARCH_PAGE_SIZE)}
+              >
+                {Math.min(remaining, SEARCH_PAGE_SIZE)}경기 더 보기
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
 }
 
+// ── 부문별 랭킹 ────────────────────────────────
 function RankingTab() {
-  const [category, setCategory] = useState('home_runs');
-  const [season, setSeason] = useState('');
+  const [category, setCategory] = useState("home_runs");
+  const [seasonInput, setSeasonInput] = useState("");
+  const [season, setSeason] = useState(""); // 조회 버튼을 눌렀을 때만 반영
   const [ranking, setRanking] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const requestRef = useRef(0);
 
-  async function load(nextCategory = category, nextSeason = season) {
+  useEffect(() => {
+    const requestId = ++requestRef.current;
     setLoading(true);
     setError(null);
-    try {
-      const data = await fetchStatsRanking({
-        category: nextCategory,
-        season: nextSeason || undefined,
-        limit: 10,
+
+    fetchStatsRanking({ category, season: season || undefined, limit: 10 })
+      .then((data) => {
+        if (requestId !== requestRef.current) return;
+        setRanking(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        if (requestId !== requestRef.current) return;
+        setError(err);
+      })
+      .finally(() => {
+        if (requestId === requestRef.current) setLoading(false);
       });
-      setRanking(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(err.message || '랭킹을 불러오지 못했습니다.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // 최초 로드
-  useEffect(() => {
-    load('home_runs', '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function handleCategoryChange(value) {
-    setCategory(value);
-    load(value, season);
-  }
+  }, [category, season, reloadKey]);
 
   function handleSeasonSubmit(e) {
     e.preventDefault();
-    load(category, season);
+    setSeason(seasonInput.trim());
+    setReloadKey((k) => k + 1); // 같은 연도로 다시 눌러도 재조회
   }
 
-  const valueKey = category;
-  const maxValue = ranking.reduce((max, row) => Math.max(max, Number(row[valueKey]) || 0), 0);
+  const meta =
+    RANKING_CATEGORIES.find((c) => c.value === category) ??
+    RANKING_CATEGORIES[0];
+  const values = ranking.map((row) => Number(row[category]) || 0);
+  const maxValue = Math.max(0, ...values);
+  const minPositive = Math.min(...values.filter((v) => v > 0));
+
+  // 평균자책점은 낮을수록 1위라서, 막대도 1위가 가장 길게 보이도록 반비례로 그린다.
+  function barPercent(value) {
+    if (value <= 0) return 0;
+    if (meta.lowerIsBetter) return Math.round((minPositive / value) * 100);
+    return maxValue > 0 ? Math.round((value / maxValue) * 100) : 0;
+  }
 
   return (
     <div>
@@ -142,52 +243,84 @@ function RankingTab() {
           <button
             key={c.value}
             type="button"
-            className={`stats-category-tab ${category === c.value ? 'is-active' : ''}`}
-            onClick={() => handleCategoryChange(c.value)}
+            className={`stats-category-tab ${
+              category === c.value ? "is-active" : ""
+            }`}
+            onClick={() => setCategory(c.value)}
           >
             {c.label}
           </button>
         ))}
       </div>
 
-      <form className="stats-search" onSubmit={handleSeasonSubmit} style={{ marginTop: 12 }}>
+      <form
+        className="stats-search"
+        onSubmit={handleSeasonSubmit}
+        style={{ marginTop: 12 }}
+      >
         <input
           type="number"
-          value={season}
-          onChange={(e) => setSeason(e.target.value)}
+          value={seasonInput}
+          onChange={(e) => setSeasonInput(e.target.value)}
           placeholder="시즌 연도 (예: 2024, 비우면 전체)"
           className="stats-search__input"
         />
-        <button type="submit" className="kbo-primary-btn" style={{ margin: 0, width: 'auto' }}>
+        <button
+          type="submit"
+          className="kbo-primary-btn"
+          style={{ margin: 0, width: "auto" }}
+        >
           조회
         </button>
       </form>
 
-      {loading && <div className="kbo-state">랭킹을 불러오는 중...</div>}
-      {!loading && error && <div className="kbo-state kbo-state--error">{error}</div>}
+      {loading && <Skeleton rows={6} label="랭킹을 불러오는 중" />}
+
+      {!loading && error && (
+        <ErrorState error={error} onRetry={() => setReloadKey((k) => k + 1)} />
+      )}
+
       {!loading && !error && ranking.length === 0 && (
-        <div className="kbo-state">해당 조건의 랭킹이 없습니다.</div>
+        <EmptyState
+          compact
+          title="해당 조건의 랭킹이 없어요"
+          description={
+            season
+              ? `${season} 시즌 기록이 없어요. 다른 연도를 입력해 보세요.`
+              : undefined
+          }
+        />
       )}
 
       {!loading && !error && ranking.length > 0 && (
         <div className="ranking-panel" style={{ marginTop: 16 }}>
           {ranking.map((row, index) => {
-            const value = Number(row[valueKey]) || 0;
-            const pct = maxValue > 0 ? Math.round((value / maxValue) * 100) : 0;
+            const value = Number(row[category]) || 0;
             return (
-              <div className="ranking-row" key={`${row.player_id}-${row.season_year}`}>
+              <div
+                className="ranking-row"
+                key={`${row.player_id}-${row.season_year ?? index}`}
+              >
                 <div className="ranking-row__top">
                   <span>
                     <span className="ranking-row__rank">{index + 1}</span>
                     <span className="ranking-row__name">{row.name}</span>
-                    <span className="ranking-row__team"> · {row.team_short}</span>
+                    <span className="ranking-row__team">
+                      {" "}
+                      · {row.team_short}
+                    </span>
                   </span>
-                  <span className="ranking-row__votes">{value}</span>
+                  <span className="ranking-row__votes">
+                    {value.toFixed(meta.digits)}
+                  </span>
                 </div>
                 <div className="ranking-row__bar-track">
                   <div
                     className="ranking-row__bar-fill"
-                    style={{ width: `${pct}%`, background: getTeamColor(row.team_short) }}
+                    style={{
+                      width: `${barPercent(value)}%`,
+                      background: getTeamColor(row.team_short),
+                    }}
                   />
                 </div>
               </div>
@@ -200,7 +333,7 @@ function RankingTab() {
 }
 
 export default function StatsPage() {
-  const [tab, setTab] = useState('ranking'); // 'ranking' | 'search'
+  const [tab, setTab] = useState("ranking"); // 'ranking' | 'search'
 
   return (
     <div className="kbo-screen">
@@ -209,25 +342,32 @@ export default function StatsPage() {
         <p>이름으로 최근 경기 기록을 찾거나, 부문별 랭킹을 확인하세요.</p>
       </div>
 
-      <div className="stats-category-tabs" style={{ maxWidth: 480, margin: '0 auto 16px' }}>
+      <div
+        className="stats-category-tabs"
+        style={{ maxWidth: 480, margin: "0 auto 16px" }}
+      >
         <button
           type="button"
-          className={`stats-category-tab ${tab === 'ranking' ? 'is-active' : ''}`}
-          onClick={() => setTab('ranking')}
+          className={`stats-category-tab ${
+            tab === "ranking" ? "is-active" : ""
+          }`}
+          onClick={() => setTab("ranking")}
         >
           부문별 랭킹
         </button>
         <button
           type="button"
-          className={`stats-category-tab ${tab === 'search' ? 'is-active' : ''}`}
-          onClick={() => setTab('search')}
+          className={`stats-category-tab ${
+            tab === "search" ? "is-active" : ""
+          }`}
+          onClick={() => setTab("search")}
         >
           선수 검색
         </button>
       </div>
 
-      <div style={{ maxWidth: 480, margin: '0 auto' }}>
-        {tab === 'ranking' ? <RankingTab /> : <SearchTab />}
+      <div style={{ maxWidth: 480, margin: "0 auto" }}>
+        {tab === "ranking" ? <RankingTab /> : <SearchTab />}
       </div>
     </div>
   );
