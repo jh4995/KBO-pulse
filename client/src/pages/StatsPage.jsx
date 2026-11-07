@@ -124,7 +124,7 @@ function SearchTab() {
         <EmptyState
           compact
           title={`"${query}" 선수의 기록을 찾을 수 없어요`}
-          description="이름을 정확히 입력했는지 확인해 주세요."
+          description="성과 이름을 모두 정확히 입력해 주세요. (예: 김하성)"
         />
       )}
 
