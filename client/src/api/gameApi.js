@@ -27,14 +27,15 @@ class ApiError extends Error {
   }
 }
 
-// 백엔드가 꺼져 있으면 Vite 개발 서버 프록시나 nginx가 대신 5xx를 돌려준다(빈 바디 또는 HTML).
-// 우리 서버의 errorHandler는 항상 JSON을 주므로, JSON이 아닌 5xx와 502/504는
-// "서버 내부 에러"가 아니라 "서버에 도달하지 못함"으로 본다.
-function classifyStatus(status, hasJsonBody) {
-  if (status >= 500) {
-    if (!hasJsonBody || status === 502 || status === 504) return 'network';
-    return 'server';
-  }
+// 우리 서버(errorHandler)는 성공이든 실패든 항상 JSON으로 응답한다.
+// 따라서 JSON이 아닌 응답은 상태 코드와 상관없이 "우리 서버에 도달하지 못함"으로 본다.
+//   예) 백엔드가 꺼져 Vite 프록시/nginx가 대신 준 5xx,
+//       80번 포트를 XAMPP Apache가 가로채서 준 404 HTML 페이지 (실제로 겪은 사례)
+// 502/504는 게이트웨이가 서버에 닿지 못했다는 뜻이라 JSON이어도 network로 본다.
+function classifyStatus(status, isJson) {
+  if (!isJson) return 'network';
+  if (status === 502 || status === 504) return 'network';
+  if (status >= 500) return 'server';
   if (status >= 400) return 'client';
   return 'unknown';
 }
@@ -74,15 +75,25 @@ async function request(path, options = {}) {
     );
   }
 
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+
   let body = null;
-  try {
-    body = await res.json();
-  } catch {
-    // 바디 없음 (204 등) 또는 JSON이 아닌 응답 (프록시 에러 페이지 등)
+  if (isJson) {
+    try {
+      body = await res.json();
+    } catch {
+      // content-type만 JSON이고 바디가 깨진 경우
+    }
+  }
+
+  // 200인데 JSON이 아님 = 프록시가 /api를 서버로 넘기지 못하고 SPA의 index.html을 돌려준 경우 등.
+  // 그대로 두면 data가 null이 되어 화면이 "경기가 없어요"처럼 잘못 보이므로 에러로 처리한다.
+  if (res.ok && !isJson && res.status !== 204) {
+    throw new ApiError('서버에 연결할 수 없어요.', res.status, 'NOT_API_RESPONSE', 'network');
   }
 
   if (!res.ok) {
-    const kind = classifyStatus(res.status, body !== null);
+    const kind = classifyStatus(res.status, isJson);
     const message =
       body?.error?.message || body?.message || `요청 실패 (${res.status})`;
     const code = body?.error?.code ?? null;
