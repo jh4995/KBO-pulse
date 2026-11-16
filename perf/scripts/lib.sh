@@ -85,9 +85,9 @@ CLEAR_VARS=(PG_CONF PG_CPUS PG_MEM APP_CPUS APP_MEM REDIS_CPUS REDIS_MEM)
 # run_experiment.sh --test mixed 가 perf/k6/mixed_1561.js 에 -e 로 넘기는 환경변수 (perf/README.md §1-4).
 #   RANKING_VUS 는 늘 넘기고(혼합 워밍업 VU 와 같은 값), 나머지는 호출 환경에 값이 있을 때만 넘긴다
 MIXED_ENV=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
-           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL)
+           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
 # 측정에 쓰는 k6 고정 버전 (FIX-MIXED-CALIB) — 저장소에서 이 줄 한 곳에만 둔다. 호출 환경의 값으로 덮어쓰지 않는다
-K6_VERSION_PIN=""
+K6_VERSION_PIN="2.3.0"
 
 # ──────────────────────────────────────────────
 # 인수 검사 판정 — 출처: perf/checks/prep2_pg_runtime.sh
@@ -837,6 +837,9 @@ refresh_nginx() {
 
 # k6_version_ok <k6 version 첫 줄> — 그 줄의 버전이 K6_VERSION_PIN 과 정확히 같으면 0, 아니면 1. 출력 없음.
 #   (예: `k6 v<버전> (… linux/amd64)` · `k6.exe v<버전> (… windows/amd64)` + CR)
+#   버전 = 줄에서 처음 나오는 `v<숫자>…` 토큰의 v 뒤 (공백 전까지). 줄 끝 CR 은 지운다. 토큰이 없으면(빈 줄 · 오류 메시지) 1
 k6_version_ok() {
-  echo "k6_version_ok 미구현" >&2; return 2
+  local line="${1%$'\r'}"
+  [[ "$line" =~ (^|[[:space:]])v([0-9][^[:space:]]*) ]] || return 1
+  [ "${BASH_REMATCH[2]}" = "$K6_VERSION_PIN" ]
 }

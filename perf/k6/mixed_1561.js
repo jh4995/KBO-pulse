@@ -10,7 +10,9 @@
 //   ranking  constant-vus          — 부하 랭킹 조회 (limit=5, 응답 검사는 perf/k6/ranking.js 와 같다)
 //   probe    constant-vus 1        — 반영 지연 측정. PROBE_INTERVAL 마다 P 에 투표하고 limit=22 랭킹을 반복 조회한다
 // 환경변수 (기본값 / SMOKE=1 기본값):
-//   VOTE_RATE=200 / 20             투표 도착률 (회/초, timeUnit 1s). preAllocatedVUs 50 · maxVUs 400 (smoke 도 같다)
+//   VOTE_RATE=200 / 20             투표 도착률 (회/초, timeUnit 1s)
+//   VOTE_MAX_VUS=VOTE_RATE × 5     투표 시나리오 maxVUs (기본 1000 / 100) — 쓰기가 막혀도 도착률을 지킬 VU 상한
+//   VOTE_PRE_VUS=VOTE_MAX_VUS      투표 시나리오 preAllocatedVUs (기본 = 상한 — k6 가 부하 중에 VU 를 즉석 생성하지 않게 미리 확보)
 //   RANKING_VUS=20 / 5             랭킹 조회 VU
 //   DURATION=2m / 10s              세 시나리오 공통 부하 시간
 //   PROBE_INTERVAL=1s / 1s         측정 투표 간격
@@ -24,6 +26,7 @@
 //   SUMMARY_PATH      (없음)       요약 JSON 저장 경로 (저장소 기준 상대 경로). 없으면 stdout 에 한 줄 요약만
 // 초기화 거부 (k6 run · inspect 가 exit≠0): 부하 · 측정 구간 시작 < 200001 (1~200,000 은 1561 에 이미 투표 — 409) ·
 //   구간 끝 > 300000 (시드 유저 끝) · 시작 > 끝 · 부하 · 측정 구간이 겹침 · VOTE_RATE × DURATION > 부하 구간 크기 ·
+//   VOTE_PRE_VUS · VOTE_MAX_VUS 가 1 이상의 정수가 아님 · VOTE_PRE_VUS > VOTE_MAX_VUS ·
 //   측정 투표 상한(DURATION ÷ PROBE_INTERVAL + 1) > 측정 구간 크기 · PROBE_PLAYER 가 1561 선수가 아님 · 숫자 · 시간 형식 오류
 //
 // 반영 지연 판정 (오케 결정 1): P 의 표 수는 측정 투표로만 바뀐다 → 처음 조회한 P 의 vote_count 에 측정 투표 201 수를 더한 값이
@@ -118,6 +121,9 @@ function durEnv(name, def) {
 }
 
 const VOTE_RATE = intEnv("VOTE_RATE", SMOKE ? 20 : 200);
+// 투표 VU — 기본 상한 = 도착률 × 5, 미리 확보 = 상한 (상한만 주면 미리 확보도 그 값)
+const VOTE_MAX_VUS = intEnv("VOTE_MAX_VUS", VOTE_RATE * 5);
+const VOTE_PRE_VUS = intEnv("VOTE_PRE_VUS", VOTE_MAX_VUS);
 const RANKING_VUS = intEnv("RANKING_VUS", SMOKE ? 5 : 20);
 const DURATION = durEnv("DURATION", SMOKE ? "10s" : "2m");
 const PROBE_INTERVAL = durEnv("PROBE_INTERVAL", "1s");
@@ -135,6 +141,12 @@ const POLL_URL = FAULT_POLL_URL || `${BASE_URL}/api/vote/${GAME_ID}/ranking?limi
 const LOAD_PLAYERS = PLAYER_IDS.filter((p) => p !== PROBE_PLAYER);
 
 if (!(VOTE_RATE >= 1)) ERRORS.push(`VOTE_RATE=${VOTE_RATE} 는 1 이상이어야 한다`);
+// 투표 VU 는 준 값만 검사한다 (기본값은 VOTE_RATE 에서 나온다 — VOTE_RATE 가 틀리면 위 사유로 거부된다)
+if (envStr("VOTE_MAX_VUS") !== null && !(VOTE_MAX_VUS >= 1)) ERRORS.push(`VOTE_MAX_VUS=${VOTE_MAX_VUS} 는 1 이상이어야 한다`);
+if (envStr("VOTE_PRE_VUS") !== null && !(VOTE_PRE_VUS >= 1)) ERRORS.push(`VOTE_PRE_VUS=${VOTE_PRE_VUS} 는 1 이상이어야 한다`);
+if (VOTE_PRE_VUS >= 1 && VOTE_MAX_VUS >= 1 && VOTE_PRE_VUS > VOTE_MAX_VUS) {
+  ERRORS.push(`VOTE_PRE_VUS=${VOTE_PRE_VUS} 가 VOTE_MAX_VUS=${VOTE_MAX_VUS} 보다 크다 (preAllocatedVUs ≤ maxVUs)`);
+}
 if (!(RANKING_VUS >= 1)) ERRORS.push(`RANKING_VUS=${RANKING_VUS} 는 1 이상이어야 한다`);
 if (!PLAYER_IDS.includes(PROBE_PLAYER)) ERRORS.push(`PROBE_PLAYER=${PROBE_PLAYER} 는 1561 선수(${PLAYER_IDS.join(",")})가 아니다`);
 
@@ -215,8 +227,8 @@ export const options = {
       rate: VOTE_RATE,
       timeUnit: "1s",
       duration: DURATION.text,
-      preAllocatedVUs: 50,
-      maxVUs: 400,
+      preAllocatedVUs: VOTE_PRE_VUS,
+      maxVUs: VOTE_MAX_VUS,
     },
     ranking: {
       executor: "constant-vus",
@@ -498,6 +510,7 @@ function counts(metrics, prefix, keys) {
  * JSON: smoke · duration · config(실효 구성) · http_reqs(count, rate — 모든 요청) · http_req_duration · http_req_failed ·
  *       vote · ranking(count, rate, avg, min, med, max, p(90), p(95), p(99) — 부하만) · vote_failed · ranking_failed(rate, passes = 실패 수, fails = 성공 수) ·
  *       vote_status{status: 수} · vote_fail_codes{code: 수} (0 인 키는 없다) · dropped_iterations · load_out_of_range ·
+ *       vus_peak(k6 vus 지표 max — 세 시나리오 활성 VU 최댓값. dropped 가 투표 maxVUs 도달 때문인지 가린다) ·
  *       reflect_lag{player, poll_interval_ms, probe_interval_ms, timeout_ms, samples, reflected, unreflected, incomplete, first_poll,
  *                   votes, votes_created, polls, lag_request_ms{avg, max}, lag_response_ms{avg, max}, resolution_ms{avg, max},
  *                   response_minus_request_ms{min}} · iterations · test_run_duration_ms
@@ -522,6 +535,8 @@ export function handleSummary(data) {
     duration: DURATION.text,
     config: {
       vote_rate: VOTE_RATE,
+      vote_pre_vus: VOTE_PRE_VUS,
+      vote_max_vus: VOTE_MAX_VUS,
       ranking_vus: RANKING_VUS,
       duration: DURATION.text,
       probe_interval: PROBE_INTERVAL.text,
@@ -546,6 +561,7 @@ export function handleSummary(data) {
     vote_fail_codes: counts(m, "vote_code_", CODE_COUNTER_KEYS),
     dropped_iterations: n("dropped_iterations"),
     load_out_of_range: n("load_out_of_range"),
+    vus_peak: val(m, "vus", "max"),
     reflect_lag: {
       player: PROBE_PLAYER,
       poll_interval_ms: POLL_INTERVAL.ms,

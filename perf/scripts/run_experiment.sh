@@ -13,23 +13,24 @@
 #   --test mixed     혼합 부하 perf/k6/mixed_1561.js (1561 투표 + 랭킹 + 반영 지연). 회차마다 리셋부터 워밍업까지 다시 한다
 #                    (세 회차 모두 1561 = 200,000 에서 시작하고 유저 200,001~300,000 을 회차마다 다시 쓴다)
 #   --smoke          짧은 부하로 절차만 확인한다. 출력은 perf/results/_smoke/<ID>/<스탬프>/ 에만 남고,
-#                    커밋 안 된 변경 · kbo-* 외 실행 중 컨테이너는 경고만 하고 카드는 확인하지 않는다 (본 측정은 거부)
+#                    k6 버전 불일치 · 커밋 안 된 변경 · kbo-* 외 실행 중 컨테이너는 경고만 하고 카드는 확인하지 않는다 (본 측정은 거부)
 # 전제:    override 구성(bash perf/scripts/compose.sh up -d --wait)이 떠 있고 템플릿 DB 가 있다 (perf/README.md §1-2).
-#          docker · k6 · git · sha256sum 이 있다. 본 측정은 perf/results/<ID>/card.md 가 커밋되어 있어야 한다.
+#          docker · k6 · git · sha256sum 이 있다. 본 측정은 perf/results/<ID>/card.md 가 커밋되어 있어야 하고,
+#          `k6 version` 이 고정 버전(lib.sh K6_VERSION_PIN — 환경변수로 바꿀 수 없다)이어야 한다.
 # 환경변수 (기본값):
 #   REDIS_ENABLED=false                         app-1 · app-2 를 이 값으로 재생성한다 (true | false 외 거부). .env 는 고치지 않는다
 #   VUS=400  DURATION=2m  WARMUP=30s            본 측정 부하
 #   SMOKE_VUS=10  SMOKE_DURATION=10s  SMOKE_WARMUP=5s   --smoke 부하 (워밍업 시간이 0 이면 워밍업을 건너뛴다)
 #   URL                                         랭킹 URL (없으면 ranking.js 기본값, read 만)
 #   (mixed) VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
-#           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL (lib.sh MIXED_ENV) — 있으면 mixed_1561.js 에 -e 로 넘긴다
+#           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS (lib.sh MIXED_ENV) — 있으면 mixed_1561.js 에 -e 로 넘긴다
 #           (없으면 mixed_1561.js 기본값 · --smoke 면 SMOKE=1 기본값. RANKING_VUS 는 늘 넘긴다 — 없으면 그 기본값과 같은 20 · --smoke 5).
 #           DURATION · SMOKE_DURATION · WARMUP · SMOKE_WARMUP 은 read 와 같다.
 #           VUS · SMOKE_VUS 는 쓰지 않는다 — 혼합 워밍업(랭킹만, ranking.js)의 VU 는 RANKING_VUS (기본 20 · --smoke 5)
 #   PG_CPUS · PG_MEM · APP_CPUS · APP_MEM · REDIS_CPUS · REDIS_MEM   compose.sh 에 그대로 넘긴다 (perf/README.md §1-1)
 #   TEMPLATE_DB · SNAPSHOT_DB · PG_USER · APP_URL · APP_WAIT        lib.sh 와 같다
 #   PG_CONF 는 받지 않는다 — 적용 목록의 conf 로 정한다 (없으면 base)
-# 순서:    사전 검사(인자 · 기준 목록 · mixed 구성(k6 inspect) · 본 측정이면 커밋 안 된 변경 · kbo-* 외 컨테이너 · 카드) →
+# 순서:    사전 검사(인자 · 기준 목록 · mixed 구성(k6 inspect) · 본 측정이면 k6 버전 · 커밋 안 된 변경 · kbo-* 외 컨테이너 · 카드) →
 #          lock → 결과 폴더 →
 #          준비(리셋(앱 시작 뒤 nginx 재시작) → 1561 투표 수 → prometheus · grafana 정지(처음 한 번) → DDL(목록 순) →
 #               postgres 재생성(PG_CONF) → app-1 · app-2 재생성(REDIS_ENABLED) → nginx 재시작 → 앱 /check/db · env · 기동 로그 확인 →
@@ -40,7 +41,8 @@
 #          EXPLAIN → manifest(completed)
 #          끝나거나 실패하면 (trap) 샘플러 정리 → (실패면) 멈춘 앱 시작 · manifest(failed) → 모니터링 재시작 → lock 해제 (이 실행이 만든 lock 만)
 # 회차 유효: health 전후 ok · k6 exit 0 · ranking_failed.rate ≤ MAX_FAIL_RATE · (mixed) vote_failed.rate ≤ MAX_FAIL_RATE.
-#          (mixed) dropped_iterations > 0 · 1561 등식 불일치(votes_1561_consistent=false)는 유효 판정에 넣지 않고 경고만 한다
+#          (mixed) dropped_iterations > 0 · load_out_of_range > 0 · 1561 등식 불일치(votes_1561_consistent=false)는
+#          유효 판정에 넣지 않고 회차마다 경고만 한다
 # 종료 후: app-1 · app-2(REDIS_ENABLED) · postgres(PG_CONF) 는 측정 상태 그대로 둔다 — 되돌리는 명령을 출력한다
 # 산출물:  <결과 폴더>/manifest.json · explain.txt · run1~3/{k6_summary.json, pgss.csv, pg_stat_io.csv, wait_events.csv, docker_stats.csv}
 #          결과 폴더 = perf/results/<ID>/<UTC 스탬프>/ (smoke 는 perf/results/_smoke/<ID>/<UTC 스탬프>/), 이미 있으면 거부
@@ -340,9 +342,18 @@ if [ "$TEST" = "mixed" ]; then
   fi
 fi
 
-# 본 측정 거부 사유 — 커밋 안 된 변경 · kbo-* 외 실행 중 컨테이너 · 카드. 사유를 모두 모아 사유마다 '거부:' 줄 하나로 낸다.
-#   smoke 는 앞의 둘을 경고만 하고(manifest git.status · running_containers 에 남는다) 카드는 확인하지 않는다
+# 본 측정 거부 사유 — k6 버전 · 커밋 안 된 변경 · kbo-* 외 실행 중 컨테이너 · 카드. 사유를 모두 모아 사유마다 '거부:' 줄 하나로 낸다.
+#   smoke 는 앞의 셋을 경고만 하고(manifest k6_version · git.status · running_containers 에 남는다) 카드는 확인하지 않는다
 REFUSALS=()
+# k6 버전 — `k6 version` 첫 줄이 고정 버전(lib.sh K6_VERSION_PIN)이 아니면 거부 (FIX-MIXED-CALIB)
+K6_VERSION_LINE="$(k6 version 2>&1 | head -n 1 | tr -d '\r' || true)"
+if ! k6_version_ok "$K6_VERSION_LINE"; then
+  if [ "$SMOKE" = "1" ]; then
+    echo "run_experiment: 경고 — k6 버전 '$K6_VERSION_LINE' 이 고정 버전 v$K6_VERSION_PIN (perf/scripts/lib.sh K6_VERSION_PIN) 과 다르다 (--smoke 라 계속한다, manifest k6_version 에 남긴다)" >&2
+  else
+    REFUSALS+=("k6 버전 '$K6_VERSION_LINE' 이 고정 버전 v$K6_VERSION_PIN (perf/scripts/lib.sh K6_VERSION_PIN) 과 다르다 — k6 v$K6_VERSION_PIN 을 설치한 뒤 다시 실행한다")
+  fi
+fi
 GIT_COMMIT="$(git -C "$ROOT_DIR" rev-parse HEAD | tr -d '\r')"
 GIT_COMMIT_TIME="$(git -C "$ROOT_DIR" show -s --format=%cI HEAD | tr -d '\r')"
 GIT_STATUS="$(watch_status)"
@@ -668,11 +679,12 @@ for n in $(seq 1 "$RUNS"); do
 
   if [ "$TEST" = "mixed" ]; then
     # 성공 투표 수 = 요약의 부하 투표 201 수 · 측정 투표 201 수 (요약이 있는데 값이 없으면 0, 요약이 없으면 null)
-    LOAD_OK="" PROBE_OK="" DROPPED=""
+    LOAD_OK="" PROBE_OK="" DROPPED="" OUT_OF_RANGE=""
     if [ -f "$SUMMARY_F" ]; then
       LOAD_OK="$(k6_value_of "$SUMMARY_F" vote_status 201)"
       PROBE_OK="$(k6_value_of "$SUMMARY_F" reflect_lag votes_created)"
       DROPPED="$(k6_value_of "$SUMMARY_F" - dropped_iterations)"
+      OUT_OF_RANGE="$(k6_value_of "$SUMMARY_F" - load_out_of_range)"
       LOAD_OK="${LOAD_OK:-0}"
       PROBE_OK="${PROBE_OK:-0}"
     fi
@@ -685,9 +697,12 @@ for n in $(seq 1 "$RUNS"); do
     RUN_JSON="$RUN_JSON, \"vote_failed_rate\": ${VOTE_FAIL_RATE:-null}"
     RUN_JSON="$RUN_JSON, \"votes_1561_start\": ${V_START:-null}, \"votes_1561_end\": ${V_END:-null}"
     RUN_JSON="$RUN_JSON, \"votes_load_created\": ${LOAD_OK:-null}, \"votes_probe_created\": ${PROBE_OK:-null}, \"votes_1561_consistent\": $CONSISTENT"
-    RUN_JSON="$RUN_JSON, \"dropped_iterations\": ${DROPPED:-null}"
+    RUN_JSON="$RUN_JSON, \"dropped_iterations\": ${DROPPED:-null}, \"load_out_of_range\": ${OUT_OF_RANGE:-null}"
     if [[ "$DROPPED" =~ ^[1-9][0-9]*$ ]]; then
       echo "run_experiment: 경고 — 회차 $n 투표 시나리오가 반복 ${DROPPED}개를 시작하지 못했다 (manifest runs[].dropped_iterations — 도착률을 처리하지 못함. 회차 유효 판정에는 넣지 않는다)" >&2
+    fi
+    if [[ "$OUT_OF_RANGE" =~ ^[1-9][0-9]*$ ]]; then
+      echo "run_experiment: 경고 — 회차 $n 투표 반복 ${OUT_OF_RANGE}개를 부하 유저 구간 밖이라 요청 없이 버렸다 (manifest runs[].load_out_of_range — 회차 유효 판정에는 넣지 않는다)" >&2
     fi
     if [ "$CONSISTENT" != "true" ]; then
       echo "run_experiment: 경고 — 회차 $n 1561 투표 수 끝 ${V_END:-?} ≠ 시작 ${V_START:-?} + 부하 성공 ${LOAD_OK:-?} + 측정 성공 ${PROBE_OK:-?} (manifest runs[].votes_1561_consistent=false — 회차 유효 판정에는 넣지 않는다)" >&2

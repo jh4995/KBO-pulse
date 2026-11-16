@@ -118,7 +118,7 @@ REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   
 | `<ID>` | — | 실험 ID (영문 · 숫자 · `_` `.` `-`, 첫 글자는 영문 · 숫자 · `_`). 그 적용물 `perf/pg/<ID>.conf` → `perf/sql/experiments/<ID>.sql` 중 있는 것을 기준 위에 얹는다 |
 | `--base <기준ID>` | (필수) | 기준 상태 = `perf/bases/<기준ID>.list` |
 | `--test` | `read` | `read` = `perf/k6/ranking.js`. `--test mixed` = `perf/k6/mixed_1561.js` (투표 + 랭킹 + 반영 지연, 1-4) |
-| `--smoke` | — | 짧은 부하, 출력은 `perf/results/_smoke/` 에만. 커밋 안 된 변경 · `kbo-*` 외 실행 중 컨테이너가 있어도 경고만, 카드는 확인하지 않는다 |
+| `--smoke` | — | 짧은 부하, 출력은 `perf/results/_smoke/` 에만. k6 버전 불일치 · 커밋 안 된 변경 · `kbo-*` 외 실행 중 컨테이너가 있어도 경고만, 카드는 확인하지 않는다 |
 | `REDIS_ENABLED` | `false` | app-1 · app-2 를 이 값으로 재생성한다 (`true` · `false` 외 거부). `.env` 는 고치지 않는다 |
 | `VUS` · `DURATION` · `WARMUP` | `400` · `2m` · `30s` | 본 측정 부하 (회차 3 고정) |
 | `SMOKE_VUS` · `SMOKE_DURATION` · `SMOKE_WARMUP` | `10` · `10s` · `5s` | `--smoke` 부하. 워밍업 시간이 0 이면 워밍업을 건너뛴다 |
@@ -132,8 +132,9 @@ REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   
 
 **시작 거부** — 아무 상태도 바꾸지 않고 exit 1: 인자 오류 · 기준 목록 오류 · `REDIS_ENABLED` 값 · (mixed) `mixed_1561.js` 초기화 거부(1-4) ·
 `perf/.experiment.lock` 이 이미 있음(동시에 시작해도 lock 은 원자적으로 하나만 생긴다).
-**본 측정에서는** 아래 사유를 모두 모아 사유마다 `거부:` 로 시작하는 stderr 줄 하나(그 줄에 대상)로 내고 거부한다 — `--smoke` 는 앞의 둘을 경고만 하고 카드는 확인하지 않는다:
+**본 측정에서는** 아래 사유를 모두 모아 사유마다 `거부:` 로 시작하는 stderr 줄 하나(그 줄에 대상)로 내고 거부한다 — `--smoke` 는 앞의 셋을 경고만 하고 카드는 확인하지 않는다:
 
+- k6 버전 — `k6 version` 첫 줄의 버전이 고정 버전 `2.3.0`(`perf/scripts/lib.sh` 의 `K6_VERSION_PIN` 한 곳 — 호출 환경의 값으로 바꿀 수 없다)과 다름 — 줄에 설치된 버전과 고정 버전. `--smoke` 는 stderr 경고만 한다 (manifest `k6_version` 은 첫 줄 그대로)
 - 감시 경로(`server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml`)에 커밋 안 된 변경(`git status --porcelain`) — 줄에 변경 경로
 - `kbo-` 로 시작하지 않는 실행 중 컨테이너(`docker ps`) — 줄에 이름. 정지는 사용자가 직접 한다 (스크립트는 다른 프로젝트 컨테이너를 건드리지 않는다)
 - 실험 카드 `perf/results/<ID>/card.md` 가 없음 · git 이 추적하지 않음(untracked) · 커밋 안 된 변경 — 줄에 카드 경로. 카드는 사전 등록이라 측정 전에 커밋한다
@@ -215,13 +216,15 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 
 `perf/k6/mixed_1561.js` 시나리오 — 모두 1561 경기, 시드에 있는 선수 · 유저만 쓴다:
 
-- `vote` — 투표 고정 도착률(`constant-arrival-rate`, open, `preAllocatedVUs` 50 · `maxVUs` 400). 유저 = 부하 구간 시작 + 시나리오 고유 반복 번호(회차 안에서 겹치지 않는다), 선수 = 측정 선수 P 를 뺀 21명 순환. **201 만 성공** — 유저가 겹치지 않으므로 409 도 실패다
+- `vote` — 투표 고정 도착률(`constant-arrival-rate`, open, `preAllocatedVUs` = `VOTE_PRE_VUS` · `maxVUs` = `VOTE_MAX_VUS` — 기본 둘 다 `VOTE_RATE` × 5, 아래 표). 유저 = 부하 구간 시작 + 시나리오 고유 반복 번호(회차 안에서 겹치지 않는다), 선수 = 측정 선수 P 를 뺀 21명 순환. **201 만 성공** — 유저가 겹치지 않으므로 409 도 실패다
 - `ranking` — 랭킹 고정 VU(`constant-vus`, closed), `limit=5`, 응답 검사는 `ranking.js` 와 같다
 - `probe` — 반영 지연 측정 VU 1개. `PROBE_INTERVAL` 마다 P 에 투표(측정 구간 유저)하고 `limit=22` 랭킹을 반복 조회한다
 
 | 환경변수 | 기본값 | `--smoke`(SMOKE=1) 기본값 | 뜻 |
 |---|---|---|---|
 | `VOTE_RATE` | `200` | `20` | 투표 도착률 (회/초) |
+| `VOTE_PRE_VUS` | `1000` (= `VOTE_MAX_VUS`) | `100` (= `VOTE_MAX_VUS`) | 투표 시나리오 `preAllocatedVUs` — 시작 전에 미리 만드는 VU. 기본 = 상한이라 부하 중에 k6 가 VU 를 즉석 생성하지 않는다 (`VOTE_MAX_VUS` 만 주면 그 값) |
+| `VOTE_MAX_VUS` | `1000` (`VOTE_RATE` × 5) | `100` (`VOTE_RATE` × 5) | 투표 시나리오 `maxVUs` — 쓰기가 막혀 투표가 밀려도 도착률을 지킬 VU 상한 (투표 지연 5초까지). 넘으면 `dropped_iterations` |
 | `RANKING_VUS` | `20` | `5` | 랭킹 조회 VU (혼합 워밍업 — 랭킹만, `ranking.js` — 의 VU 도 이 값) |
 | `DURATION` · `SMOKE_DURATION` | `2m` | `10s` | 세 시나리오 공통 부하 시간 (1-3 과 같은 변수) |
 | `WARMUP` · `SMOKE_WARMUP` | `30s` | `5s` | 회차마다 하는 워밍업 — 랭킹만, 투표 없음 (회차 시작 1561 = 200,000 유지) |
@@ -234,9 +237,10 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 | `FAULT_VOTE_PLAYER` | (없음) | (없음) | 검사용 — 부하 투표를 모두 이 선수 id 로 보낸다 (없는 id 면 500 `23503`) |
 | `FAULT_POLL_URL` | (없음) | (없음) | 검사용 — 반영 확인 조회를 이 URL 로 보낸다 (랭킹이 아니면 반영을 볼 수 없어 미반영) |
 
-`VOTE_RATE` · `PROBE_*` · `POLL_INTERVAL` · `LOAD_USER_*` · `PROBE_USER_*` · `FAULT_*` 는 호출 환경에 값이 있을 때만 `-e` 로 넘긴다(없으면 위 기본값). `RANKING_VUS` 는 늘 넘긴다(없으면 위 기본값 — 혼합 워밍업 VU 와 같은 값). `VUS` · `SMOKE_VUS` · `URL` 은 mixed 에서 쓰지 않는다.
+`VOTE_RATE` · `VOTE_PRE_VUS` · `VOTE_MAX_VUS` · `PROBE_*` · `POLL_INTERVAL` · `LOAD_USER_*` · `PROBE_USER_*` · `FAULT_*` 는 호출 환경에 값이 있을 때만 `-e` 로 넘긴다(없으면 위 기본값). `RANKING_VUS` 는 늘 넘긴다(없으면 위 기본값 — 혼합 워밍업 VU 와 같은 값). `VUS` · `SMOKE_VUS` · `URL` 은 mixed 에서 쓰지 않는다.
 **시작 거부**(`k6 inspect` 로 lock 전에 확인): 구간 시작 < 200,001(유저 1~200,000 은 1561 에 이미 투표 — 409) · 구간 끝 > 300,000 · 부하 · 측정 구간이 겹침 ·
-`VOTE_RATE` × 부하 시간 > 부하 구간 크기(기본 99,000 — 825/s × 2분까지) · 측정 투표 상한(부하 시간 ÷ `PROBE_INTERVAL` + 1) > 측정 구간 크기 · P 가 1561 선수가 아님.
+`VOTE_RATE` × 부하 시간 > 부하 구간 크기(기본 99,000 — 825/s × 2분까지) · 측정 투표 상한(부하 시간 ÷ `PROBE_INTERVAL` + 1) > 측정 구간 크기 · P 가 1561 선수가 아님 ·
+`VOTE_PRE_VUS` · `VOTE_MAX_VUS` 가 1 이상의 정수가 아님 · `VOTE_PRE_VUS` > `VOTE_MAX_VUS`.
 
 **회차마다 리셋** — mixed 는 회차 2 · 3 앞에서 준비(리셋 → 1561 → DDL → postgres · app 재생성 → nginx → 확인 → FLUSHALL) → pgss 초기화 → 워밍업을 다시 한다.
 세 회차 모두 1561 = 200,000 에서 시작하고 같은 유저 구간을 다시 쓴다. 최상위 준비 값(`postgres_started_at` · `apps_started_at` · `show` …)은 마지막 준비의 값이다.
@@ -247,18 +251,19 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 타임아웃까지 못 보면 미반영, 부하 시간이 끝나 판정하지 못하면 미완료(표본에서 뺀다).
 
 **회차 유효** — 1-3 의 조건 + `vote_failed.rate` ≤ 0.01 (`within_fail_rate` 한 곳에서 비교). 투표 실패율은 부하 투표만 센다(측정 투표는 `reflect_lag` 에 따로).
-`dropped_iterations` > 0 · 1561 등식 불일치는 유효 판정에 넣지 않고 stderr 경고만 한다 (실험 카드 유효성 조건에 mixed `dropped_iterations` = 0 을 둔다).
+`dropped_iterations` > 0 · `load_out_of_range` > 0 · 1561 등식 불일치는 유효 판정에 넣지 않고 회차마다 stderr 경고만 한다 (실험 카드 유효성 조건에 mixed `dropped_iterations` = 0 을 둔다).
 1학기 혼합 부하와 부하 모델 · 대상 · 실패 정의가 달라 수치를 직접 비교하지 않는다 (§2 PREP-5 행). 혼합 랭킹 VU(20)는 read(400)와 달라 혼합 랭킹 수치도 read 와 비교하지 않는다.
 
 `run<n>/k6_summary.json`(mixed, 2칸 들여쓴 JSON): `config`(실효 구성) · `http_reqs{count, rate}`(모든 요청 = 부하 투표 + 부하 랭킹 + 측정 투표 + 측정 조회) · `http_req_duration` ·
 `vote` · `ranking`(count, rate, avg, min, med, max, p(90), p(95), p(99) — 부하만) · `vote_failed` · `ranking_failed`(rate · passes = 실패 수 · fails = 성공 수) ·
 `vote_status{HTTP status: 수}` · `vote_fail_codes{error.code: 수}`(500 원인을 code 별로 — 목록 밖은 `other`, JSON code 가 없으면 `none`. 0 인 키는 없다) · `dropped_iterations` ·
 `load_out_of_range`(부하 구간 밖이라 요청 없이 버린 투표 반복 — constant-arrival-rate 는 rate × 시간보다 1회 더 시작할 수 있어, 회차 투표 상한이 구간 크기와 같은 경계 구성에서 0 또는 1 — 기본 구성에서는 0) ·
+`vus_peak`(k6 `vus` 지표의 max — 세 시나리오를 합친 활성 VU 최댓값. `dropped_iterations` > 0 일 때 `vus_peak` ≥ `vote_max_vus` + `ranking_vus` + 1 이면 투표 `maxVUs` 도달로, 그보다 작으면 k6 쪽 VU 확보 문제로 본다) ·
 `reflect_lag{player, poll_interval_ms, probe_interval_ms, timeout_ms, samples(= reflected + unreflected), reflected, unreflected, incomplete, first_poll(첫 조회에서 반영된 표본), votes(측정 투표 요청), votes_created(측정 투표 201), polls(측정 조회 요청), lag_request_ms{avg, max}, lag_response_ms{avg, max}, resolution_ms{avg, max}, response_minus_request_ms{min}}`.
 
-`manifest.json`(mixed, 1-3 키에 더해): `params.mixed` = 회차 1 요약의 `config`{vote_rate, ranking_vus, duration, probe_interval, poll_interval, probe_timeout, probe_player, load_users{start, end}, probe_users{start, end}, fault_vote_player, fault_poll_url, ranking_url, poll_url} ·
+`manifest.json`(mixed, 1-3 키에 더해): `params.mixed` = 회차 1 요약의 `config`{vote_rate, vote_pre_vus, vote_max_vus, ranking_vus, duration, probe_interval, poll_interval, probe_timeout, probe_player, load_users{start, end}, probe_users{start, end}, fault_vote_player, fault_poll_url, ranking_url, poll_url} ·
 `runs[]` 에 `vote_failed_rate` · `votes_1561_start`(k6 전 — 통계 초기화 전에 읽는다) · `votes_1561_end`(k6 뒤 — pgss · pg_stat_io 덤프 뒤에 읽는다. 두 COUNT 가 회차 지표에 섞이지 않는다) · `votes_load_created`(요약 `vote_status.201`) · `votes_probe_created`(요약 `reflect_lag.votes_created`) ·
-`votes_1561_consistent`(끝 = 시작 + 부하 성공 + 측정 성공) · `dropped_iterations`. 락 대기 `runs[].lock_wait` 는 read · mixed 모두 남긴다 (1-3).
+`votes_1561_consistent`(끝 = 시작 + 부하 성공 + 측정 성공) · `dropped_iterations` · `load_out_of_range`(요약 최상위 `load_out_of_range` — 0 이 아니면 회차 번호와 함께 stderr 경고, 유효 판정에는 넣지 않는다). 락 대기 `runs[].lock_wait` 는 read · mixed 모두 남긴다 (1-3).
 
 소요 시간 (로컬 실측): mixed smoke 1회 약 4분 (회차마다 준비 약 50초 — 리셋 ~20초 · postgres `up --wait` · 앱 재생성 · nginx 재시작 — · 워밍업 5초 · 부하 10초).
 본 측정 예상: 3 × (준비 약 50초 + 워밍업 30초 + 2분 + 덤프) ≈ 11–12분.
@@ -277,6 +282,7 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 | 새 결정적 시드 — users 200,000 → 300,000 (200,001~300,000 은 투표 없음), votes → 정확히 1,000,000 (1557~1560 각 200,000 · 1561 200,000). 1557~1560 선수 분포는 `setseed` 로 새로 뽑아 1학기와 다르고, 1561 은 k6 도착 순 실측(196,244) 대신 의도 매핑(선수별 9,088~9,092). votes 를 새로 쓰고 `VACUUM ANALYZE` 해 블록 배치 · visibility map(all-visible) · 1561 행 순서가 1학기 테이블과 다르다 | PREP-3 | 전체 (랭킹 · 투표 쿼리의 데이터 · 테이블 물리 상태) | 1학기 수치와 직접 비교 불가 — E0 를 새로 측정한다. 특히 E4 Index Only Scan 의 heap fetch · E0 버퍼 수치는 1학기 테이블 상태와 비교하지 않는다 |
 | 측정 절차 — ① k6 원시 `--out json` → 요약 JSON(`handleSummary`, p(99) 포함) ② 응답 검사 강화(1학기 `status 200` · `success` · 배열 → 비어 있지 않은 배열 · limit 이하 · 행마다 `player_id` · 숫자 `vote_count` · 숫자 내림차순, 실패는 `ranking_failed`) ③ 측정마다 리셋 뒤 postgres 재생성(빈 shared_buffers) + 워밍업 30초 ④ 측정 중 prometheus · grafana 정지 ⑤ `REDIS_ENABLED` 를 명시해 app 재생성(기본 false) + Redis `FLUSHALL`. server 코드 · 랭킹 SQL · PG 설정값 · 시드 · 인덱스는 불변 | PREP-4 | 랭킹 읽기 측정 전체 | 1학기 랭킹 측정은 측정 사이 캐시 상태 · 모니터링 부하 · 응답 판정이 달라 수치를 직접 비교하지 않는다 — E0 를 이 절차로 새로 측정한다 |
 | 혼합 측정 신설(`--test mixed`, `perf/k6/mixed_1561.js`) — 1561 투표 고정 도착률(open, 기본 200/s, 유저 200,001~299,000 · P 를 뺀 21명 · 201 만 성공) + 랭킹 고정 VU(closed, 기본 20, limit=5) + 반영 지연 측정 VU 1개(P=806 · 유저 299,001~300,000). 회차마다 리셋부터 워밍업(랭킹만)까지 다시 해 세 회차 모두 1561 = 200,000 에서 시작. 락 대기 집계(`runs[].lock_wait`, read 에도) 추가. 리셋(`start_apps`)이 앱 시작 뒤 nginx 를 재시작한다(read 는 앱 재생성 뒤 nginx 를 다시 재시작하므로 측정 시점 상태는 같다). server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | PREP-5 | 혼합(투표 + 랭킹) 측정 · 리셋 절차 | 1학기 혼합 부하(`k6/test_mixed_vote_ranking.js`: 500 VU closed · 쓰기 30% · 경기 1~1561 · 선수 1~810 · 유저 ≤ 50,000 무작위 · 201/409 모두 성공 · sleep 0~200ms, `k6/test_lock_contention.js`)와 부하 모델 · 대상 · 실패 정의가 달라 1학기 혼합 수치(실패율에는 PREP-1 의 경쟁 구간 500 도 섞여 있다)와 직접 비교하지 않는다. 혼합 랭킹 수치는 VU 가 달라 read(400 VU)와도 비교하지 않는다 |
+| 부하 생성기 k6 `v2.0.0-rc1` → `v2.3.0` 고정(`perf/scripts/lib.sh` `K6_VERSION_PIN`, 다르면 `run_experiment.sh` 가 본 측정 거부 · smoke 경고) · 혼합 투표 시나리오 VU `preAllocatedVUs`/`maxVUs` 50/400 → pre = max = `VOTE_RATE` × 5 (기본 1000 · smoke 100, env `VOTE_PRE_VUS` · `VOTE_MAX_VUS`) — 쓰기가 막히지 않으면 도착 일정이 같고, 막히면 k6 가 VU 를 즉석 생성하느라 버리던 반복(dropped) 대신 실제 쓰기량을 유지한다. manifest `runs[].load_out_of_range` · 요약 `vus_peak` 추가. 투표 도착률 기본값 · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-MIXED-CALIB | 부하 생성기(read · mixed) · 혼합 투표 시나리오 | E0 측정 전 변경이라 2학기 실험 간 비교에는 영향 없다. 1학기와는 이미 PREP-4 · PREP-5 행에서 직접 비교하지 않는다 — 추가 손실 없음. 투표 VU 를 미리 확보해 k6 메모리 · VU 초기화 시간이 늘었다 |
 
 ## 3. 중간보고서 서술과 코드의 차이
 
