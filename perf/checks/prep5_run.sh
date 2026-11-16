@@ -47,6 +47,7 @@
 #   run_experiment --test mixed 는 아래 k6 env 가 호출 환경에 있으면 그 값을 mixed_1561.js 에 -e 로 넘긴다:
 #     VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
 #     PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL  (없으면 k6 기본값 — --smoke 면 SMOKE=1 기본값)
+#     (FIX-MIXED-CALIB 기존테스트변경: VOTE_PRE_VUS VOTE_MAX_VUS 도 MIXED_ENV 에 있다 — 이 검사는 아래 사본에서 함께 지운다)
 #   run<n>/k6_summary.json (mixed, 2칸 들여쓴 JSON) 최상위 키:
 #     http_reqs{count, rate} — 모든 요청 (부하 투표 + 부하 랭킹 + 측정 투표 + 측정 조회)
 #     vote{count, rate, avg, min, med, max, p(90), p(95), p(99)} — 부하 투표만 · ranking{…같음} — 부하 랭킹만
@@ -78,7 +79,7 @@
 #         ④ smoke A → 직후 kbo_db 조회(#39–#41) → probe 제거 ⑤ fixture → smoke B → 직후 pg_indexes(#45) → fixture 제거
 #         ⑥ #47 reset_db.sh ⑦ #48 read smoke
 #       run_experiment.sh 는 저장소 루트에서 `timeout` 으로 감싸 부르고, PG_CONF · 자원 제한 6개 · REDIS_ENABLED · VUS · DURATION ·
-#       WARMUP · URL · SMOKE* · SUMMARY_PATH · 위 mixed k6 env 12개를 지운 뒤 행이 정한 값만 넣는다 (기본값 판정).
+#       WARMUP · URL · SMOKE* · SUMMARY_PATH · 위 mixed k6 env 14개(FIX-MIXED-CALIB 의 투표 VU 2개 포함)를 지운 뒤 행이 정한 값만 넣는다 (기본값 판정).
 #       거부 행은 VUS=1 DURATION=1s WARMUP=0s 로 부른다 — 거부되지 않으면 짧은 본 측정이 돌고, 그 출력은 trap 이 지운다.
 #       상태 비교(state_snap)는 lock · kbo_db oid · kbo-postgres · kbo-app-1 · kbo-app-2 StartedAt · prometheus · grafana 상태 · perf/ 아래 디렉터리 목록.
 #       판정 가능 조건 — smoke A · B · read 행은 그 실행이 exit 0 이고 _smoke/<ID>/ 아래 폴더가 정확히 1개 · 그 안에 manifest.json 이 있을 때만
@@ -144,7 +145,7 @@ PROBE_END=300000
 MON_CONTAINERS=(kbo-prometheus kbo-grafana)
 STATE_CONTAINERS=(kbo-postgres kbo-app-1 kbo-app-2)
 MIXED_ENV=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
-           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL)
+           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
 # run_experiment · reset_db 호출 전에 지우는 환경변수 (CLEAR_VARS + 측정 파라미터 + mixed k6 env)
 RUN_CLEAR=("${CLEAR_VARS[@]}" REDIS_ENABLED VUS DURATION WARMUP URL SMOKE SMOKE_VUS SMOKE_DURATION SMOKE_WARMUP SUMMARY_PATH "${MIXED_ENV[@]}")
 

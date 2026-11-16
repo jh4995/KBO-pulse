@@ -28,7 +28,8 @@
 # ── mixed_1561.js 계약 (이 검사와 prep5_run.sh 가 쓰는 이름 — GREEN 은 이 이름을 그대로 쓴다) ──
 #   시나리오 이름: vote (투표, constant-arrival-rate) · ranking (랭킹, constant-vus) · probe (반영 지연 측정 VU 1개)
 #   __ENV           기본값                 SMOKE=1 기본값   뜻
-#   VOTE_RATE       200                    20               투표 도착률 (회/초, timeUnit 1s). preAllocatedVUs 50 · maxVUs 400
+#   VOTE_RATE       200                    20               투표 도착률 (회/초, timeUnit 1s). preAllocatedVUs = maxVUs = VOTE_RATE × 5
+#                                                           (기본 1000 · SMOKE=1 100 — FIX-MIXED-CALIB 기존테스트변경, env VOTE_PRE_VUS · VOTE_MAX_VUS)
 #   RANKING_VUS     20                     5                랭킹 조회 VU
 #   DURATION        2m                     10s              세 시나리오 공통 부하 시간 (행 #3 이 SMOKE=1 의 10s 를 본다)
 #   PROBE_INTERVAL  1s                     1s               측정 투표 간격
@@ -233,15 +234,15 @@ inspect_out_has() {
 inspect i1
 BAD1="$( [ "$(rc_of i1)" = "0" ] || echo "inspect exit=$(rc_of i1)")"
 BAD1="$BAD1 $(expect_kv i1 count=3 names=probe,ranking,vote \
-  vote.executor=constant-arrival-rate vote.rate=200 vote.timeUnit=1s vote.duration=2m0s vote.preAllocatedVUs=50 vote.maxVUs=400 \
+  vote.executor=constant-arrival-rate vote.rate=200 vote.timeUnit=1s vote.duration=2m0s vote.preAllocatedVUs=1000 vote.maxVUs=1000 \
   ranking.executor=constant-vus ranking.vus=20 ranking.duration=2m0s \
   probe.vus=1 probe.duration=2m0s)"
 BAD1="${BAD1# }"
 if [ -z "${BAD1// /}" ]; then
-  pass 1 "k6 inspect $MIXED_JS — 시나리오 vote(constant-arrival-rate 200/1s · pre 50 · max 400 · 2m0s) · ranking(constant-vus 20 · 2m0s) · probe(vus 1 · 2m0s)"
+  pass 1 "k6 inspect $MIXED_JS — 시나리오 vote(constant-arrival-rate 200/1s · pre 1000 · max 1000 · 2m0s) · ranking(constant-vus 20 · 2m0s) · probe(vus 1 · 2m0s)"
 else
   fail 1 "mixed 기본 구성은 투표 도착률 · 랭킹 VU · 측정 VU 1개" \
-    "k6 inspect exit 0 · 시나리오 3개 vote · ranking · probe — vote: constant-arrival-rate rate 200 · timeUnit 1s · 2m0s · preAllocatedVUs 50 · maxVUs 400 / ranking: constant-vus vus 20 · 2m0s / probe: vus 1 · 2m0s" \
+    "k6 inspect exit 0 · 시나리오 3개 vote · ranking · probe — vote: constant-arrival-rate rate 200 · timeUnit 1s · 2m0s · preAllocatedVUs 1000 · maxVUs 1000 (VOTE_RATE × 5 — FIX-MIXED-CALIB) / ranking: constant-vus vus 20 · 2m0s / probe: vus 1 · 2m0s" \
     "$BAD1 · $(inspect_note i1)"
 fi
 

@@ -54,6 +54,9 @@
 #   foreign_containers               stdin 의 컨테이너 이름 중 kbo- 로 시작하지 않는 것
 #   card_state <저장소 루트> <ID>    perf/results/<ID>/card.md 상태 (missing | untracked | modified | clean)
 #   refresh_nginx                    두 앱 listen 대기 → nginx 재시작 (앱 IP 가 바뀐 뒤 고정 upstream 갱신)
+#   (FIX-MIXED-CALIB k6 버전 고정 — run_experiment.sh)
+#   K6_VERSION_PIN                   측정에 쓰는 k6 고정 버전 (저장소의 유일한 정의 — 환경변수로 바꾸지 않는다)
+#   k6_version_ok <k6 version 첫 줄>   그 줄의 버전이 K6_VERSION_PIN 과 정확히 같으면 0, 아니면 1 (출력 없음)
 # ──────────────────────────────────────────────
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -83,6 +86,8 @@ CLEAR_VARS=(PG_CONF PG_CPUS PG_MEM APP_CPUS APP_MEM REDIS_CPUS REDIS_MEM)
 #   RANKING_VUS 는 늘 넘기고(혼합 워밍업 VU 와 같은 값), 나머지는 호출 환경에 값이 있을 때만 넘긴다
 MIXED_ENV=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
            PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL)
+# 측정에 쓰는 k6 고정 버전 (FIX-MIXED-CALIB) — 저장소에서 이 줄 한 곳에만 둔다. 호출 환경의 값으로 덮어쓰지 않는다
+K6_VERSION_PIN=""
 
 # ──────────────────────────────────────────────
 # 인수 검사 판정 — 출처: perf/checks/prep2_pg_runtime.sh
@@ -824,4 +829,14 @@ refresh_nginx() {
   wait_apps_listen
   echo "[nginx] 재시작 (앱 IP 갱신)"
   compose_do restart nginx
+}
+
+# ──────────────────────────────────────────────
+# k6 버전 고정 (FIX-MIXED-CALIB) — perf/scripts/run_experiment.sh 가 쓴다
+# ──────────────────────────────────────────────
+
+# k6_version_ok <k6 version 첫 줄> — 그 줄의 버전이 K6_VERSION_PIN 과 정확히 같으면 0, 아니면 1. 출력 없음.
+#   (예: `k6 v<버전> (… linux/amd64)` · `k6.exe v<버전> (… windows/amd64)` + CR)
+k6_version_ok() {
+  echo "k6_version_ok 미구현" >&2; return 2
 }
