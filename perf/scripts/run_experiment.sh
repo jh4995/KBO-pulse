@@ -345,13 +345,13 @@ fi
 # 본 측정 거부 사유 — k6 버전 · 커밋 안 된 변경 · kbo-* 외 실행 중 컨테이너 · 카드. 사유를 모두 모아 사유마다 '거부:' 줄 하나로 낸다.
 #   smoke 는 앞의 셋을 경고만 하고(manifest k6_version · git.status · running_containers 에 남는다) 카드는 확인하지 않는다
 REFUSALS=()
-# k6 버전 — `k6 version` 첫 줄이 고정 버전(lib.sh K6_VERSION_PIN)이 아니면 거부 (FIX-MIXED-CALIB)
-K6_VERSION_LINE="$(k6 version 2>&1 | head -n 1 | tr -d '\r' || true)"
-if ! k6_version_ok "$K6_VERSION_LINE"; then
+# k6 버전 — `k6 version` 첫 줄이 고정 버전(lib.sh K6_VERSION_PIN)이 아니면 거부 (FIX-MIXED-CALIB). 같은 줄을 manifest k6_version 에 남긴다
+K6_VERSION="$(k6 version 2>&1 | head -n 1 | tr -d '\r' || true)"
+if ! k6_version_ok "$K6_VERSION"; then
   if [ "$SMOKE" = "1" ]; then
-    echo "run_experiment: 경고 — k6 버전 '$K6_VERSION_LINE' 이 고정 버전 v$K6_VERSION_PIN (perf/scripts/lib.sh K6_VERSION_PIN) 과 다르다 (--smoke 라 계속한다, manifest k6_version 에 남긴다)" >&2
+    echo "run_experiment: 경고 — k6 버전 '$K6_VERSION' 이 고정 버전 v$K6_VERSION_PIN (perf/scripts/lib.sh K6_VERSION_PIN) 과 다르다 (--smoke 라 계속한다, manifest k6_version 에 남긴다)" >&2
   else
-    REFUSALS+=("k6 버전 '$K6_VERSION_LINE' 이 고정 버전 v$K6_VERSION_PIN (perf/scripts/lib.sh K6_VERSION_PIN) 과 다르다 — k6 v$K6_VERSION_PIN 을 설치한 뒤 다시 실행한다")
+    REFUSALS+=("k6 버전 '$K6_VERSION' 이 고정 버전 v$K6_VERSION_PIN (perf/scripts/lib.sh K6_VERSION_PIN) 과 다르다 — k6 v$K6_VERSION_PIN 을 설치한 뒤 다시 실행한다")
   fi
 fi
 GIT_COMMIT="$(git -C "$ROOT_DIR" rev-parse HEAD | tr -d '\r')"
@@ -423,7 +423,6 @@ VOTES_1561=""
 RESET_SECONDS=""
 IMAGES_JSON=""
 RESOURCES_JSON=""
-K6_VERSION=""
 REDIS_ENV_JSON=""
 REDIS_INIT_JSON=""
 FLUSH=""
@@ -576,7 +575,7 @@ pre_measure() {
 }
 
 # prepare_measure [first] — 준비(prepare_state) → PG 정보 → manifest(running) → pg_stat_statements 초기화 → 워밍업.
-#   first 면 실행 환경(images · resources · k6_version · running_containers)도 모은다 — 실험 시작 때 한 번
+#   first 면 실행 환경(images · resources · running_containers)도 모은다 — 실험 시작 때 한 번 (k6_version 은 사전 검사가 읽은 줄)
 prepare_measure() {
   prepare_state
   STEP="manifest"
@@ -584,7 +583,6 @@ prepare_measure() {
   if [ "${1:-}" = "first" ]; then
     IMAGES_JSON="$(images_json)"
     RESOURCES_JSON="$(resources_json)"
-    K6_VERSION="$(k6 version 2>&1 | head -n 1 | tr -d '\r' || true)"
     RUNNING_JSON="$(docker ps --format '{{.Names}}' | tr -d '\r' | LC_ALL=C sort | json_lines)"
   fi
   write_manifest
