@@ -195,7 +195,7 @@ git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty
 `redis_enabled{requested, app_env{app-1, app-2}, init_log{app-1, app-2: 'Vote 초기화 완료' 횟수}}` · `redis_flushall` · `apps_started_at` · `postgres_started_at` · `running_containers`(측정 직전 `docker ps`) · `monitoring_stopped` /
 회차: `runs[{n, started_at, ended_at, excluded_start_s, excluded_end_s, k6_exit, ranking_failed_rate, health_before, health_after, valid, postmaster_start_time, votes_indexes, lock_wait, docker_stats_ms}]`
 (+ mixed 키는 1-4) (`started_at` ~ `ended_at` = 회차 집계 구간 = **k6 부하 구간** — 시작 = 일시정지한 k6 를 재개하기 직전, 끝 = k6 종료 (FIX-MIXED-READRATE);
-`excluded_start_s` = k6 를 부른 뒤 재개까지 뺀 시간(초 — VU 초기화) · `excluded_end_s` = k6 종료 뒤 샘플러가 멈출 때까지 뺀 시간(초);
+`excluded_start_s` = k6 를 부른 뒤 회차 시작(일시정지 확인 직후 · 재개 직전)까지 뺀 시간(초 — VU 초기화) · `excluded_end_s` = k6 종료 뒤 샘플러가 멈출 때까지 뺀 시간(초);
 health = 두 앱 컨테이너 안 `/check/db`, "ok" 또는 "ng:…";
 `ranking_failed_rate` = 그 회차 k6 요약의 `ranking_failed.rate`, 요약 · 값이 없으면 null;
 `valid` = health 전후 ok · `k6_exit` 0 · `ranking_failed_rate` ≤ 0.01 — null 이면 false;
@@ -236,7 +236,7 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 | `VOTE_RATE` | `200` | `20` | 투표 도착률 (회/초) |
 | `VOTE_PRE_VUS` | `1000` (= `VOTE_MAX_VUS`) | `100` (= `VOTE_MAX_VUS`) | 투표 시나리오 `preAllocatedVUs` — 시작 전에 미리 만드는 VU. 기본 = 상한이라 부하 중에 k6 가 VU 를 즉석 생성하지 않는다 (`VOTE_MAX_VUS` 만 주면 그 값) |
 | `VOTE_MAX_VUS` | `1000` (`VOTE_RATE` × 5) | `100` (`VOTE_RATE` × 5) | 투표 시나리오 `maxVUs` — 쓰기가 막혀 투표가 밀려도 도착률을 지킬 VU 상한 (투표 지연 5초까지). 넘으면 `dropped_iterations` |
-| `RANKING_RATE` | `30` (보정 전 임시값) | `3` (max(1, ⌈R/10⌉)) | 랭킹 도착률 (회/초) — R. 혼합 워밍업도 이 도착률 |
+| `RANKING_RATE` | `30` (보정 확정 — 아래 랭킹 도착률 보정) | `3` (max(1, ⌈R/10⌉)) | 랭킹 도착률 (회/초) — R. 혼합 워밍업도 이 도착률 |
 | `RANKING_PRE_VUS` | `150` (= `RANKING_MAX_VUS`) | `15` (= `RANKING_MAX_VUS`) | 랭킹 시나리오 `preAllocatedVUs` (`RANKING_MAX_VUS` 만 주면 그 값) |
 | `RANKING_MAX_VUS` | `150` (`RANKING_RATE` × 5) | `15` (`RANKING_RATE` × 5) | 랭킹 시나리오 `maxVUs` — 넘으면 랭킹 `dropped_iterations` |
 | `DURATION` · `SMOKE_DURATION` | `2m` | `10s` | 세 시나리오 공통 부하 시간 (1-3 과 같은 변수) |
@@ -302,12 +302,21 @@ E0 혼합 부하에서 postgres 는 CPU 한도(2 vCPU)에 붙어 있다 — 혼�
 이 표는 랭킹 고정 VU(closed, 20 VU) · 옛 회차 구간(k6 시작 · 끝 구간 포함)의 값이다 — 랭킹 고정 도착률 · k6 부하 구간으로 바꾼 뒤(아래 랭킹 도착률 보정)의 수치와 비교하지 않는다.
 쓰기를 4초 막는 경계 실행(`perf/checks/fixcalib_run.sh` #37–#39, R 200 · 30초 회차)에서도 2026-11-17 세 번의 실행(각 세 회차) 모두 dropped 0 · `vus_peak` 781–895(상한 1,021 — 실행마다 달라진다) · 투표 실패 0 이었다
 (같은 조건에서 이전 VU 50/400 은 회차당 dropped 약 440–470).
+→ FIX-MIXED-READRATE(랭킹 고정 도착률 30/s · k6 부하 구간) 뒤 같은 경계 실행은 2026-11-17 세 번의 실행에서 투표 dropped 회차당 144–283 · `vus_peak` 1,099–1,130 · 투표 실패 0 이었다 —
+투표 지연이 5초를 넘어 투표 VU 상한 1,000 에 닿은 것이다. `fixcalib_run.sh` #38 은 투표 dropped 가 투표 VU 상한에 닿은 뒤에만 생겼는지(`vus_peak` ≥ 투표 VU 상한 + 1) 본다.
 
 **랭킹 도착률 보정 (FIX-MIXED-READRATE)** — 혼합 랭킹을 고정 도착률로 바꾸고 기본값 R(`RANKING_RATE`)을 보정 실행으로 정한다.
-지금 기본값 `30/s` 는 보정 전 임시값이다. 조건: 기준 E0(빈 목록) · `REDIS_ENABLED=false` · 투표 200/s · 커밋된 상태 · `kbo-*` 외 실행 중 컨테이너 없음 ·
+보정 실행(2026-11-17)으로 기본값 R = `30/s` 를 정했다. 조건: 기준 E0(빈 목록) · `REDIS_ENABLED=false` · 투표 200/s · 커밋된 상태 · `kbo-*` 외 실행 중 컨테이너 없음 ·
 `REDIS_ENABLED=false VOTE_RATE=200 RANKING_RATE=<r> SMOKE_DURATION=2m SMOKE_WARMUP=30s PROBE_TIMEOUT=30s bash perf/scripts/run_experiment.sh E0 --base E0 --test mixed --smoke`.
 판정 기준(오케 결정 2): 세 회차 모두 투표 · 랭킹 dropped 0 이고 postgres CPU 회차 평균(그 회차 `docker_stats.csv` 의 kbo-postgres `cpu_perc` 평균 — 집계 구간 = k6 부하 구간) ≤ 140%(한도 200% 의 70%)인 값 중
-가장 큰 5 단위 값. 5/s 미만이면 멈추고 보고한다. 결과(도착률 · 판정 · 결과 폴더 · 회차별 CPU 평균)는 보정 실행 뒤 이 자리의 표에 적는다.
+가장 큰 5 단위 값. 5/s 미만이면 멈추고 보고한다.
+
+| 랭킹 도착률 | 판정 | 결과 폴더 | postgres CPU 회차 평균 (회차 1 · 2 · 3) | dropped (투표 · 랭킹) |
+|---|---|---|---|---|
+| 30/s | 채택 | `perf/results/_smoke/E0/20261117T155301Z` | 120.32% · 117.21% · 117.88% | 세 회차 모두 0 · 0 |
+| 35/s | 기각 | `perf/results/_smoke/E0/20261117T160333Z` | 156.24% · 153.93% · 140.10% | 세 회차 모두 0 · 0 |
+
+두 실행 모두 세 회차 `valid=true` · 투표 · 랭킹 실패 0 · `git.dirty` false 다. 35/s 는 세 회차 모두 CPU 평균이 140% 를 넘어 기각했다.
 
 인수 검사: `bash perf/checks/prep5_static.sh`(k6 구성 · lib.sh 함수 · git · README) · `bash perf/checks/prep5_run.sh`(본 측정 거부 · mixed smoke 2회 · 리셋 nginx · read smoke — 컨테이너와 kbo_db 를 바꾼다) ·
 `bash perf/checks/fixreadrate_static.sh`(랭킹 고정 도착률 구성 · README · 랭킹 보정 폴더) · `bash perf/checks/fixreadrate_run.sh`(회차 집계 구간 · 랭킹 dropped 경고 · 혼합 워밍업 — 컨테이너와 kbo_db 를 바꾼다).
@@ -325,7 +334,7 @@ E0 혼합 부하에서 postgres 는 CPU 한도(2 vCPU)에 붙어 있다 — 혼�
 | 측정 절차 — ① k6 원시 `--out json` → 요약 JSON(`handleSummary`, p(99) 포함) ② 응답 검사 강화(1학기 `status 200` · `success` · 배열 → 비어 있지 않은 배열 · limit 이하 · 행마다 `player_id` · 숫자 `vote_count` · 숫자 내림차순, 실패는 `ranking_failed`) ③ 측정마다 리셋 뒤 postgres 재생성(빈 shared_buffers) + 워밍업 30초 ④ 측정 중 prometheus · grafana 정지 ⑤ `REDIS_ENABLED` 를 명시해 app 재생성(기본 false) + Redis `FLUSHALL`. server 코드 · 랭킹 SQL · PG 설정값 · 시드 · 인덱스는 불변 | PREP-4 | 랭킹 읽기 측정 전체 | 1학기 랭킹 측정은 측정 사이 캐시 상태 · 모니터링 부하 · 응답 판정이 달라 수치를 직접 비교하지 않는다 — E0 를 이 절차로 새로 측정한다 |
 | 혼합 측정 신설(`--test mixed`, `perf/k6/mixed_1561.js`) — 1561 투표 고정 도착률(open, 기본 200/s, 유저 200,001~299,000 · P 를 뺀 21명 · 201 만 성공) + 랭킹 고정 VU(closed, 기본 20, limit=5) + 반영 지연 측정 VU 1개(P=806 · 유저 299,001~300,000). 회차마다 리셋부터 워밍업(랭킹만)까지 다시 해 세 회차 모두 1561 = 200,000 에서 시작. 락 대기 집계(`runs[].lock_wait`, read 에도) 추가. 리셋(`start_apps`)이 앱 시작 뒤 nginx 를 재시작한다(read 는 앱 재생성 뒤 nginx 를 다시 재시작하므로 측정 시점 상태는 같다). server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | PREP-5 | 혼합(투표 + 랭킹) 측정 · 리셋 절차 | 1학기 혼합 부하(`k6/test_mixed_vote_ranking.js`: 500 VU closed · 쓰기 30% · 경기 1~1561 · 선수 1~810 · 유저 ≤ 50,000 무작위 · 201/409 모두 성공 · sleep 0~200ms, `k6/test_lock_contention.js`)와 부하 모델 · 대상 · 실패 정의가 달라 1학기 혼합 수치(실패율에는 PREP-1 의 경쟁 구간 500 도 섞여 있다)와 직접 비교하지 않는다. 혼합 랭킹 수치는 VU 가 달라 read(400 VU)와도 비교하지 않는다 |
 | 부하 생성기 k6 `v2.0.0-rc1` → `v2.3.0` 고정(`perf/scripts/lib.sh` `K6_VERSION_PIN`, 다르면 `run_experiment.sh` 가 본 측정 거부 · smoke 경고) · 혼합 투표 시나리오 VU `preAllocatedVUs`/`maxVUs` 50/400 → pre = max = `VOTE_RATE` × 5 (기본 1000 · smoke 100, env `VOTE_PRE_VUS` · `VOTE_MAX_VUS`) — 쓰기가 막히지 않으면 도착 일정이 같고, 막히면 k6 가 VU 를 즉석 생성하느라 버리던 반복(dropped) 대신 실제 쓰기량을 유지한다. manifest `runs[].load_out_of_range` · 요약 `vus_peak` 추가. 투표 도착률 기본값 · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-MIXED-CALIB | 부하 생성기(read · mixed) · 혼합 투표 시나리오 | E0 측정 전 변경이라 2학기 실험 간 비교에는 영향 없다. 1학기와는 이미 PREP-4 · PREP-5 행에서 직접 비교하지 않는다 — 추가 손실 없음. 투표 VU 를 미리 확보해 k6 메모리가 늘었다 — 회차당 k6 시작 · 정리 부담(회차 시간 − k6 실행 시간)은 약 2–4초로 VU 40–60 인 smoke 와 같은 수준(보정 · 경계 실행 실측). 투표 도착률 기본값 200/s 는 보정 실행으로 확정했다(§1-4 기본값 보정) |
-| 혼합 측정 부하 모델 · 회차 집계 구간 — ① 혼합 랭킹 시나리오 고정 VU(closed, 기본 20 VU · smoke 5) → 고정 도착률(open, `constant-arrival-rate`, 기본 30/s · smoke 3/s, VU pre = max = `RANKING_RATE` × 5, env `RANKING_RATE` · `RANKING_PRE_VUS` · `RANKING_MAX_VUS` — 옛 `RANKING_VUS` 는 거부). 혼합 측정 = 고정 읽기 + 고정 쓰기, 혼합 랭킹 지표는 지연 · 실패율 · dropped. 혼합 워밍업도 같은 랭킹 도착률(`mixed_1561.js` 랭킹만 모드, 투표 없음 — `ranking.js` 대신). 시나리오별 dropped(`vote_dropped_iterations` · `ranking_dropped_iterations`) 추가, 랭킹 dropped 도 회차마다 경고(유효 판정 밖). ② 회차 집계 구간(read · mixed) = k6 부하 구간 — k6 를 일시정지로 띄워 VU 초기화 뒤 재개하고 k6 종료에서 끝낸다. `runs[].started_at` ~ `ended_at` · `wait_events.csv` · `docker_stats.csv` · `lock_wait` 에서 k6 시작 · 끝 구간(회차당 약 2–4초, 부하 없음)이 빠지고 뺀 시간을 `runs[].excluded_start_s` · `excluded_end_s` 에 남긴다. mixed `params.vus` = null. pgss · pg_stat_io 초기화 · 덤프 시점 · 투표 도착률 200/s · `ranking.js`(read 400 VU closed) · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-MIXED-READRATE | 혼합(투표 + 랭킹) 부하 모델 · 회차 시각 · 샘플(read · mixed) | E0 측정 전 변경이라 2학기 실험 간 비교에는 영향 없다. 이전 혼합 보정 실행(§1-4 기본값 보정 — 랭킹 20 VU closed · 옛 집계 구간)의 postgres CPU(회차 평균 190–196%) · 혼합 랭킹 지연(p50 약 400ms) 수치는 부하 모델과 집계 구간이 달라 새 수치와 비교하지 않는다. 옛 구간에는 부하 없는 샘플이 섞여 회차 평균 CPU 가 낮게 나왔다(샘플 1개당 약 5%p). 랭킹 도착률 기본값은 보정 실행으로 정한다(§1-4 랭킹 도착률 보정) |
+| 혼합 측정 부하 모델 · 회차 집계 구간 — ① 혼합 랭킹 시나리오 고정 VU(closed, 기본 20 VU · smoke 5) → 고정 도착률(open, `constant-arrival-rate`, 기본 30/s · smoke 3/s, VU pre = max = `RANKING_RATE` × 5, env `RANKING_RATE` · `RANKING_PRE_VUS` · `RANKING_MAX_VUS` — 옛 `RANKING_VUS` 는 거부). 혼합 측정 = 고정 읽기 + 고정 쓰기, 혼합 랭킹 지표는 지연 · 실패율 · dropped. 혼합 워밍업도 같은 랭킹 도착률(`mixed_1561.js` 랭킹만 모드, 투표 없음 — `ranking.js` 대신). 시나리오별 dropped(`vote_dropped_iterations` · `ranking_dropped_iterations`) 추가, 랭킹 dropped 도 회차마다 경고(유효 판정 밖). ② 회차 집계 구간(read · mixed) = k6 부하 구간 — k6 를 일시정지로 띄워 VU 초기화 뒤 재개하고 k6 종료에서 끝낸다. `runs[].started_at` ~ `ended_at` · `wait_events.csv` · `docker_stats.csv` · `lock_wait` 에서 k6 시작 · 끝 구간(회차당 약 2–4초, 부하 없음)이 빠지고 뺀 시간을 `runs[].excluded_start_s` · `excluded_end_s` 에 남긴다. mixed `params.vus` = null. pgss · pg_stat_io 초기화 · 덤프 시점 · 투표 도착률 200/s · `ranking.js`(read 400 VU closed) · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-MIXED-READRATE | 혼합(투표 + 랭킹) 부하 모델 · 회차 시각 · 샘플(read · mixed) | E0 측정 전 변경이라 2학기 실험 간 비교에는 영향 없다. 이전 혼합 보정 실행(§1-4 기본값 보정 — 랭킹 20 VU closed · 옛 집계 구간)의 postgres CPU(회차 평균 190–196%) · 혼합 랭킹 지연(p50 약 400ms) 수치는 부하 모델과 집계 구간이 달라 새 수치와 비교하지 않는다. 옛 구간에는 부하 없는 샘플이 섞여 회차 평균 CPU 가 낮게 나왔다(샘플 1개당 약 5%p). 랭킹 도착률 기본값 30/s 는 보정 실행으로 정했다(§1-4 랭킹 도착률 보정 — 35/s 는 postgres CPU 회차 평균 140% 초과로 기각) |
 
 ## 3. 중간보고서 서술과 코드의 차이
 

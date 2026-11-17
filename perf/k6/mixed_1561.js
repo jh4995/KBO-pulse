@@ -77,7 +77,7 @@ const SMOKE = boolEnv("SMOKE");
 const RANKING_ONLY = boolEnv("RANKING_ONLY");
 const SUMMARY_PATH = __ENV.SUMMARY_PATH || "";
 const ERRORS = [];
-// 랭킹 도착률 기본값 R (회/초) — FIX-MIXED-READRATE 보정 실행 전 임시값. SMOKE=1 기본값은 max(1, ⌈R/10⌉)
+// 랭킹 도착률 기본값 R (회/초) — FIX-MIXED-READRATE 보정 실행으로 확정 (30/s 채택 · 35/s 기각, perf/README.md §1-4). SMOKE=1 기본값은 max(1, ⌈R/10⌉)
 const RANKING_RATE_DEFAULT = 30;
 
 /**
