@@ -41,9 +41,11 @@
 #   make_stamp_dir <상위 디렉터리>   UTC 스탬프 폴더를 -p 없이 만든다 (이미 있으면 거부)
 #   psql_stdin <db> [psql 옵션...]   stdin 의 SQL 을 컨테이너 psql 한 세션으로 실행
 #   apps_db_direct                   두 앱 컨테이너 안에서 /check/db 직접 확인 ("ok" | "ng:…")
-#   start_samplers / stop_samplers   wait_event 1초 · docker stats 샘플러 (정지 플래그 파일 방식)
+#   start_samplers / stop_samplers   wait_event 1초 · docker stats 샘플러 (시작 신호 · 정지 플래그 파일 방식)
+#   go_samplers / signal_samplers    샘플러 시작 신호 · 정지 플래그만 만든다 (회차 시작 · 끝 시각에 맞춘다 — FIX-MIXED-READRATE)
 #   kill_sampler_sessions            남은 샘플러 세션(application_name=perf_sampler) 정리
 #   now_iso / now_ms                 UTC 시각 (밀리초, ISO 8601) · epoch 밀리초
+#   ms_iso <epoch 밀리초> / ms_to_s <밀리초>   epoch 밀리초 → now_iso 형식 · 밀리초 → 초(소수 3자리)
 #   json_str / json_str_or_null / json_lines   JSON 문자열 · 빈 값이면 null · 문자열 배열 (jq 없이)
 #   json_inner_or <JSON 객체> <대체>   객체의 바깥 {} 를 벗긴 키 목록 (비어 있으면 대체 문자열)
 #   (PREP-5 혼합 측정 — run_experiment.sh)
@@ -82,10 +84,11 @@ APP_CONTAINERS=(kbo-app-1 kbo-app-2)
 
 # 인수 검사가 스크립트를 부르기 전에 지우는 환경변수 (PG_CONF + 자원 제한 6개)
 CLEAR_VARS=(PG_CONF PG_CPUS PG_MEM APP_CPUS APP_MEM REDIS_CPUS REDIS_MEM)
-# run_experiment.sh --test mixed 가 perf/k6/mixed_1561.js 에 -e 로 넘기는 환경변수 (perf/README.md §1-4).
-#   RANKING_VUS 는 늘 넘기고(혼합 워밍업 VU 와 같은 값), 나머지는 호출 환경에 값이 있을 때만 넘긴다
-MIXED_ENV=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
-           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
+# run_experiment.sh --test mixed 가 perf/k6/mixed_1561.js 에 -e 로 넘기는 환경변수 (perf/README.md §1-4) — 호출 환경에 값이 있을 때만 넘긴다.
+#   회차 부하와 혼합 워밍업(랭킹만)에 같은 값을 넘긴다 — 워밍업 랭킹 도착률 = 회차 랭킹 도착률 (FIX-MIXED-READRATE).
+#   랭킹만 모드 RANKING_ONLY 는 여기 없다 — run_experiment 가 워밍업에만 넘긴다
+MIXED_ENV=(VOTE_RATE RANKING_RATE RANKING_PRE_VUS RANKING_MAX_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER
+           LOAD_USER_START LOAD_USER_END PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
 # 측정에 쓰는 k6 고정 버전 (FIX-MIXED-CALIB) — 저장소에서 이 줄 한 곳에만 둔다. 호출 환경의 값으로 덮어쓰지 않는다
 K6_VERSION_PIN="2.3.0"
 
@@ -574,20 +577,27 @@ DOCKER_STATS_HEADER="ts,name,cpu_perc,mem_usage,mem_perc,net_io,block_io,pids"
 #   wait_events.csv : 1초마다 위 SQL 을 psql 한 세션(postgres DB, application_name=SAMPLER_APP)의 stdin 으로 흘린다.
 #                     플래그가 생기면 stdin 이 닫혀(EOF) psql 이 끝난다. 결과는 호스트에서 파일로 쓴다
 #   docker_stats.csv: docker stats --no-stream 반복, 줄마다 UTC 샘플 시각 (BlockIO 포함)
-#   두 루프 모두 플래그를 보기 전에 한 번은 샘플한다
+#   두 루프 모두 샘플 전에 정지 플래그를 본다 (FIX-MIXED-READRATE) — 플래그를 만든 뒤 시작한 샘플은 없다.
+#     docker stats 줄의 시각은 플래그를 보기 전에 찍는다 — 플래그 → 회차 끝 시각 순서로 부르면 회차 끝 뒤 시각의 줄이 생기지 않는다.
+#     docker stats 호출 도중 플래그가 생기면 그 샘플은 쓰지 않는다 (CPU% 가 호출 뒤 구간 값이라 부하 끝 뒤가 섞인다).
+#   샘플러를 띄워 두고(psql 세션 연결까지) 시작 신호(go_samplers)를 기다렸다가 첫 샘플을 한다 —
+#     회차 시작 시각 → go_samplers 순서로 부르면 첫 샘플이 그 시각 뒤에 바로 생긴다 (psql 연결 시간이 회차 구간에 들어가지 않는다).
+#     시작 신호 없이 정지 플래그가 생기면 샘플 없이(헤더만) 끝난다
+#   이전 실행이 남긴 샘플러 세션 정리(kill_sampler_sessions)는 부르는 쪽이 샘플러를 띄우기 전에 한다 — 여기서 띄운 세션까지 끝내지 않게.
+#     measure_k6 는 k6 를 띄우기 전에 정리해 두고 k6 를 띄운 바로 뒤에 이 함수를 불러, 샘플러 psql 연결이 k6 VU 초기화 대기와 겹치게 한다
 start_samplers() {
-  local dir="$ROOT_DIR/$1" flag ms_log
+  local dir="$ROOT_DIR/$1" flag go ms_log
   SAMPLER_DIR="$(mktemp -d)"
   flag="$SAMPLER_DIR/stop"
+  go="$SAMPLER_DIR/go"
   ms_log="$SAMPLER_DIR/docker_stats_ms"
-  # 예비 정리 — 이전 실행이 남긴 샘플러 세션
-  kill_sampler_sessions
   printf '%s\n' "$WAIT_EVENT_HEADER" >"$dir/wait_events.csv"
   printf '%s\n' "$DOCKER_STATS_HEADER" >"$dir/docker_stats.csv"
   (
+    await_go "$go" "$flag"
     while :; do
-      printf '%s\n' "$WAIT_EVENT_SQL"
       [ ! -e "$flag" ] || break
+      printf '%s\n' "$WAIT_EVENT_SQL"
       sleep 1
     done
   ) | psql_stdin "dbname=postgres application_name=$SAMPLER_APP" -t --csv \
@@ -596,19 +606,42 @@ start_samplers() {
   # docker stats --no-stream 은 한 번에 1~2초 걸린다 — 사이에 1초를 쉬어 측정 중 docker CLI 를 쉬지 않고 띄우지 않는다
   #   1회 소요(ms)는 ms_log 에 줄마다 남긴다 — stop_samplers 가 DOCKER_STATS_MS_JSON 으로 모은다.
   #   소요는 $EPOCHREALTIME(bash 5, µs — 소수점을 빼서 정수로)로 잰다 — date 를 띄우지 않는다
+  #   CPU% 는 호출 시각(ts) 뒤 약 1초 구간의 값이다 — 호출 도중 정지 플래그가 생기면(부하가 그 사이에 끝나면) 그 샘플은
+  #   부하 끝 뒤 구간이 섞이므로 쓰지 않고 멈춘다 (시각 비교가 아니라 플래그로 가린다 — FIX-MIXED-READRATE)
   (
+    await_go "$go" "$flag"
     while :; do
       ts="$(now_iso)"
+      [ ! -e "$flag" ] || break
       t0="${EPOCHREALTIME/[.,]/}"
-      docker stats --no-stream \
+      rows="$(docker stats --no-stream \
         --format '{{.Name}},{{.CPUPerc}},{{.MemUsage}},{{.MemPerc}},{{.NetIO}},{{.BlockIO}},{{.PIDs}}' \
-        "${STATS_CONTAINERS[@]}" 2>/dev/null | tr -d '\r' | awk -v ts="$ts" 'NF { print ts "," $0 }' || true
+        "${STATS_CONTAINERS[@]}" 2>/dev/null | tr -d '\r' | awk -v ts="$ts" 'NF { print ts "," $0 }' || true)"
       echo "$(( (${EPOCHREALTIME/[.,]/} - t0) / 1000 ))" >>"$ms_log"
       [ ! -e "$flag" ] || break
+      [ -z "$rows" ] || printf '%s\n' "$rows"
       sleep 1
     done
   ) >>"$dir/docker_stats.csv" &
   SAMPLER_PIDS+=("$!")
+}
+
+# await_go <시작 신호 파일> <정지 플래그 파일> — 둘 중 하나가 생길 때까지 기다린다 (start_samplers 의 두 루프가 첫 샘플 전에 부른다)
+await_go() {
+  until [ -e "$1" ] || [ -e "$2" ]; do sleep 0.05; done
+}
+
+# go_samplers — 띄워 둔 샘플러에 시작 신호를 준다 (회차 시작 시각 뒤에 부른다). 샘플러가 없으면 아무것도 하지 않는다
+go_samplers() {
+  [ -n "$SAMPLER_DIR" ] || return 0
+  : >"$SAMPLER_DIR/go"
+}
+
+# signal_samplers — 정지 플래그만 만든다 (기다리지 않는다). 샘플러는 다음 샘플 전에 멈춘다.
+#   회차 끝 시각보다 먼저 부른다 — 그 뒤 시각으로 찍힌 docker stats 줄이 없다 (start_samplers 참고). 샘플러가 없으면 아무것도 하지 않는다
+signal_samplers() {
+  [ -n "$SAMPLER_DIR" ] || return 0
+  : >"$SAMPLER_DIR/stop"
 }
 
 # stop_samplers — 플래그를 만들고 샘플러가 끝나기를 기다린다 (최대 30초, 넘으면 kill).
@@ -618,7 +651,7 @@ stop_samplers() {
   local p deadline ms_log
   [ -n "$SAMPLER_DIR" ] || return 0
   ms_log="$SAMPLER_DIR/docker_stats_ms"
-  : >"$SAMPLER_DIR/stop"
+  signal_samplers
   deadline=$((SECONDS + 30))
   for p in ${SAMPLER_PIDS[@]+"${SAMPLER_PIDS[@]}"}; do
     while kill -0 "$p" 2>/dev/null && [ "$SECONDS" -lt "$deadline" ]; do sleep 0.2; done
@@ -641,11 +674,27 @@ kill_sampler_sessions() {
   psql_q postgres "SELECT COUNT(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE application_name = '$SAMPLER_APP'" >/dev/null
 }
 
-# now_iso — 지금 UTC 시각 (밀리초, ISO 8601) — manifest · docker_stats.csv 의 시각 형식
-now_iso() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
+# ms_iso <epoch 밀리초> — UTC ISO 8601 (밀리초) — manifest · docker_stats.csv 의 시각 형식 (형식은 여기 한 곳)
+ms_iso() {
+  local frac
+  printf -v frac '%03d' $(( $1 % 1000 ))
+  date -u -d "@$(( $1 / 1000 )).$frac" +%Y-%m-%dT%H:%M:%S.%3NZ
+}
 
-# now_ms — 지금 epoch 밀리초 (경과 시간 계산용)
-now_ms() { date +%s%3N; }
+# now_iso — 지금 UTC 시각 (ms_iso 형식). 밀리초는 now_ms 와 같은 식 — 서브셸을 띄우지 않으려고 여기서 직접 계산한다
+now_iso() {
+  local us="${EPOCHREALTIME/[.,]/}"
+  ms_iso "$(( us / 1000 ))"
+}
+
+# now_ms — 지금 epoch 밀리초 (경과 시간 계산용). $EPOCHREALTIME(bash 5, µs — 소수점을 빼 정수로)에서 — date 를 띄우지 않는다
+now_ms() {
+  local us="${EPOCHREALTIME/[.,]/}"
+  echo "$(( us / 1000 ))"
+}
+
+# ms_to_s <밀리초> — 초 (소수 3자리 문자열, 예 1234 → 1.234)
+ms_to_s() { awk -v ms="$1" 'BEGIN { printf "%.3f", ms / 1000 }'; }
 
 # json_str <문자열> — JSON 문자열 리터럴 (\ " 줄바꿈 · CR · 탭 이스케이프, 그 밖의 제어 문자 제거)
 json_str() {

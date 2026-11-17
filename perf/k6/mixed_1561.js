@@ -1,19 +1,25 @@
 // ──────────────────────────────────────────────
-// PREP-5 — 혼합 부하: 1561 투표(고정 도착률) + 랭킹 조회(고정 VU) + 반영 지연 측정 VU 1개
+// PREP-5 · FIX-MIXED-READRATE — 혼합 부하: 1561 투표(고정 도착률) + 랭킹 조회(고정 도착률) + 반영 지연 측정 VU 1개
 //
 // 실행:  k6 run perf/k6/mixed_1561.js                 (기본 구성)
 //        k6 run -e SMOKE=1 perf/k6/mixed_1561.js      (smoke 기본 구성)
 //        k6 run -e SMOKE=1 -e SUMMARY_PATH=<저장소 기준 상대 경로> perf/k6/mixed_1561.js
+//        k6 run -e RANKING_ONLY=1 -e DURATION=30s perf/k6/mixed_1561.js   (랭킹만 — 혼합 워밍업)
 //        보통은 perf/scripts/run_experiment.sh <ID> --test mixed 가 회차마다 실행한다.
 // 시나리오:
 //   vote     constant-arrival-rate — 부하 투표. 유저 = LOAD_USER_START + 시나리오 고유 반복 번호, 선수 = 1561 의 P 를 뺀 21명 순환
-//   ranking  constant-vus          — 부하 랭킹 조회 (limit=5, 응답 검사는 perf/k6/ranking.js 와 같다)
+//   ranking  constant-arrival-rate — 부하 랭킹 조회 (limit=5, 응답 검사는 perf/k6/ranking.js 와 같다). 고정 읽기량 — 처리량이 아니라
+//                                    지연 · 실패율 · dropped 를 본다 (랭킹 처리량은 read 테스트가 맡는다)
 //   probe    constant-vus 1        — 반영 지연 측정. PROBE_INTERVAL 마다 P 에 투표하고 limit=22 랭킹을 반복 조회한다
+//   RANKING_ONLY=1 이면 ranking 하나뿐이다 (투표 · 측정 없음 — 혼합 워밍업용)
 // 환경변수 (기본값 / SMOKE=1 기본값):
 //   VOTE_RATE=200 / 20             투표 도착률 (회/초, timeUnit 1s)
 //   VOTE_MAX_VUS=VOTE_RATE × 5     투표 시나리오 maxVUs (기본 1000 / 100) — 쓰기가 막혀도 도착률을 지킬 VU 상한
 //   VOTE_PRE_VUS=VOTE_MAX_VUS      투표 시나리오 preAllocatedVUs (기본 = 상한 — k6 가 부하 중에 VU 를 즉석 생성하지 않게 미리 확보)
-//   RANKING_VUS=20 / 5             랭킹 조회 VU
+//   RANKING_RATE=R / max(1, ⌈R/10⌉)  랭킹 도착률 (회/초, timeUnit 1s). R = RANKING_RATE_DEFAULT
+//   RANKING_MAX_VUS=RANKING_RATE × 5   랭킹 시나리오 maxVUs
+//   RANKING_PRE_VUS=RANKING_MAX_VUS    랭킹 시나리오 preAllocatedVUs (상한만 주면 그 값 — 투표와 같은 규칙)
+//   RANKING_ONLY (없음)            1 이면 시나리오는 ranking 하나 (혼합 워밍업)
 //   DURATION=2m / 10s              세 시나리오 공통 부하 시간
 //   PROBE_INTERVAL=1s / 1s         측정 투표 간격
 //   POLL_INTERVAL=100ms / 100ms    반영 확인 조회 간격 (첫 조회는 201 직후)
@@ -27,6 +33,8 @@
 // 초기화 거부 (k6 run · inspect 가 exit≠0): 부하 · 측정 구간 시작 < 200001 (1~200,000 은 1561 에 이미 투표 — 409) ·
 //   구간 끝 > 300000 (시드 유저 끝) · 시작 > 끝 · 부하 · 측정 구간이 겹침 · VOTE_RATE × DURATION > 부하 구간 크기 ·
 //   VOTE_PRE_VUS · VOTE_MAX_VUS 가 1 이상의 정수가 아님 · VOTE_PRE_VUS > VOTE_MAX_VUS ·
+//   RANKING_RATE · RANKING_PRE_VUS · RANKING_MAX_VUS 가 1 이상의 정수가 아님 · RANKING_PRE_VUS > RANKING_MAX_VUS ·
+//   RANKING_VUS 를 줌 (FIX-MIXED-READRATE 에서 없어졌다 — 랭킹은 고정 도착률, RANKING_RATE 를 쓴다) ·
 //   측정 투표 상한(DURATION ÷ PROBE_INTERVAL + 1) > 측정 구간 크기 · PROBE_PLAYER 가 1561 선수가 아님 · 숫자 · 시간 형식 오류
 //
 // 반영 지연 판정 (오케 결정 1): P 의 표 수는 측정 투표로만 바뀐다 → 처음 조회한 P 의 vote_count 에 측정 투표 201 수를 더한 값이
@@ -55,9 +63,22 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
 // ──────────────────────────────────────────────
 // 구성 (__ENV) · 초기화 검사
 // ──────────────────────────────────────────────
-const SMOKE = ["1", "true"].includes(String(__ENV.SMOKE || "").toLowerCase());
+/**
+ * 참/거짓 환경변수 — 값이 "1" 또는 "true"(대소문자 무시)면 true.
+ * @param {string} name 환경변수 이름
+ * @returns {boolean}
+ */
+function boolEnv(name) {
+  return ["1", "true"].includes(String(__ENV[name] || "").toLowerCase());
+}
+
+const SMOKE = boolEnv("SMOKE");
+// 랭킹만 모드 (혼합 워밍업) — 시나리오는 ranking 하나
+const RANKING_ONLY = boolEnv("RANKING_ONLY");
 const SUMMARY_PATH = __ENV.SUMMARY_PATH || "";
 const ERRORS = [];
+// 랭킹 도착률 기본값 R (회/초) — FIX-MIXED-READRATE 보정 실행 전 임시값. SMOKE=1 기본값은 max(1, ⌈R/10⌉)
+const RANKING_RATE_DEFAULT = 30;
 
 /**
  * 문자열 환경변수 — 앞뒤 공백을 뺀 값 (없거나 빈 값이면 null).
@@ -120,11 +141,37 @@ function durEnv(name, def) {
   return { text, ms };
 }
 
-const VOTE_RATE = intEnv("VOTE_RATE", SMOKE ? 20 : 200);
-// 투표 VU — 기본 상한 = 도착률 × 5, 미리 확보 = 상한 (상한만 주면 미리 확보도 그 값)
-const VOTE_MAX_VUS = intEnv("VOTE_MAX_VUS", VOTE_RATE * 5);
-const VOTE_PRE_VUS = intEnv("VOTE_PRE_VUS", VOTE_MAX_VUS);
-const RANKING_VUS = intEnv("RANKING_VUS", SMOKE ? 5 : 20);
+/**
+ * 고정 도착률 시나리오 구성 — <prefix>_RATE · <prefix>_MAX_VUS · <prefix>_PRE_VUS 를 이 순서로 읽는다 (검사는 checkArrival).
+ * 기본 상한 = 도착률 × 5, 미리 확보 = 상한 (상한만 주면 미리 확보도 그 값). 투표 · 랭킹이 같은 규칙을 쓴다.
+ * @param {string} prefix 환경변수 앞부분 (VOTE · RANKING)
+ * @param {number} rateDefault 도착률 기본값 (회/초)
+ * @returns {{prefix: string, rate: number, preVUs: number, maxVUs: number}}
+ */
+function arrivalEnv(prefix, rateDefault) {
+  const rate = intEnv(`${prefix}_RATE`, rateDefault);
+  const maxVUs = intEnv(`${prefix}_MAX_VUS`, rate * 5);
+  const preVUs = intEnv(`${prefix}_PRE_VUS`, maxVUs);
+  return { prefix, rate, preVUs, maxVUs };
+}
+
+/**
+ * 고정 도착률 구성 검사 — 도착률 ≥ 1 · 준 VU 값 ≥ 1 · 미리 확보 ≤ 상한. 어긋나면 ERRORS 에 사유.
+ * VU 는 준 값만 검사한다 (기본값은 도착률에서 나온다 — 도착률이 틀리면 그 사유로 거부된다)
+ * @param {{prefix: string, rate: number, preVUs: number, maxVUs: number}} a arrivalEnv 결과
+ */
+function checkArrival(a) {
+  const p = a.prefix;
+  if (!(a.rate >= 1)) ERRORS.push(`${p}_RATE=${a.rate} 는 1 이상이어야 한다`);
+  if (envStr(`${p}_MAX_VUS`) !== null && !(a.maxVUs >= 1)) ERRORS.push(`${p}_MAX_VUS=${a.maxVUs} 는 1 이상이어야 한다`);
+  if (envStr(`${p}_PRE_VUS`) !== null && !(a.preVUs >= 1)) ERRORS.push(`${p}_PRE_VUS=${a.preVUs} 는 1 이상이어야 한다`);
+  if (a.preVUs >= 1 && a.maxVUs >= 1 && a.preVUs > a.maxVUs) {
+    ERRORS.push(`${p}_PRE_VUS=${a.preVUs} 가 ${p}_MAX_VUS=${a.maxVUs} 보다 크다 (preAllocatedVUs ≤ maxVUs)`);
+  }
+}
+
+const VOTE = arrivalEnv("VOTE", SMOKE ? 20 : 200);
+const RANKING = arrivalEnv("RANKING", SMOKE ? Math.max(1, Math.ceil(RANKING_RATE_DEFAULT / 10)) : RANKING_RATE_DEFAULT);
 const DURATION = durEnv("DURATION", SMOKE ? "10s" : "2m");
 const PROBE_INTERVAL = durEnv("PROBE_INTERVAL", "1s");
 const POLL_INTERVAL = durEnv("POLL_INTERVAL", "100ms");
@@ -140,14 +187,12 @@ const POLL_URL = FAULT_POLL_URL || `${BASE_URL}/api/vote/${GAME_ID}/ranking?limi
 // 부하 투표 선수 = P 를 뺀 1561 선수
 const LOAD_PLAYERS = PLAYER_IDS.filter((p) => p !== PROBE_PLAYER);
 
-if (!(VOTE_RATE >= 1)) ERRORS.push(`VOTE_RATE=${VOTE_RATE} 는 1 이상이어야 한다`);
-// 투표 VU 는 준 값만 검사한다 (기본값은 VOTE_RATE 에서 나온다 — VOTE_RATE 가 틀리면 위 사유로 거부된다)
-if (envStr("VOTE_MAX_VUS") !== null && !(VOTE_MAX_VUS >= 1)) ERRORS.push(`VOTE_MAX_VUS=${VOTE_MAX_VUS} 는 1 이상이어야 한다`);
-if (envStr("VOTE_PRE_VUS") !== null && !(VOTE_PRE_VUS >= 1)) ERRORS.push(`VOTE_PRE_VUS=${VOTE_PRE_VUS} 는 1 이상이어야 한다`);
-if (VOTE_PRE_VUS >= 1 && VOTE_MAX_VUS >= 1 && VOTE_PRE_VUS > VOTE_MAX_VUS) {
-  ERRORS.push(`VOTE_PRE_VUS=${VOTE_PRE_VUS} 가 VOTE_MAX_VUS=${VOTE_MAX_VUS} 보다 크다 (preAllocatedVUs ≤ maxVUs)`);
+checkArrival(VOTE);
+// 랭킹 고정 VU(RANKING_VUS)는 없어졌다 — 주면 무시하지 않고 거부한다 (옛 구성으로 잘못 측정하지 않게)
+if (envStr("RANKING_VUS") !== null) {
+  ERRORS.push(`RANKING_VUS 는 없어졌다 (랭킹은 고정 도착률 — FIX-MIXED-READRATE) — RANKING_RATE(회/초) · RANKING_PRE_VUS · RANKING_MAX_VUS 를 쓴다`);
 }
-if (!(RANKING_VUS >= 1)) ERRORS.push(`RANKING_VUS=${RANKING_VUS} 는 1 이상이어야 한다`);
+checkArrival(RANKING);
 if (!PLAYER_IDS.includes(PROBE_PLAYER)) ERRORS.push(`PROBE_PLAYER=${PROBE_PLAYER} 는 1561 선수(${PLAYER_IDS.join(",")})가 아니다`);
 
 /**
@@ -169,10 +214,10 @@ if (LOAD_USER_START <= PROBE_USER_END && PROBE_USER_START <= LOAD_USER_END) {
 }
 const LOAD_SIZE = LOAD_USER_END - LOAD_USER_START + 1;
 const PROBE_SIZE = PROBE_USER_END - PROBE_USER_START + 1;
-const MAX_LOAD_VOTES = Math.ceil((VOTE_RATE * DURATION.ms) / 1000);
+const MAX_LOAD_VOTES = Math.ceil((VOTE.rate * DURATION.ms) / 1000);
 const MAX_PROBE_VOTES = Math.floor(DURATION.ms / PROBE_INTERVAL.ms) + 1;
 if (MAX_LOAD_VOTES > LOAD_SIZE) {
-  ERRORS.push(`회차 투표 상한 ${MAX_LOAD_VOTES} (VOTE_RATE ${VOTE_RATE} × ${DURATION.ms / 1000}s) 이 부하 유저 구간 크기 ${LOAD_SIZE} (${LOAD_USER_START}~${LOAD_USER_END}) 를 넘는다`);
+  ERRORS.push(`회차 투표 상한 ${MAX_LOAD_VOTES} (VOTE_RATE ${VOTE.rate} × ${DURATION.ms / 1000}s) 이 부하 유저 구간 크기 ${LOAD_SIZE} (${LOAD_USER_START}~${LOAD_USER_END}) 를 넘는다`);
 }
 if (MAX_PROBE_VOTES > PROBE_SIZE) {
   ERRORS.push(`측정 투표 상한 ${MAX_PROBE_VOTES} (DURATION ÷ PROBE_INTERVAL + 1) 이 측정 유저 구간 크기 ${PROBE_SIZE} (${PROBE_USER_START}~${PROBE_USER_END}) 를 넘는다`);
@@ -219,30 +264,45 @@ const lagResponse = new Trend("reflect_lag_response_ms", true);
 const resolution = new Trend("reflect_resolution_ms", true);
 const respMinusReq = new Trend("reflect_response_minus_request_ms", true);
 
+/**
+ * constant-arrival-rate 시나리오 (timeUnit 1s · 부하 시간 DURATION).
+ * @param {string} execName 실행 함수 이름 (vote · ranking)
+ * @param {{rate: number, preVUs: number, maxVUs: number}} a arrivalEnv 결과
+ * @returns {object} k6 시나리오
+ */
+function arrivalScenario(execName, a) {
+  return {
+    executor: "constant-arrival-rate",
+    exec: execName,
+    rate: a.rate,
+    timeUnit: "1s",
+    duration: DURATION.text,
+    preAllocatedVUs: a.preVUs,
+    maxVUs: a.maxVUs,
+  };
+}
+
+// 랭킹 — 고정 도착률 (FIX-MIXED-READRATE, 오케 결정 1: 고정 읽기 + 고정 쓰기)
+const SCENARIOS = RANKING_ONLY
+  ? { ranking: arrivalScenario("ranking", RANKING) }
+  : {
+      vote: arrivalScenario("vote", VOTE),
+      ranking: arrivalScenario("ranking", RANKING),
+      probe: {
+        executor: "constant-vus",
+        exec: "probe",
+        vus: 1,
+        duration: DURATION.text,
+      },
+    };
+// 시나리오별 dropped — 하위 지표는 thresholds 에 선언해야 요약에 생긴다 (count>=0 은 늘 통과 — 판정이 아니라 집계용)
+const THRESHOLDS = RANKING_ONLY
+  ? { "dropped_iterations{scenario:ranking}": ["count>=0"] }
+  : { "dropped_iterations{scenario:vote}": ["count>=0"], "dropped_iterations{scenario:ranking}": ["count>=0"] };
+
 export const options = {
-  scenarios: {
-    vote: {
-      executor: "constant-arrival-rate",
-      exec: "vote",
-      rate: VOTE_RATE,
-      timeUnit: "1s",
-      duration: DURATION.text,
-      preAllocatedVUs: VOTE_PRE_VUS,
-      maxVUs: VOTE_MAX_VUS,
-    },
-    ranking: {
-      executor: "constant-vus",
-      exec: "ranking",
-      vus: RANKING_VUS,
-      duration: DURATION.text,
-    },
-    probe: {
-      executor: "constant-vus",
-      exec: "probe",
-      vus: 1,
-      duration: DURATION.text,
-    },
-  },
+  scenarios: SCENARIOS,
+  thresholds: THRESHOLDS,
   summaryTrendStats: TREND_STATS,
 };
 
@@ -509,7 +569,8 @@ function counts(metrics, prefix, keys) {
  * 테스트 끝 요약 — SUMMARY_PATH 가 있으면 그 파일에 JSON(pretty — 2칸 들여쓰기, run_experiment.sh 가 줄 단위로 읽는다), stdout 에는 한 줄 요약.
  * JSON: smoke · duration · config(실효 구성) · http_reqs(count, rate — 모든 요청) · http_req_duration · http_req_failed ·
  *       vote · ranking(count, rate, avg, min, med, max, p(90), p(95), p(99) — 부하만) · vote_failed · ranking_failed(rate, passes = 실패 수, fails = 성공 수) ·
- *       vote_status{status: 수} · vote_fail_codes{code: 수} (0 인 키는 없다) · dropped_iterations · load_out_of_range ·
+ *       vote_status{status: 수} · vote_fail_codes{code: 수} (0 인 키는 없다) ·
+ *       dropped_iterations(k6 합계) · vote_dropped_iterations · ranking_dropped_iterations(시나리오별) · load_out_of_range ·
  *       vus_peak(k6 vus 지표 max — 세 시나리오 활성 VU 최댓값. dropped 가 투표 maxVUs 도달 때문인지 가린다) ·
  *       reflect_lag{player, poll_interval_ms, probe_interval_ms, timeout_ms, samples, reflected, unreflected, incomplete, first_poll,
  *                   votes, votes_created, polls, lag_request_ms{avg, max}, lag_response_ms{avg, max}, resolution_ms{avg, max},
@@ -534,10 +595,12 @@ export function handleSummary(data) {
     smoke: SMOKE,
     duration: DURATION.text,
     config: {
-      vote_rate: VOTE_RATE,
-      vote_pre_vus: VOTE_PRE_VUS,
-      vote_max_vus: VOTE_MAX_VUS,
-      ranking_vus: RANKING_VUS,
+      vote_rate: VOTE.rate,
+      vote_pre_vus: VOTE.preVUs,
+      vote_max_vus: VOTE.maxVUs,
+      ranking_rate: RANKING.rate,
+      ranking_pre_vus: RANKING.preVUs,
+      ranking_max_vus: RANKING.maxVUs,
       duration: DURATION.text,
       probe_interval: PROBE_INTERVAL.text,
       poll_interval: POLL_INTERVAL.text,
@@ -560,6 +623,8 @@ export function handleSummary(data) {
     vote_status: counts(m, "vote_status_", STATUS_COUNTER_KEYS),
     vote_fail_codes: counts(m, "vote_code_", CODE_COUNTER_KEYS),
     dropped_iterations: n("dropped_iterations"),
+    vote_dropped_iterations: n("dropped_iterations{scenario:vote}"),
+    ranking_dropped_iterations: n("dropped_iterations{scenario:ranking}"),
     load_out_of_range: n("load_out_of_range"),
     vus_peak: val(m, "vus", "max"),
     reflect_lag: {
@@ -587,8 +652,8 @@ export function handleSummary(data) {
   const rl = summary.reflect_lag;
   const line =
     `[mixed] duration=${DURATION.text} reqs=${summary.http_reqs.count} · ` +
-    `vote rate=${VOTE_RATE}/s n=${summary.vote.count} p95=${fmt(summary.vote["p(95)"])}ms failed=${fmt(summary.vote_failed.rate)} dropped=${summary.dropped_iterations} · ` +
-    `ranking vus=${RANKING_VUS} n=${summary.ranking.count} med=${fmt(summary.ranking.med)}ms p95=${fmt(summary.ranking["p(95)"])}ms failed=${fmt(summary.ranking_failed.rate)} · ` +
+    `vote rate=${VOTE.rate}/s n=${summary.vote.count} p95=${fmt(summary.vote["p(95)"])}ms failed=${fmt(summary.vote_failed.rate)} dropped=${summary.vote_dropped_iterations} · ` +
+    `ranking rate=${RANKING.rate}/s n=${summary.ranking.count} med=${fmt(summary.ranking.med)}ms p95=${fmt(summary.ranking["p(95)"])}ms failed=${fmt(summary.ranking_failed.rate)} dropped=${summary.ranking_dropped_iterations} · ` +
     `reflect samples=${rl.samples} unreflected=${rl.unreflected} incomplete=${rl.incomplete} lag_req max=${fmt(rl.lag_request_ms.max)}ms\n`;
   const out = { stdout: line };
   if (SUMMARY_PATH) out[SUMMARY_PATH] = pretty(summary, 0) + "\n";
