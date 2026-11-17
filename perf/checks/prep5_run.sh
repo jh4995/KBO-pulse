@@ -45,9 +45,11 @@
 #
 # ── 계약 (이 검사가 읽는 이름 — GREEN 은 이 이름을 그대로 쓴다. k6 env 이름 · 기본값은 prep5_static.sh 헤더 표) ──
 #   run_experiment --test mixed 는 아래 k6 env 가 호출 환경에 있으면 그 값을 mixed_1561.js 에 -e 로 넘긴다:
-#     VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
+#     VOTE_RATE RANKING_RATE PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
 #     PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL  (없으면 k6 기본값 — --smoke 면 SMOKE=1 기본값)
 #     (FIX-MIXED-CALIB 기존테스트변경: VOTE_PRE_VUS VOTE_MAX_VUS 도 MIXED_ENV 에 있다 — 이 검사는 아래 사본에서 함께 지운다)
+#     (FIX-MIXED-READRATE 기존테스트변경 #42: 랭킹 RANKING_VUS(closed) → RANKING_RATE · RANKING_PRE_VUS · RANKING_MAX_VUS(open) ·
+#      워밍업용 RANKING_ONLY — 아래 사본에서 새 env 4개와 없어진 RANKING_VUS 를 함께 지운다)
 #   run<n>/k6_summary.json (mixed, 2칸 들여쓴 JSON) 최상위 키:
 #     http_reqs{count, rate} — 모든 요청 (부하 투표 + 부하 랭킹 + 측정 투표 + 측정 조회)
 #     vote{count, rate, avg, min, med, max, p(90), p(95), p(99)} — 부하 투표만 · ranking{…같음} — 부하 랭킹만
@@ -60,7 +62,7 @@
 #                 response_minus_request_ms{min}(표본마다 응답 기준 − 요청 시작 기준의 최솟값)}
 #   manifest.json (mixed):
 #     test="mixed" · card{path, checked(smoke false · 본 측정 true), sha256(값 | null)} ·
-#     params.mixed{vote_rate, ranking_vus, probe_interval, poll_interval, probe_timeout, probe_player,
+#     params.mixed{vote_rate, ranking_rate, ranking_pre_vus, ranking_max_vus (FIX-MIXED-READRATE #42 — ranking_vus 대신), probe_interval, poll_interval, probe_timeout, probe_player,
 #                  load_users{start, end}, probe_users{start, end}} · params.duration · params.warmup ·
 #     runs[]{n, k6_exit, ranking_failed_rate, vote_failed_rate, health_before, health_after, valid,
 #            votes_1561_start(k6 직전), votes_1561_end, votes_load_created, votes_probe_created, postmaster_start_time,
@@ -144,8 +146,9 @@ PROBE_END=300000
 
 MON_CONTAINERS=(kbo-prometheus kbo-grafana)
 STATE_CONTAINERS=(kbo-postgres kbo-app-1 kbo-app-2)
-MIXED_ENV=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
-           PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
+# lib.sh MIXED_ENV 의 사본 (FIX-MIXED-READRATE 기존테스트변경 #42 — 랭킹 env 4개 추가, 없어진 RANKING_VUS 도 지운다)
+MIXED_ENV=(VOTE_RATE RANKING_VUS RANKING_RATE RANKING_PRE_VUS RANKING_MAX_VUS RANKING_ONLY PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT
+           PROBE_PLAYER LOAD_USER_START LOAD_USER_END PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
 # run_experiment · reset_db 호출 전에 지우는 환경변수 (CLEAR_VARS + 측정 파라미터 + mixed k6 env)
 RUN_CLEAR=("${CLEAR_VARS[@]}" REDIS_ENABLED VUS DURATION WARMUP URL SMOKE SMOKE_VUS SMOKE_DURATION SMOKE_WARMUP SUMMARY_PATH "${MIXED_ENV[@]}")
 
@@ -586,7 +589,7 @@ const H = {
     if (num(nonP) !== k201) bad.push("회차 3 비-P 새 표 " + nonP + " ≠ 요약 vote_status.201 " + k201);
     bad.length ? out(false, bad.join(", ")) : out(true, note.join(" / ") + " · 회차 3 비-P 새 표 " + nonP + " = 부하 201");
   },
-  // #52 — 회차 dropped · docker stats 소요 · params.mixed
+  // #52 — 회차 dropped · docker stats 소요 · params.mixed (FIX-MIXED-READRATE #42 — ranking_vus → ranking_rate · ranking_pre_vus · ranking_max_vus)
   r52(dir) {
     const m = man(dir);
     const runs = runsOf(m);
@@ -600,7 +603,7 @@ const H = {
     const p = obj(m.params) || {}, x = obj(p.mixed);
     if (!x) bad.push("params.mixed=" + J(p.mixed));
     else {
-      for (const k of ["vote_rate", "ranking_vus", "probe_player"]) if (!fin(x[k])) bad.push("params.mixed." + k + "=" + J(x[k]));
+      for (const k of ["vote_rate", "ranking_rate", "ranking_pre_vus", "ranking_max_vus", "probe_player"]) if (!fin(x[k])) bad.push("params.mixed." + k + "=" + J(x[k]));
       for (const k of ["probe_interval", "poll_interval", "probe_timeout"]) if (!(fin(x[k]) || (typeof x[k] === "string" && x[k].trim() !== ""))) bad.push("params.mixed." + k + "=" + J(x[k]));
       for (const k of ["load_users", "probe_users"]) { const u = obj(x[k]) || {}; if (!fin(u.start) || !fin(u.end)) bad.push("params.mixed." + k + "=" + J(x[k])); }
     }
@@ -1019,7 +1022,7 @@ dir_row 41 "측정 요청은 부하 지표에서 빠진다" \
   "$A" "$A_NOTE · 조회=$Q41" r41 "$A" "$Q41"
 
 dir_row 52 "회차 manifest 에 dropped · 샘플러 소요 · 혼합 구성" \
-  "runs[].dropped_iterations = 0 · runs[].docker_stats_ms{avg, max} 숫자 · params.mixed{vote_rate, ranking_vus, probe_interval, poll_interval, probe_timeout, probe_player, load_users, probe_users} · params.duration · params.warmup" \
+  "runs[].dropped_iterations = 0 · runs[].docker_stats_ms{avg, max} 숫자 · params.mixed{vote_rate, ranking_rate, ranking_pre_vus, ranking_max_vus, probe_interval, poll_interval, probe_timeout, probe_player, load_users, probe_users} · params.duration · params.warmup" \
   "$A" "$A_NOTE" r52 "$A"
 
 # 행 #55 (smoke A 부분): dropped 0 인 회차는 dropped 경고를 내지 않는다 (경고 분기 · valid 판정식은 prep5_static.sh #55)

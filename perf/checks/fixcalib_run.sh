@@ -49,7 +49,8 @@
 #   최상위 줄 `  "load_out_of_range": <수>` 를 3 으로 바꿔 쓰고 WORK_DIR/shim.log 에 한 줄 남긴다 (#31 의 전제 — 3줄).
 #
 # ── 경계 실행 (#35–#40, #49 — 게이트 1 Q3) ──
-#   VOTE_RATE = k6 inspect 기본 구성(SMOKE 없이)의 vote.rate · RANKING_VUS=20 · SMOKE_DURATION=30s · PROBE_TIMEOUT=30s 로
+#   VOTE_RATE = k6 inspect 기본 구성(SMOKE 없이)의 vote.rate · RANKING_RATE = 같은 구성의 ranking.rate (FIX-MIXED-READRATE 기존테스트변경 #43 —
+#   옛 RANKING_VUS=20 은 초기화 거부) · SMOKE_DURATION=30s · PROBE_TIMEOUT=30s 로
 #   `_fixcalib_edge --base E0 --test mixed --smoke` 를 백그라운드로 실행하고, stdout 을 0.5초마다 읽어 회차마다 `[회차 n] k6 <시간> …`
 #   (`[회차 n] k6 exit=` 줄 제외) 이 나오면 LOCK_DELAY(10)초 뒤 별도 psql 세션(kbo_db)에서
 #   `BEGIN; LOCK TABLE votes IN SHARE MODE; SELECT pg_sleep(LOCK_SECONDS=4); COMMIT;` 를 백그라운드로 건다 (실제 병렬 — 순차 호출로 대신하지 않는다).
@@ -113,16 +114,15 @@ SHIM_MAX_VUS=60
 LOCK_DELAY=10
 LOCK_SECONDS=4
 LOCK_SQL="BEGIN; LOCK TABLE votes IN SHARE MODE; SELECT pg_sleep($LOCK_SECONDS); COMMIT;"
-# 경계 실행 구성 (VOTE_RATE 는 k6 inspect 기본 구성에서 읽는다)
-EDGE_RANKING_VUS=20
+# 경계 실행 구성 (VOTE_RATE · RANKING_RATE 는 k6 inspect 기본 구성에서 읽는다 — FIX-MIXED-READRATE #43: RANKING_VUS=20 → RANKING_RATE)
 EDGE_DURATION=30s
 EDGE_PROBE_TIMEOUT=30s
 
 MON_CONTAINERS=(kbo-prometheus kbo-grafana)
 STATE_CONTAINERS=(kbo-postgres kbo-app-1 kbo-app-2)
-# lib.sh MIXED_ENV 의 사본 (FIX-MIXED-CALIB 의 투표 VU 2개 포함 — 스텁 lib.sh 에 없어도 지운다)
-MIXED_ENV_ALL=(VOTE_RATE RANKING_VUS PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT PROBE_PLAYER LOAD_USER_START LOAD_USER_END
-               PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
+# lib.sh MIXED_ENV 의 사본 (FIX-MIXED-CALIB 의 투표 VU 2개 · FIX-MIXED-READRATE #43 의 랭킹 env 4개 포함 — 없어진 RANKING_VUS 도 지운다)
+MIXED_ENV_ALL=(VOTE_RATE RANKING_VUS RANKING_RATE RANKING_PRE_VUS RANKING_MAX_VUS RANKING_ONLY PROBE_INTERVAL POLL_INTERVAL PROBE_TIMEOUT
+               PROBE_PLAYER LOAD_USER_START LOAD_USER_END PROBE_USER_START PROBE_USER_END FAULT_VOTE_PLAYER FAULT_POLL_URL VOTE_PRE_VUS VOTE_MAX_VUS)
 # run_experiment 호출 전에 지우는 환경변수 (CLEAR_VARS + 측정 파라미터 + mixed k6 env + 버전 핀)
 RUN_CLEAR=("${CLEAR_VARS[@]}" REDIS_ENABLED VUS DURATION WARMUP URL SMOKE SMOKE_VUS SMOKE_DURATION SMOKE_WARMUP SUMMARY_PATH
            "${MIXED_ENV_ALL[@]}" K6_VERSION_PIN)
@@ -398,7 +398,7 @@ edge_run() {
   : >"$WORK_DIR/edge.out"
   : >"$WORK_DIR/edge.err"
   : >"$WORK_DIR/edge.locks"
-  (cd "$ROOT_DIR" && env "${unset_args[@]}" "VOTE_RATE=$R_MAIN" "RANKING_VUS=$EDGE_RANKING_VUS" "SMOKE_DURATION=$EDGE_DURATION" \
+  (cd "$ROOT_DIR" && env "${unset_args[@]}" "VOTE_RATE=$R_MAIN" ${EDGE_RANK_ASSIGN[@]+"${EDGE_RANK_ASSIGN[@]}"} "SMOKE_DURATION=$EDGE_DURATION" \
       "PROBE_TIMEOUT=$EDGE_PROBE_TIMEOUT" timeout -k 15 "$EDGE_TIMEOUT" bash "$RUN_SH" "$EDGE_ID" --base E0 --test mixed --smoke) \
     >"$WORK_DIR/edge.out" 2>"$WORK_DIR/edge.err" &
   EDGE_PID=$!
@@ -557,7 +557,8 @@ const H = {
     });
     bad.length ? out(false, bad.join(", ") + " | " + note.join(" / ")) : out(true, note.join(" / "));
   },
-  // #38 — dropped 0 이거나 vus_peak ≥ vote_max_vus + ranking_vus + 1 · params.mixed pre = max = 기본값
+  // #38 — dropped 0 이거나 vus_peak ≥ vote_max_vus + ranking_max_vus + 1 · params.mixed pre = max = 기본값
+  //   (FIX-MIXED-READRATE 기존테스트변경 #43 — 랭킹 VU 상한은 ranking_vus 가 아니라 ranking_max_vus)
   r38(dir, wantPre, wantMax) {
     const m = man(dir);
     const runs = runsOf(m);
@@ -567,13 +568,14 @@ const H = {
     need3(runs, bad);
     if (x.vote_pre_vus !== num(wantPre)) bad.push("params.mixed.vote_pre_vus=" + J(x.vote_pre_vus) + " (기대 " + wantPre + ")");
     if (x.vote_max_vus !== num(wantMax)) bad.push("params.mixed.vote_max_vus=" + J(x.vote_max_vus) + " (기대 " + wantMax + ")");
-    const cap = num(x.vote_max_vus) + num(x.ranking_vus) + 1;
+    const cap = num(x.vote_max_vus) + num(x.ranking_max_vus) + 1;
     (runs || []).forEach((r, i) => {
       const d = num(r.dropped_iterations), vp = S[i] ? S[i].vus_peak : undefined;
       if (!Number.isFinite(d)) bad.push("runs[" + i + "].dropped_iterations=" + J(r.dropped_iterations));
-      else if (d > 0 && !(num(vp) >= cap)) bad.push("runs[" + i + "] dropped " + d + " 인데 " + RUNS[i] + " vus_peak=" + J(vp) + " < vote_max_vus + ranking_vus + 1 = " + cap + " (k6 쪽 VU 부족)");
+      else if (d > 0 && !(num(vp) >= cap)) bad.push("runs[" + i + "] dropped " + d + " 인데 " + RUNS[i] + " vus_peak=" + J(vp) + " < vote_max_vus + ranking_max_vus + 1 = " + cap + " (k6 쪽 VU 부족)");
       note.push(RUNS[i] + " dropped " + r.dropped_iterations + " · vus_peak " + J(vp));
     });
+    if (!Number.isFinite(cap)) bad.push("params.mixed vote_max_vus=" + J(x.vote_max_vus) + " · ranking_max_vus=" + J(x.ranking_max_vus) + " (상한 계산 불가)");
     bad.length ? out(false, bad.join(", ") + " | " + note.join(" / ")) : out(true, "params.mixed pre " + x.vote_pre_vus + " = max " + x.vote_max_vus + " · " + note.join(" / ") + " (상한 " + cap + ")");
   },
   // #39 — vote_failed_rate 0 · vote_status 201 뿐 · 1561 등식 true
@@ -613,12 +615,13 @@ const H = {
     });
     bad.length ? out(false, bad.join(", ")) : out(true, note.join(" / "));
   },
-  // #49 — 요약 최상위 vus_peak 정수 · ranking_vus + 1 ≤ vus_peak ≤ vote_max_vus + ranking_vus + 1
+  // #49 — 요약 최상위 vus_peak 정수 · 1 ≤ vus_peak ≤ vote_max_vus + ranking_max_vus + 1
+  //   (FIX-MIXED-READRATE 기존테스트변경 #43 — 랭킹이 open 이라 하한은 고정 VU 수가 아니라 1 · 상한의 랭킹 몫은 ranking_max_vus)
   r49(dir) {
     const x = obj((obj(man(dir).params) || {}).mixed) || {};
-    const lo = num(x.ranking_vus) + 1, hi = num(x.vote_max_vus) + num(x.ranking_vus) + 1;
+    const lo = 1, hi = num(x.vote_max_vus) + num(x.ranking_max_vus) + 1;
     const bad = [], note = [];
-    if (!Number.isFinite(hi)) bad.push("params.mixed ranking_vus=" + J(x.ranking_vus) + " · vote_max_vus=" + J(x.vote_max_vus));
+    if (!Number.isFinite(hi)) bad.push("params.mixed ranking_max_vus=" + J(x.ranking_max_vus) + " · vote_max_vus=" + J(x.vote_max_vus));
     sums(dir).forEach((s, i) => {
       const v = s.vus_peak;
       if (!Number.isInteger(v)) bad.push(RUNS[i] + " vus_peak=" + J(v));
@@ -627,13 +630,14 @@ const H = {
     });
     bad.length ? out(false, bad.join(", ")) : out(true, note.join(" / ") + " (" + lo + "~" + hi + ")");
   },
-  // inspect_kv — k6 inspect 출력에서 vote 시나리오 "rate pre max" (못 읽으면 빈 출력)
+  // inspect_kv — k6 inspect 출력에서 vote 시나리오 "rate pre max" + ranking 시나리오 rate (FIX-MIXED-READRATE #43, 없으면 '-') (못 읽으면 빈 출력)
   inspect_kv(file) {
     const s = fs.readFileSync(file, "utf8");
     const i = s.indexOf("{");
     try {
-      const v = (JSON.parse(i < 0 ? s : s.slice(i)).scenarios || {}).vote || {};
-      process.stdout.write([v.rate, v.preAllocatedVUs, v.maxVUs].join(" "));
+      const sc = JSON.parse(i < 0 ? s : s.slice(i)).scenarios || {};
+      const v = sc.vote || {}, k = sc.ranking || {};
+      process.stdout.write([v.rate, v.preAllocatedVUs, v.maxVUs, k.rate === undefined ? "-" : k.rate].join(" "));
     } catch (e) { /* 빈 출력 */ }
   },
 };
@@ -733,9 +737,17 @@ case "$REAL_K6" in
   *) echo "[전제] 실제 k6 의 절대 경로를 찾지 못했습니다 (command -v k6 = '$REAL_K6')" >&2; exit 2 ;;
 esac
 
-# k6 inspect 기본 구성 (SMOKE 없이) — 경계 실행 VOTE_RATE · #38 의 기본 투표 VU
+# k6 inspect 기본 구성 (SMOKE 없이) — 경계 실행 VOTE_RATE · RANKING_RATE · #38 의 기본 투표 VU
 (cd "$ROOT_DIR" && MSYS_NO_PATHCONV=1 k6 inspect "$MIXED_JS") >"$WORK_DIR/inspect_base.out" 2>&1 || true
-read -r R_MAIN PRE_MAIN MAX_MAIN <<<"$(jsj inspect_kv "$(native_path "$WORK_DIR/inspect_base.out")")"
+read -r R_MAIN PRE_MAIN MAX_MAIN RANK_MAIN <<<"$(jsj inspect_kv "$(native_path "$WORK_DIR/inspect_base.out")")"
+# 경계 실행의 랭킹 도착률 (FIX-MIXED-READRATE #43) — 기본 구성 ranking.rate 를 못 읽으면(구현 전) 넘기지 않고 경고만 한다
+#   (그러면 경계 실행은 mixed_1561.js 의 기본 랭킹 구성으로 돌고, #38 · #49 가 params.mixed.ranking_max_vus 로 판정한다)
+EDGE_RANK_ASSIGN=()
+if [[ "${RANK_MAIN:-}" =~ ^[1-9][0-9]*$ ]]; then
+  EDGE_RANK_ASSIGN=("RANKING_RATE=$RANK_MAIN")
+else
+  echo "[준비] 경고: k6 inspect 기본 구성의 ranking.rate 를 읽지 못했다 ('${RANK_MAIN:-}') — 경계 실행에 RANKING_RATE 를 넘기지 않는다" >&2
+fi
 if ! [[ "${R_MAIN:-}" =~ ^[1-9][0-9]*$ ]]; then
   echo "[전제] k6 inspect $MIXED_JS 기본 구성의 vote.rate 를 읽지 못했습니다 ($(tr -d '\r' <"$WORK_DIR/inspect_base.out" | tail -2 | tr '\n' ' ' | cut -c1-200))" >&2
   exit 2
@@ -873,7 +885,7 @@ dir_row 34 "env 투표 VU 가 구성 기록에 남는다" \
 # ──────────────────────────────────────────────
 # ⑤ 경계 smoke — 회차마다 쓰기 잠금 병렬 (#35–#40, #49)
 # ──────────────────────────────────────────────
-echo "[실행] 경계 smoke ($EDGE_ID --base E0 --test mixed --smoke · VOTE_RATE=$R_MAIN RANKING_VUS=$EDGE_RANKING_VUS SMOKE_DURATION=$EDGE_DURATION PROBE_TIMEOUT=$EDGE_PROBE_TIMEOUT · 회차마다 ${LOCK_DELAY}초 뒤 잠금 ${LOCK_SECONDS}초) — 약 5분"
+echo "[실행] 경계 smoke ($EDGE_ID --base E0 --test mixed --smoke · VOTE_RATE=$R_MAIN ${EDGE_RANK_ASSIGN[*]:-RANKING_RATE 없음} SMOKE_DURATION=$EDGE_DURATION PROBE_TIMEOUT=$EDGE_PROBE_TIMEOUT · 회차마다 ${LOCK_DELAY}초 뒤 잠금 ${LOCK_SECONDS}초) — 약 5분"
 edge_run
 EG="$(smoke_dir edge "$EDGE_ID")"
 EG_NOTE="$(smoke_note edge "$EDGE_ID")"
@@ -906,7 +918,7 @@ dir_row 37 "경계 실행에서 잠금이 부하 중에 걸렸다" \
   "$EG" "$EG_NOTE" r37 "$EG" "$LOCK_SECONDS" "${LOCK_ARGS[@]}"
 
 dir_row 38 "경계 실행에서 k6 쪽 VU 부족 dropped 없음" \
-  "params.mixed vote_pre_vus = vote_max_vus = 기본값(k6 inspect 기본 구성 pre ${PRE_MAIN:-?} · max ${MAX_MAIN:-?}) · 회차마다 dropped_iterations 0, 또는 dropped > 0 이면 그 회차 요약 vus_peak ≥ vote_max_vus + ranking_vus + 1" \
+  "params.mixed vote_pre_vus = vote_max_vus = 기본값(k6 inspect 기본 구성 pre ${PRE_MAIN:-?} · max ${MAX_MAIN:-?}) · 회차마다 dropped_iterations 0, 또는 dropped > 0 이면 그 회차 요약 vus_peak ≥ vote_max_vus + ranking_max_vus + 1" \
   "$EG" "$EG_NOTE" r38 "$EG" "${PRE_MAIN:-}" "${MAX_MAIN:-}"
 
 dir_row 39 "잠금은 지연만, 실패 없음" \
@@ -918,7 +930,7 @@ dir_row 40 "v2.3.0 혼합 요약은 표준 2칸 JSON" \
   "$EG" "$EG_NOTE" r40 "$EG"
 
 dir_row 49 "혼합 요약에 활성 VU 최댓값이 있다" \
-  "경계 실행 run1~3 요약 최상위 vus_peak 정수 · ranking_vus + 1 ≤ vus_peak ≤ vote_max_vus + ranking_vus + 1 (params.mixed)" \
+  "경계 실행 run1~3 요약 최상위 vus_peak 정수 · 1 ≤ vus_peak ≤ vote_max_vus + ranking_max_vus + 1 (params.mixed)" \
   "$EG" "$EG_NOTE" r49 "$EG"
 
 # ──────────────────────────────────────────────

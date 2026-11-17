@@ -46,8 +46,9 @@
 #       그 값(preAllocatedVUs · maxVUs), 셋째 칸(--smoke 기본값)에 SMOKE=1 구성의 그 값이 숫자 토큰으로 있다 (천 단위 쉼표 허용) (#17)
 #     낡은 문구 (#18) — 한 줄에 'preAllocatedVUs' 바로 뒤(6자 안) 50 과 'maxVUs' 바로 뒤(6자 안) 400 이 함께 있는 줄 (백틱 제거 뒤).
 #       '→' 또는 'PREP-5' 가 든 줄(변경 이력 서술)은 세지 않는다
-#     보정 단락 (#22) — 빈 줄로 나눈 단락 중 '보정' 과 `perf/results/_smoke/E0/<YYYYMMDDTHHMMSSZ>` 가 함께 든 단락. 그 단락들에 든 보정 폴더는
-#       정확히 1개, 그 단락에 확정 R 이 `<R>/s` 로 있다 (R = k6 inspect 기본 구성의 vote.rate)
+#     보정 단락 (#22) — 빈 줄로 나눈 단락 중 '보정' 과 `perf/results/_smoke/E0/<YYYYMMDDTHHMMSSZ>` 와 'FIX-MIXED-CALIB' 가 함께 든 단락
+#       (FIX-MIXED-READRATE 기존테스트변경 #44 — 그 이슈의 랭킹 도착률 보정 단락 · 표는 'FIX-MIXED-CALIB' 를 쓰지 않아 여기서 빠진다).
+#       그 단락들에 든 보정 폴더는 정확히 1개, 그 단락에 확정 R 이 `<R>/s` 로 있다 (R = k6 inspect 기본 구성의 vote.rate)
 #   §2 (`## 2.` 절 표) — 'FIX-MIXED-CALIB' 가 든 행 하나에 'v2.0.0-rc1' · 'v2.3.0' · 'preAllocatedVUs' (#19).
 #     R 변경 서술 = `<수>/s → <수>/s` (백틱 제거 뒤, '->' 허용). R ≠ 200 이면 그 행에 `200/s → <R>/s`, R = 200 이면 R 변경 서술 0 (#20)
 #     PREP-5 행(`| PREP-5 |` 가 든 줄)은 START_COMMIT 의 README 와 같은 텍스트 (#21)
@@ -612,14 +613,15 @@ fi
 # ──────────────────────────────────────────────
 # 행 #22: README 에 확정 R 과 보정 폴더
 # ──────────────────────────────────────────────
-# §1-4 단락(빈 줄로 나눔)을 한 줄씩으로 — '보정' 과 보정 폴더 경로가 함께 든 단락만
-PARAS22="$(printf '%s\n' "$SUB14" | awk 'BEGIN { RS = "" } { gsub(/\n/, " "); print }' | grep -F '보정' | grep -E "$CALIB_DIR_RE" || true)"
+# §1-4 단락(빈 줄로 나눔)을 한 줄씩으로 — '보정' 과 보정 폴더 경로와 'FIX-MIXED-CALIB' 가 함께 든 단락만
+#   (FIX-MIXED-READRATE 기존테스트변경 #44 — 랭킹 도착률 보정 단락 · 표를 FIX-MIXED-CALIB 보정 단락으로 세지 않는다)
+PARAS22="$(printf '%s\n' "$SUB14" | awk 'BEGIN { RS = "" } { gsub(/\n/, " "); print }' | grep -F '보정' | grep -E "$CALIB_DIR_RE" | grep -F 'FIX-MIXED-CALIB' || true)"
 DIRS22="$(printf '%s\n' "$PARAS22" | grep -oE "$CALIB_DIR_RE" | LC_ALL=C sort -u || true)"
 N22="$(count_lines "$DIRS22")"
 CALIB_DIR=""
 BAD22=()
 if [ -z "$PARAS22" ]; then
-  BAD22+=("'### 1-4.' 절에 '보정' 과 perf/results/_smoke/E0/<스탬프> 가 함께 든 단락 없음")
+  BAD22+=("'### 1-4.' 절에 '보정' · perf/results/_smoke/E0/<스탬프> · 'FIX-MIXED-CALIB' 가 함께 든 단락 없음")
 elif [ "$N22" != "1" ]; then
   BAD22+=("보정 단락의 보정 폴더 ${N22}개 (기대 1): $(printf '%s' "$DIRS22" | paste -sd',' -)")
 else
@@ -634,7 +636,7 @@ if [ "${#BAD22[@]}" = "0" ]; then
   pass 22 "§1-4 보정 단락 — 보정 폴더 $CALIB_DIR · 확정 R $R_DEFAULT/s (= k6 기본 vote.rate)"
 else
   fail 22 "README 에 확정 R 과 보정 폴더" \
-    "'### 1-4.' 절에 '보정' 과 perf/results/_smoke/E0/<YYYYMMDDTHHMMSSZ> 가 함께 든 단락 · 보정 폴더 정확히 1개 · 그 단락에 '<R>/s' (R = k6 기본 vote.rate ${R_DEFAULT:-?})" \
+    "'### 1-4.' 절에 '보정' · perf/results/_smoke/E0/<YYYYMMDDTHHMMSSZ> · 'FIX-MIXED-CALIB' 가 함께 든 단락 · 보정 폴더 정확히 1개 · 그 단락에 '<R>/s' (R = k6 기본 vote.rate ${R_DEFAULT:-?})" \
     "$(printf '%s / ' "${BAD22[@]}" | sed 's# / $##')"
 fi
 

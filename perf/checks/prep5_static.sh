@@ -26,11 +26,15 @@
 #       (#55 · #56 의 smoke A 부분은 prep5_run.sh 에 있다)
 #
 # ── mixed_1561.js 계약 (이 검사와 prep5_run.sh 가 쓰는 이름 — GREEN 은 이 이름을 그대로 쓴다) ──
-#   시나리오 이름: vote (투표, constant-arrival-rate) · ranking (랭킹, constant-vus) · probe (반영 지연 측정 VU 1개)
+#   시나리오 이름: vote (투표, constant-arrival-rate) · ranking (랭킹, constant-arrival-rate — FIX-MIXED-READRATE 기존테스트변경 #40) ·
+#     probe (반영 지연 측정 VU 1개)
 #   __ENV           기본값                 SMOKE=1 기본값   뜻
 #   VOTE_RATE       200                    20               투표 도착률 (회/초, timeUnit 1s). preAllocatedVUs = maxVUs = VOTE_RATE × 5
 #                                                           (기본 1000 · SMOKE=1 100 — FIX-MIXED-CALIB 기존테스트변경, env VOTE_PRE_VUS · VOTE_MAX_VUS)
-#   RANKING_VUS     20                     5                랭킹 조회 VU
+#   RANKING_RATE    R                      max(1, ⌈R/10⌉)   랭킹 도착률 (회/초, timeUnit 1s). preAllocatedVUs = maxVUs = RANKING_RATE × 5
+#                                                           (FIX-MIXED-READRATE 기존테스트변경 #40 · #41 — R 은 보정으로 정해 이 검사는 리터럴로 두지 않는다.
+#                                                           #1 · #3 은 rate ≥ 1 정수 · pre = max = rate × 5 를, #24 는 README 에 k6 inspect 값을 본다.
+#                                                           env RANKING_PRE_VUS · RANKING_MAX_VUS — fixreadrate_static.sh. 옛 RANKING_VUS 는 초기화 거부)
 #   DURATION        2m                     10s              세 시나리오 공통 부하 시간 (행 #3 이 SMOKE=1 의 10s 를 본다)
 #   PROBE_INTERVAL  1s                     1s               측정 투표 간격
 #   POLL_INTERVAL   100ms                  100ms            반영 확인 조회 간격 (첫 조회는 201 직후)
@@ -229,35 +233,48 @@ inspect_out_has() {
 }
 
 # ──────────────────────────────────────────────
-# 행 #1: mixed 기본 구성은 투표 도착률 · 랭킹 VU · 측정 VU 1개
+# 행 #1: mixed 기본 구성은 투표 도착률 · 랭킹 도착률 · 측정 VU 1개
+#   (FIX-MIXED-READRATE 기존테스트변경 #40 — 랭킹 constant-vus 20 → constant-arrival-rate · rate ≥ 1 · pre = max = rate × 5, R 리터럴 없음)
 # ──────────────────────────────────────────────
+# ranking_rate_bad <이름> — inspect 의 ranking.rate 가 1 이상 정수이고 pre = max = rate × 5 이면 빈 출력, 아니면 사유
+ranking_rate_bad() {
+  local r
+  r="$(kv "$1" ranking.rate)"
+  if [[ "$r" =~ ^[1-9][0-9]*$ ]]; then
+    expect_kv "$1" ranking.preAllocatedVUs="$((r * 5))" ranking.maxVUs="$((r * 5))"
+  else
+    printf 'ranking.rate=%s(기대 1 이상 정수)' "${r:-없음}"
+  fi
+}
 inspect i1
 BAD1="$( [ "$(rc_of i1)" = "0" ] || echo "inspect exit=$(rc_of i1)")"
 BAD1="$BAD1 $(expect_kv i1 count=3 names=probe,ranking,vote \
   vote.executor=constant-arrival-rate vote.rate=200 vote.timeUnit=1s vote.duration=2m0s vote.preAllocatedVUs=1000 vote.maxVUs=1000 \
-  ranking.executor=constant-vus ranking.vus=20 ranking.duration=2m0s \
-  probe.vus=1 probe.duration=2m0s)"
+  ranking.executor=constant-arrival-rate ranking.timeUnit=1s ranking.duration=2m0s \
+  probe.vus=1 probe.duration=2m0s) $(ranking_rate_bad i1)"
 BAD1="${BAD1# }"
 if [ -z "${BAD1// /}" ]; then
-  pass 1 "k6 inspect $MIXED_JS — 시나리오 vote(constant-arrival-rate 200/1s · pre 1000 · max 1000 · 2m0s) · ranking(constant-vus 20 · 2m0s) · probe(vus 1 · 2m0s)"
+  pass 1 "k6 inspect $MIXED_JS — 시나리오 vote(constant-arrival-rate 200/1s · pre 1000 · max 1000 · 2m0s) · ranking(constant-arrival-rate $(kv i1 ranking.rate)/1s · pre = max = $(kv i1 ranking.maxVUs) · 2m0s) · probe(vus 1 · 2m0s)"
 else
-  fail 1 "mixed 기본 구성은 투표 도착률 · 랭킹 VU · 측정 VU 1개" \
-    "k6 inspect exit 0 · 시나리오 3개 vote · ranking · probe — vote: constant-arrival-rate rate 200 · timeUnit 1s · 2m0s · preAllocatedVUs 1000 · maxVUs 1000 (VOTE_RATE × 5 — FIX-MIXED-CALIB) / ranking: constant-vus vus 20 · 2m0s / probe: vus 1 · 2m0s" \
+  fail 1 "mixed 기본 구성은 투표 도착률 · 랭킹 도착률 · 측정 VU 1개" \
+    "k6 inspect exit 0 · 시나리오 3개 vote · ranking · probe — vote: constant-arrival-rate rate 200 · timeUnit 1s · 2m0s · preAllocatedVUs 1000 · maxVUs 1000 (VOTE_RATE × 5 — FIX-MIXED-CALIB) / ranking: constant-arrival-rate · timeUnit 1s · 2m0s · rate ≥ 1 정수 · preAllocatedVUs = maxVUs = rate × 5 (FIX-MIXED-READRATE) / probe: vus 1 · 2m0s" \
     "$BAD1 · $(inspect_note i1)"
 fi
 
 # ──────────────────────────────────────────────
 # 행 #2: 구성은 __ENV 로 바뀐다
 # ──────────────────────────────────────────────
-inspect i2 -e VOTE_RATE=7 -e RANKING_VUS=3 -e DURATION=5s
+#   (FIX-MIXED-READRATE 기존테스트변경 #40 — RANKING_VUS=3 → RANKING_RATE=3, 랭킹 rate 3 · pre = max = 15)
+inspect i2 -e VOTE_RATE=7 -e RANKING_RATE=3 -e DURATION=5s
 BAD2="$( [ "$(rc_of i2)" = "0" ] || echo "inspect exit=$(rc_of i2)")"
-BAD2="$BAD2 $(expect_kv i2 count=3 vote.rate=7 ranking.vus=3 vote.duration=5s ranking.duration=5s probe.duration=5s)"
+BAD2="$BAD2 $(expect_kv i2 count=3 vote.rate=7 ranking.executor=constant-arrival-rate ranking.rate=3 ranking.preAllocatedVUs=15 ranking.maxVUs=15 \
+  vote.duration=5s ranking.duration=5s probe.duration=5s)"
 BAD2="${BAD2# }"
 if [ -z "${BAD2// /}" ]; then
-  pass 2 "k6 inspect -e VOTE_RATE=7 -e RANKING_VUS=3 -e DURATION=5s — vote rate 7 · ranking vus 3 · 세 시나리오 5s"
+  pass 2 "k6 inspect -e VOTE_RATE=7 -e RANKING_RATE=3 -e DURATION=5s — vote rate 7 · ranking rate 3 (pre 15 · max 15) · 세 시나리오 5s"
 else
   fail 2 "구성은 __ENV 로 바뀐다" \
-    "k6 inspect -e VOTE_RATE=7 -e RANKING_VUS=3 -e DURATION=5s → exit 0 · 시나리오 3개 · vote rate 7 · ranking vus 3 · vote · ranking · probe duration 5s" \
+    "k6 inspect -e VOTE_RATE=7 -e RANKING_RATE=3 -e DURATION=5s → exit 0 · 시나리오 3개 · vote rate 7 · ranking constant-arrival-rate rate 3 · pre 15 · max 15 · vote · ranking · probe duration 5s" \
     "$BAD2 · $(inspect_note i2)"
 fi
 
@@ -266,14 +283,15 @@ fi
 # ──────────────────────────────────────────────
 inspect i3 -e SMOKE=1
 BAD3="$( [ "$(rc_of i3)" = "0" ] || echo "inspect exit=$(rc_of i3)")"
-BAD3="$BAD3 $(expect_kv i3 count=3 vote.executor=constant-arrival-rate vote.rate=20 ranking.executor=constant-vus ranking.vus=5 probe.vus=1 \
-  vote.duration=10s ranking.duration=10s probe.duration=10s)"
+#   (FIX-MIXED-READRATE 기존테스트변경 #40 — 랭킹 constant-vus 5 → constant-arrival-rate · rate ≥ 1 · pre = max = rate × 5)
+BAD3="$BAD3 $(expect_kv i3 count=3 vote.executor=constant-arrival-rate vote.rate=20 ranking.executor=constant-arrival-rate probe.vus=1 \
+  vote.duration=10s ranking.duration=10s probe.duration=10s) $(ranking_rate_bad i3)"
 BAD3="${BAD3# }"
 if [ -z "${BAD3// /}" ]; then
-  pass 3 "k6 inspect -e SMOKE=1 — vote rate 20 · ranking vus 5 · probe vus 1 · 세 시나리오 10s"
+  pass 3 "k6 inspect -e SMOKE=1 — vote rate 20 · ranking constant-arrival-rate $(kv i3 ranking.rate)/s (pre = max = $(kv i3 ranking.maxVUs)) · probe vus 1 · 세 시나리오 10s"
 else
   fail 3 "SMOKE=1 이면 smoke 기본값" \
-    "k6 inspect -e SMOKE=1 → exit 0 · 시나리오 3개 · vote constant-arrival-rate rate 20 · ranking constant-vus vus 5 · probe vus 1 · vote · ranking · probe duration 10s" \
+    "k6 inspect -e SMOKE=1 → exit 0 · 시나리오 3개 · vote constant-arrival-rate rate 20 · ranking constant-arrival-rate rate ≥ 1 정수 · pre = max = rate × 5 · probe vus 1 · vote · ranking · probe duration 10s" \
     "$BAD3 · $(inspect_note i3)"
 fi
 
@@ -917,9 +935,18 @@ fi
 SECTION1="$(section 1 | tr -d '\r' | sed -E ':a; s/([0-9]),([0-9]{3})/\1\2/; ta')"
 S24_WORDS=('--test mixed' 'mixed_1561.js' 'vote_failed' 'lock_wait' 'reflect_lag' 'card.md' 'kbo-' 'FAULT_VOTE_PLAYER' 'FAULT_POLL_URL')
 # env 이름|기본값[|smoke 기본값] — 한 줄에 모두 있어야 한다
+#   (FIX-MIXED-READRATE 기존테스트변경 #41 — 'RANKING_VUS|20|5' → 랭킹 env 세 줄, 값은 k6 inspect 기본 구성(#1 i1) · SMOKE=1 구성(#3 i3))
+R24="$(kv i1 ranking.rate)"
+R24S="$(kv i3 ranking.rate)"
+V24="?"
+V24S="?"
+if [[ "$R24" =~ ^[1-9][0-9]*$ ]]; then V24="$((R24 * 5))"; else R24="?"; fi
+if [[ "$R24S" =~ ^[1-9][0-9]*$ ]]; then V24S="$((R24S * 5))"; else R24S="?"; fi
 S24_DEFAULTS=(
   'VOTE_RATE|200|20'
-  'RANKING_VUS|20|5'
+  "RANKING_RATE|$R24|$R24S"
+  "RANKING_PRE_VUS|$V24|$V24S"
+  "RANKING_MAX_VUS|$V24|$V24S"
   'PROBE_INTERVAL|1s'
   'POLL_INTERVAL|100ms'
   'PROBE_TIMEOUT|30s|5s'
