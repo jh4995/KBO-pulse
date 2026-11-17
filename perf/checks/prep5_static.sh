@@ -914,8 +914,10 @@ fi
 # 행 #23: 1학기 자산 · 측정 대상 코드 · 읽기 k6 불변
 # - START_COMMIT 대비 작업 트리 diff (커밋 · 미커밋) + untracked
 # - 시드 · 템플릿 생성 · E0 기준 목록도 본다 (회차마다 리셋하는 mixed 가 기준 데이터 상태를 바꾸지 않게)
+# - (FIX-READ-CONNBURST 기존테스트변경 #27 — perf/k6/ranking.js 를 뺐다. 그 이슈가 첫 반복 시차 · 연결 오류 대기를 더한다.
+#    읽기 부하의 실행기 · VU · 시간 · 응답 검사 불변은 perf/checks/fixconnburst_static.sh #14 · #15 가 지킨다)
 # ──────────────────────────────────────────────
-S23_PATHS=(db k6 docker-compose.yml nginx server/src perf/pg/base.conf perf/docker-compose.perf.yml perf/k6/ranking.js perf/sql/explain_ranking.sql
+S23_PATHS=(db k6 docker-compose.yml nginx server/src perf/pg/base.conf perf/docker-compose.perf.yml perf/sql/explain_ranking.sql
            perf/sql/seed_perf.sql perf/scripts/build_template.sh perf/bases/E0.list)
 DIFF23="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" -- "${S23_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
 UNTRACKED23="$(cd "$ROOT_DIR" && git ls-files --others --exclude-standard -- "${S23_PATHS[@]}" 2>&1 | tr -d '\r' || true)"

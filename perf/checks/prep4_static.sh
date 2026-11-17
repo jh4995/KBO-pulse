@@ -12,7 +12,7 @@
 #
 # 행:   S1 실험 폴더 카드 추적 · S2 smoke 출력 · lock · 루트 results 무시 · S3 기존 무시 대상 유지 ·
 #       S4 E0 기준 목록은 빈 파일 · S5 1학기 자산 · 측정 대상 코드 · PG 기준 설정 불변 · S6 ranking.js 기본값 ·
-#       S7 ranking.js __ENV · S8 원격 import · sleep 없음 · S9 EXPLAIN SQL = 측정 대상 랭킹 SQL ·
+#       S7 ranking.js __ENV · S8 원격 import 없음 (FIX-READ-CONNBURST #26 — sleep 판정 제거) · S9 EXPLAIN SQL = 측정 대상 랭킹 SQL ·
 #       S10 호스트 절대 경로 없음 · S11 run_compose_sh 정의 · 호출 짝 · S12 README §1 측정 사용법
 #
 # 주의: S1–S3 은 `git check-ignore -q` 의 종료 코드로 판정한다 (0 = 무시, 1 = 무시 안 함).
@@ -213,20 +213,22 @@ else
 fi
 
 # ──────────────────────────────────────────────
-# 행 S8: ranking.js 는 원격 import 와 sleep 이 없다
+# 행 S8: ranking.js 는 원격 import 가 없다
+#   (FIX-READ-CONNBURST 기존테스트변경 #26 — sleep 판정을 뺐다. 그 이슈가 첫 반복 전 VU 별 시차와
+#    연결 실패(status 0) 뒤 짧은 대기를 sleep 으로 더한다. "정상 응답 · HTTP 오류 경로에는 sleep 없음"은
+#    perf/checks/fixconnburst_static.sh #6 · #7 이 실행으로 지킨다)
 # ──────────────────────────────────────────────
 if [ ! -f "$ROOT_DIR/$RANKING_JS" ]; then
-  fail S8 "ranking.js 는 원격 import 와 sleep 이 없다" "$RANKING_JS 존재 · 원격 import 0 · sleep( 0" "파일 없음"
+  fail S8 "ranking.js 는 원격 import 가 없다" "$RANKING_JS 존재 · 원격 import 0" "파일 없음"
 else
   CODE_S8="$(tr -d '\r' <"$ROOT_DIR/$RANKING_JS" | grep -vE '^[[:space:]]*(//|/\*|\*)' || true)"
   IMPORT_S8="$(printf '%s\n' "$CODE_S8" | grep -nE "import[^;]*[\"'\`]https?://" | head -3 | paste -sd',' - || true)"
-  SLEEP_S8="$(printf '%s\n' "$CODE_S8" | grep -nE '(^|[^A-Za-z0-9_])sleep[[:space:]]*\(' | head -3 | paste -sd',' - || true)"
-  if [ -z "$IMPORT_S8" ] && [ -z "$SLEEP_S8" ]; then
-    pass S8 "$RANKING_JS (주석 줄 제외) — 원격 import 0 · sleep( 0"
+  if [ -z "$IMPORT_S8" ]; then
+    pass S8 "$RANKING_JS (주석 줄 제외) — 원격 import 0"
   else
-    fail S8 "ranking.js 는 원격 import 와 sleep 이 없다" \
-      "주석 줄을 뺀 $RANKING_JS 에 import … \"http(s)://\" 0 · sleep( 0" \
-      "원격 import: ${IMPORT_S8:-0} · sleep: ${SLEEP_S8:-0}"
+    fail S8 "ranking.js 는 원격 import 가 없다" \
+      "주석 줄을 뺀 $RANKING_JS 에 import … \"http(s)://\" 0" \
+      "원격 import: $IMPORT_S8"
   fi
 fi
 

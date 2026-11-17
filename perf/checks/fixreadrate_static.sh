@@ -53,7 +53,7 @@
 #     'ranking_dropped_iterations' (#15 b)
 #   §2 (`## 2.` 절 표) — 'FIX-MIXED-READRATE' 가 든 행 정확히 1개 (#16): 숫자 토큰 20 · 'closed' · ('open' 또는 'constant-arrival-rate') ·
 #     `<R>/s` · '집계' · 'read'. 그 행에 'FIX-MIXED-CALIB' · '| PREP-5 |' 없음 (fixcalib_static #19 · #21 이 그 문자열로 행을 찾는다).
-#     나머지 §2 표 행은 START_COMMIT 의 README 와 같은 텍스트 (#17)
+#     나머지 §2 표 행은 START_COMMIT 의 README 와 같은 텍스트 (#17 — FIX-READ-CONNBURST 행도 뺀다, 그 이슈의 기존테스트변경 #30)
 #   §1-4 랭킹 보정 표 (#18 · #22 · #23) — `|` 로 시작하는 줄이 이어진 표 하나. 행마다 랭킹 도착률 `<수>/s` · 판정('채택' 또는 '기각') ·
 #     결과 폴더 `perf/results/_smoke/E0/<YYYYMMDDTHHMMSSZ>` 하나. 표 머리 행에 'CPU' 와 '평균' 이 함께 든 칸이 있고, 행의 그 칸에
 #     회차 1 · 2 · 3 의 postgres CPU 회차 평균이 `<수>%` 셋으로 있다 (순서대로).
@@ -78,7 +78,8 @@
 #         #5 · #7 의 사유는 'mixed_1561: 구성 거부' 뒤 텍스트(스택 위치 앞까지)만 본다. #8 은 inspect 출력 전체에서 찾는다.
 #       #10 은 START_COMMIT 의 mixed_1561.js 와 현재 파일에서 `function rankingOk(` 줄부터 첫 칸 '}' 줄까지 · `const RANKING_LIMIT =` 줄 ·
 #         `const RANKING_URL =` 줄을 CR 을 지우고 비교한다.
-#       #11 은 START_COMMIT 대비 작업 트리 diff(커밋 · 미커밋) + untracked.
+#       #11 은 START_COMMIT 대비 작업 트리 diff(커밋 · 미커밋) + untracked
+#         (perf/k6/ranking.js 는 FIX-READ-CONNBURST 기존테스트변경 #29 로 범위에서 뺐다 — fixconnburst_static.sh #14 · #15 가 본다).
 #       #12 는 prep5_static #55 의 valid 판정식 추출(주석 아닌 줄)을 그대로 쓴다.
 #       픽스처 · 판정기는 전부 WORK_DIR(mktemp, 저장소 밖)에 둔다.
 #
@@ -452,8 +453,10 @@ fi
 
 # ──────────────────────────────────────────────
 # 행 #11: 측정 대상 경로 · read 부하 · 1학기 자산 불변 (START_COMMIT 대비 diff + untracked)
+#   (FIX-READ-CONNBURST 기존테스트변경 #29 — perf/k6/ranking.js 를 뺐다. 그 이슈가 첫 반복 시차 · 연결 오류 대기를 더한다.
+#    읽기 부하의 실행기 · VU · 시간 · 응답 검사 불변은 perf/checks/fixconnburst_static.sh #14 · #15 가 지킨다)
 # ──────────────────────────────────────────────
-S11_PATHS=(server/src db k6 docker-compose.yml nginx perf/pg perf/sql perf/bases perf/docker-compose.perf.yml perf/k6/ranking.js)
+S11_PATHS=(server/src db k6 docker-compose.yml nginx perf/pg perf/sql perf/bases perf/docker-compose.perf.yml)
 DIFF11="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" -- "${S11_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
 UNTRACKED11="$(cd "$ROOT_DIR" && git ls-files --others --exclude-standard -- "${S11_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
 ALL11="$(printf '%s\n%s\n' "$DIFF11" "$UNTRACKED11" | sed '/^$/d' || true)"
@@ -627,15 +630,16 @@ fi
 
 # ──────────────────────────────────────────────
 # 행 #17: §2 기존 행 불변 (새 행을 뺀 표 행 = START_COMMIT 의 표 행)
+#   (FIX-READ-CONNBURST 기존테스트변경 #30 — 그 이슈가 더하는 FIX-READ-CONNBURST 행도 뺀다)
 # ──────────────────────────────────────────────
 OLD17="$(cd "$ROOT_DIR" && git show "$START_COMMIT:perf/README.md" 2>/dev/null | tr -d '\r' \
   | awk 'index($0, "## 2.") == 1 { inside = 1; next } /^## / { inside = 0 } inside' | grep -E '^\|' || true)"
-NEW17="$(printf '%s\n' "$SEC2" | grep -E '^\|' | grep -vF 'FIX-MIXED-READRATE' || true)"
+NEW17="$(printf '%s\n' "$SEC2" | grep -E '^\|' | grep -vF 'FIX-MIXED-READRATE' | grep -vF 'FIX-READ-CONNBURST' || true)"
 if [ -n "$OLD17" ] && [ "$OLD17" = "$NEW17" ]; then
-  pass 17 "§2 표 행(FIX-MIXED-READRATE 행 제외) $(count_lines "$NEW17")줄 = $START_COMMIT 의 표 행"
+  pass 17 "§2 표 행(FIX-MIXED-READRATE · FIX-READ-CONNBURST 행 제외) $(count_lines "$NEW17")줄 = $START_COMMIT 의 표 행"
 else
   fail 17 "§2 기존 행 불변" \
-    "'## 2.' 표 행 중 FIX-MIXED-READRATE 행을 뺀 줄이 $START_COMMIT:perf/README.md 의 '## 2.' 표 행과 같은 텍스트" \
+    "'## 2.' 표 행 중 FIX-MIXED-READRATE · FIX-READ-CONNBURST 행을 뺀 줄이 $START_COMMIT:perf/README.md 의 '## 2.' 표 행과 같은 텍스트" \
     "START $(count_lines "$OLD17")줄 · 현재 $(count_lines "$NEW17")줄 · 다른 줄: $(diff <(printf '%s\n' "$OLD17") <(printf '%s\n' "$NEW17") | grep -E '^[<>]' | head -2 | cut -c1-120 | paste -sd'/' - || true)"
 fi
 

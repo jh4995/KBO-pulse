@@ -801,8 +801,10 @@ fi
 
 # ──────────────────────────────────────────────
 # 행 #43: 측정 대상 경로 · 1학기 자산 불변 (START_COMMIT 대비 diff + untracked)
+#   (FIX-READ-CONNBURST 기존테스트변경 #28 — perf/k6/ranking.js 를 뺐다. 그 이슈가 첫 반복 시차 · 연결 오류 대기를 더한다.
+#    읽기 부하의 실행기 · VU · 시간 · 응답 검사 불변은 perf/checks/fixconnburst_static.sh #14 · #15 가 지킨다)
 # ──────────────────────────────────────────────
-S43_PATHS=(server/src db k6 docker-compose.yml nginx perf/pg perf/sql perf/bases perf/docker-compose.perf.yml perf/k6/ranking.js)
+S43_PATHS=(server/src db k6 docker-compose.yml nginx perf/pg perf/sql perf/bases perf/docker-compose.perf.yml)
 DIFF43="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" -- "${S43_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
 UNTRACKED43="$(cd "$ROOT_DIR" && git ls-files --others --exclude-standard -- "${S43_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
 ALL43="$(printf '%s\n%s\n' "$DIFF43" "$UNTRACKED43" | sed '/^$/d' || true)"
