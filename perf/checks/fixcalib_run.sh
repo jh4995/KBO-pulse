@@ -24,7 +24,7 @@
 # 행:   거부      #26 다른 k6 면 본 측정 거부 · #27 고정 버전이면 버전 거부 줄 없음 · #28 env 로 핀을 바꿀 수 없다
 #       shim      #29 smoke 는 버전이 달라도 경고만 · #30 manifest k6_version = 첫 줄 그대로 · #31 runs[] 에 load_out_of_range ·
 #                 #32 ≠ 0 이면 회차마다 경고 · #33 유효 판정에 넣지 않는다 · #34 env 투표 VU 가 구성 기록에 남는다
-#       경계      #35 runs[] 두 키가 숫자 · #36 0 이면 경고 없음 · #37 잠금이 부하 중에 걸렸다 · #38 k6 쪽 VU 부족 dropped 없음 ·
+#       경계      #35 runs[] 두 키가 숫자 · #36 0 이면 경고 없음 · #37 잠금이 부하 중에 걸렸다 · #38 투표 dropped 는 투표 VU 상한 도달 때만 ·
 #                 #39 잠금은 지연만, 실패 없음 · #40 v2.3.0 혼합 요약은 표준 2칸 JSON · #49 혼합 요약에 활성 VU 최댓값
 #       read      #41 v2.3.0 read 요약도 표준 형식 · 실패율 판정 같음
 #       금지      #42 보정 근거 폴더(_smoke/E0/)를 건드리지 않는다
@@ -41,6 +41,9 @@
 #     load_out_of_range ≠ 0 이면 회차마다 stderr 경고 줄 하나 — '경고' · 'load_out_of_range' · '회차 <n>' 을 함께 담는다 (#32).
 #     0 이면 그 경고가 없다 (#36). valid 판정식에는 넣지 않는다 (#33).
 #   params.mixed (= 회차 1 요약 config) 에 vote_pre_vus · vote_max_vus (#34 · #38). 요약 최상위 vus_peak (정수 — k6 vus 지표 max) (#38 · #49).
+#   #38 (FIX-MIXED-READRATE 게이트 3 — 기존테스트변경 #43): runs[].vote_dropped_iterations 가 0, 또는 > 0 이면 그 회차 vus_peak ≥ vote_max_vus + 1
+#     (투표 VU 상한 도달 + probe). vote_dropped_iterations 가 숫자가 아니면 실패. 랭킹 dropped 는 #38 에서 보지 않는다 (회차 경고 몫).
+#     옛 판정 vus_peak ≥ vote_max_vus + ranking_max_vus + 1 은 랭킹 VU 전부가 활성이라는 전제라 open 랭킹에서 성립하지 않는다.
 #   mixed 투표 VU env VOTE_PRE_VUS · VOTE_MAX_VUS 는 lib.sh MIXED_ENV 로 넘긴다 (#29 · #34).
 #
 # ── PATH shim (게이트 1 Q7) — WORK_DIR(mktemp, 저장소 밖) 아래 bin 디렉터리의 `k6` bash 스크립트 ──
@@ -557,8 +560,8 @@ const H = {
     });
     bad.length ? out(false, bad.join(", ") + " | " + note.join(" / ")) : out(true, note.join(" / "));
   },
-  // #38 — dropped 0 이거나 vus_peak ≥ vote_max_vus + ranking_max_vus + 1 · params.mixed pre = max = 기본값
-  //   (FIX-MIXED-READRATE 기존테스트변경 #43 — 랭킹 VU 상한은 ranking_vus 가 아니라 ranking_max_vus)
+  // #38 — 투표 dropped 0 이거나 vus_peak ≥ vote_max_vus + 1 · params.mixed pre = max = 기본값
+  //   (FIX-MIXED-READRATE 게이트 3 — 기존테스트변경 #43: 투표 VU 상한 도달 + probe. 랭킹 dropped 는 보지 않는다)
   r38(dir, wantPre, wantMax) {
     const m = man(dir);
     const runs = runsOf(m);
@@ -568,14 +571,14 @@ const H = {
     need3(runs, bad);
     if (x.vote_pre_vus !== num(wantPre)) bad.push("params.mixed.vote_pre_vus=" + J(x.vote_pre_vus) + " (기대 " + wantPre + ")");
     if (x.vote_max_vus !== num(wantMax)) bad.push("params.mixed.vote_max_vus=" + J(x.vote_max_vus) + " (기대 " + wantMax + ")");
-    const cap = num(x.vote_max_vus) + num(x.ranking_max_vus) + 1;
+    const cap = num(x.vote_max_vus) + 1;
     (runs || []).forEach((r, i) => {
-      const d = num(r.dropped_iterations), vp = S[i] ? S[i].vus_peak : undefined;
-      if (!Number.isFinite(d)) bad.push("runs[" + i + "].dropped_iterations=" + J(r.dropped_iterations));
-      else if (d > 0 && !(num(vp) >= cap)) bad.push("runs[" + i + "] dropped " + d + " 인데 " + RUNS[i] + " vus_peak=" + J(vp) + " < vote_max_vus + ranking_max_vus + 1 = " + cap + " (k6 쪽 VU 부족)");
-      note.push(RUNS[i] + " dropped " + r.dropped_iterations + " · vus_peak " + J(vp));
+      const d = r.vote_dropped_iterations, vp = S[i] ? S[i].vus_peak : undefined;
+      if (typeof d !== "number" || !Number.isFinite(d)) bad.push("runs[" + i + "].vote_dropped_iterations=" + J(d) + " (숫자 아님)");
+      else if (d > 0 && !(num(vp) >= cap)) bad.push("runs[" + i + "] vote_dropped " + d + " 인데 " + RUNS[i] + " vus_peak=" + J(vp) + " < vote_max_vus + 1 = " + cap + " (투표 VU 상한 전 dropped — k6 쪽 VU 부족)");
+      note.push(RUNS[i] + " vote_dropped " + J(d) + " · vus_peak " + J(vp));
     });
-    if (!Number.isFinite(cap)) bad.push("params.mixed vote_max_vus=" + J(x.vote_max_vus) + " · ranking_max_vus=" + J(x.ranking_max_vus) + " (상한 계산 불가)");
+    if (!Number.isFinite(cap)) bad.push("params.mixed vote_max_vus=" + J(x.vote_max_vus) + " (상한 계산 불가)");
     bad.length ? out(false, bad.join(", ") + " | " + note.join(" / ")) : out(true, "params.mixed pre " + x.vote_pre_vus + " = max " + x.vote_max_vus + " · " + note.join(" / ") + " (상한 " + cap + ")");
   },
   // #39 — vote_failed_rate 0 · vote_status 201 뿐 · 1561 등식 true
@@ -918,7 +921,7 @@ dir_row 37 "경계 실행에서 잠금이 부하 중에 걸렸다" \
   "$EG" "$EG_NOTE" r37 "$EG" "$LOCK_SECONDS" "${LOCK_ARGS[@]}"
 
 dir_row 38 "경계 실행에서 k6 쪽 VU 부족 dropped 없음" \
-  "params.mixed vote_pre_vus = vote_max_vus = 기본값(k6 inspect 기본 구성 pre ${PRE_MAIN:-?} · max ${MAX_MAIN:-?}) · 회차마다 dropped_iterations 0, 또는 dropped > 0 이면 그 회차 요약 vus_peak ≥ vote_max_vus + ranking_max_vus + 1" \
+  "params.mixed vote_pre_vus = vote_max_vus = 기본값(k6 inspect 기본 구성 pre ${PRE_MAIN:-?} · max ${MAX_MAIN:-?}) · 회차마다 runs[].vote_dropped_iterations 숫자 · 0, 또는 > 0 이면 그 회차 요약 vus_peak ≥ vote_max_vus + 1 (랭킹 dropped 는 보지 않음)" \
   "$EG" "$EG_NOTE" r38 "$EG" "${PRE_MAIN:-}" "${MAX_MAIN:-}"
 
 dir_row 39 "잠금은 지연만, 실패 없음" \
