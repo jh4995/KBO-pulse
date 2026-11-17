@@ -281,7 +281,7 @@ bash perf/scripts/run_experiment.sh <ID> --base <기준ID> --test mixed   # 본 
 
 세 회차 모두 투표 실패 0(status 201 만 — 500 · 409 · 0 없음) · `load_out_of_range` 0 · 1561 등식 일치 · 회차 `valid=true` · 락 대기 0 이다.
 E0 혼합 부하에서 postgres 는 CPU 한도(2 vCPU)에 붙어 있다 — 혼합 랭킹 p50 약 400ms 는 DB CPU 포화 상태의 값이다 (실험 카드 해석 시 참고).
-쓰기를 4초 막는 경계 실행(`perf/checks/fixcalib_run.sh` #37–#39, R 200 · 30초 회차)에서도 세 회차 dropped 0 · `vus_peak` 800–874(상한 1,021) · 투표 실패 0 이었다
+쓰기를 4초 막는 경계 실행(`perf/checks/fixcalib_run.sh` #37–#39, R 200 · 30초 회차)에서도 2026-11-17 세 번의 실행(각 세 회차) 모두 dropped 0 · `vus_peak` 781–895(상한 1,021 — 실행마다 달라진다) · 투표 실패 0 이었다
 (같은 조건에서 이전 VU 50/400 은 회차당 dropped 약 440–470).
 
 인수 검사: `bash perf/checks/prep5_static.sh`(k6 구성 · lib.sh 함수 · git · README) · `bash perf/checks/prep5_run.sh`(본 측정 거부 · mixed smoke 2회 · 리셋 nginx · read smoke — 컨테이너와 kbo_db 를 바꾼다).
