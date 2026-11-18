@@ -1,0 +1,43 @@
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5347.21..5347.23 rows=5 width=27) (actual time=20.999..23.063 rows=5 loops=1)
+   Buffers: shared hit=207
+   ->  Sort  (cost=5347.21..5349.24 rows=810 width=27) (actual time=20.997..23.060 rows=5 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=207
+         ->  Finalize GroupAggregate  (cost=5228.46..5333.76 rows=810 width=27) (actual time=20.939..23.015 rows=22 loops=1)
+               Group Key: p.player_id
+               Buffers: shared hit=204
+               ->  Gather Merge  (cost=5228.46..5321.61 rows=810 width=27) (actual time=20.928..22.998 rows=42 loops=1)
+                     Workers Planned: 1
+                     Workers Launched: 1
+                     Buffers: shared hit=204
+                     ->  Sort  (cost=4228.45..4230.48 rows=810 width=27) (actual time=18.470..18.475 rows=21 loops=2)
+                           Sort Key: p.player_id
+                           Sort Method: quicksort  Memory: 26kB
+                           Buffers: shared hit=204
+                           Worker 0:  Sort Method: quicksort  Memory: 26kB
+                           ->  Partial HashAggregate  (cost=4181.22..4189.32 rows=810 width=27) (actual time=18.354..18.368 rows=21 loops=2)
+                                 Group Key: p.player_id
+                                 Batches: 1  Memory Usage: 49kB
+                                 Buffers: shared hit=197
+                                 Worker 0:  Batches: 1  Memory Usage: 49kB
+                                 ->  Hash Join  (cost=28.65..3607.89 rows=114666 width=19) (actual time=0.187..12.112 rows=100000 loops=2)
+                                       Hash Cond: (v.player_id = p.player_id)
+                                       Buffers: shared hit=197
+                                       ->  Parallel Index Only Scan using idx_votes_game_player on votes v  (cost=0.42..3277.09 rows=114666 width=4) (actual time=0.020..3.956 rows=100000 loops=2)
+                                             Index Cond: (game_id = 1561)
+                                             Heap Fetches: 0
+                                             Buffers: shared hit=174
+                                       ->  Hash  (cost=18.10..18.10 rows=810 width=19) (actual time=0.143..0.144 rows=810 loops=2)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 49kB
+                                             Buffers: shared hit=20
+                                             ->  Seq Scan on players p  (cost=0.00..18.10 rows=810 width=19) (actual time=0.006..0.053 rows=810 loops=2)
+                                                   Buffers: shared hit=20
+ Planning:
+   Buffers: shared hit=264
+ Planning Time: 1.643 ms
+ Execution Time: 23.295 ms
+(39 rows)
+
