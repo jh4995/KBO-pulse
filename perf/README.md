@@ -109,13 +109,14 @@ override 구성(1-1)이 떠 있고 템플릿 DB(1-2)가 있는 상태에서 실�
 bash perf/scripts/run_experiment.sh E0 --base E0 --smoke      # 절차 확인 (10 VU · 10초 × 3, 약 1.5분) → perf/results/_smoke/E0/<스탬프>/
 bash perf/scripts/run_experiment.sh <ID> --base <기준ID>      # 본 측정 (400 VU · 2분 × 3, 약 8–9분) → perf/results/<ID>/<스탬프>/
 REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   # ④ Redis 사용만 true (E0~E7 은 기본 false)
+bash perf/scripts/run_experiment.sh E7a --base E4 --smoke     # 앱 환경 적용물 perf/env/E7a.env (RANKING_SOURCE=mv) — 아래 "앱 환경 적용물"
 ```
 
 `run_experiment.sh <ID> --base <기준ID> [--test read|mixed] [--smoke]`
 
 | 인자 · 환경변수 | 기본값 | 뜻 |
 |---|---|---|
-| `<ID>` | — | 실험 ID (영문 · 숫자 · `_` `.` `-`, 첫 글자는 영문 · 숫자 · `_`). 그 적용물 `perf/pg/<ID>.conf` → `perf/sql/experiments/<ID>.sql` 중 있는 것을 기준 위에 얹는다 |
+| `<ID>` | — | 실험 ID (영문 · 숫자 · `_` `.` `-`, 첫 글자는 영문 · 숫자 · `_`). 그 적용물 `perf/pg/<ID>.conf` → `perf/sql/experiments/<ID>.sql` → `perf/env/<ID>.env` 중 있는 것을 기준 위에 얹는다 |
 | `--base <기준ID>` | (필수) | 기준 상태 = `perf/bases/<기준ID>.list` |
 | `--test` | `read` | `read` = `perf/k6/ranking.js`. `--test mixed` = `perf/k6/mixed_1561.js` (투표 + 랭킹 + 반영 지연, 1-4) |
 | `--smoke` | — | 짧은 부하, 출력은 `perf/results/_smoke/` 에만. k6 버전 불일치 · 커밋 안 된 변경 · `kbo-*` 외 실행 중 컨테이너가 있어도 경고만, 카드는 확인하지 않는다 |
@@ -126,18 +127,32 @@ REDIS_ENABLED=true bash perf/scripts/run_experiment.sh <ID> --base <기준ID>   
 | `STAGGER_MS` | `10` | (read) 첫 반복 전 VU 별 시차 단위 ms (400 VU → 약 4초). 아래 "처음 연결 시차" 참고 |
 | `CONN_ERROR_SLEEP_MS` | `100` | (read) 연결 실패(status 0) 뒤 대기 ms. 아래 "처음 연결 시차" 참고 |
 | `*_CPUS` · `*_MEM` | 1-1 과 같다 | compose.sh 에 그대로 넘긴다. `PG_CONF` 는 받지 않는다 — 적용 목록의 conf 로 정한다(없으면 `base`) |
+| `RANKING_SOURCE` · `RANKING_REFRESH_MS` | (받지 않는다) | 앱 랭킹 경로 — 적용 목록의 env(아래 "앱 환경 적용물")로 정한다(없으면 `live` · 빈 값). 호출 셸의 값은 쓰지 않는다(`PG_CONF` 와 같다) |
 
-**기준 목록** `perf/bases/<기준ID>.list` — 한 줄에 적용물 하나, 적용 순서대로, `perf/` 기준 경로(`pg/<이름>.conf` · `sql/experiments/<이름>.sql` 만).
+**기준 목록** `perf/bases/<기준ID>.list` — 한 줄에 적용물 하나, 적용 순서대로, `perf/` 기준 경로(`pg/<이름>.conf` · `sql/experiments/<이름>.sql` · `env/<이름>.env` 만).
 빈 파일 = 아무것도 얹지 않은 기준(`perf/bases/E0.list`). CR · 앞뒤 공백 · 빈 줄은 무시한다.
 목록이 없거나, 허용 위치 밖 항목 · 없는 파일이 있거나, 같은 적용물이 두 번 나오거나(목록에 이번 ID 의 적용물을 또 적은 경우 — 이중 적용),
-목록과 이번 ID 를 합쳐 conf 가 둘 이상이면 시작을 거부한다 (`PG_CONF` 는 하나만 고를 수 있다).
+목록과 이번 ID 를 합쳐 conf 가 둘 이상이거나 env 가 둘 이상이면 시작을 거부한다 (`PG_CONF` · 앱 env 는 하나만 고를 수 있다).
+누적 기준 `perf/bases/E4.list` = `sql/experiments/E4.sql` (E7a · E7b 는 `--base E4`).
 
-**시작 거부** — 아무 상태도 바꾸지 않고 exit 1: 인자 오류 · 기준 목록 오류 · `REDIS_ENABLED` 값 · (mixed) `mixed_1561.js` 초기화 거부(1-4) ·
+**앱 환경 적용물** `perf/env/<ID>.env` (E7-CODE) — app-1 · app-2 재생성에 넘기는 env. 줄마다 `KEY=VALUE`, 빈 줄 · `#` 주석 줄 허용.
+허용 키는 `RANKING_SOURCE`(`live` | `mv` | `agg`) · `RANKING_REFRESH_MS`(양의 정수 ms, `RANKING_SOURCE=mv` 일 때만 — mv 면 필수) 둘뿐이다.
+conf · sql 처럼 기준 목록 항목(`env/<이름>.env`)이나 ID 자동 해석(`perf/env/<ID>.env`, conf → sql → env 순으로 이번 ID 적용물 뒤)으로 붙고, sha256 이 manifest `applies` 에 남는다.
+env 가 없으면 `RANKING_SOURCE=live` · `RANKING_REFRESH_MS` 빈 값 — override(`perf/docker-compose.perf.yml`)의 기본값과 같아 E0 ~ E4 는 기준선 그대로다.
+실효값은 manifest `app_env` 에 남고, 앱 재생성 뒤 두 컨테이너의 env 와 기동 로그 실효값 줄(`[app-n] RANKING_SOURCE=<v> RANKING_REFRESH_MS=<v|->`)을 확인한다(mixed 는 회차마다).
+앱 동작: `live` = 기존 GROUP BY 랭킹 SQL 그대로 · `agg` = 집계 테이블 `ranking_agg`(`perf/sql/experiments/E7b.sql`, 투표 트리거로 즉시 반영) ·
+`mv` = Materialized View `ranking_mv`(`perf/sql/experiments/E7a.sql`) — 앱마다 `RANKING_REFRESH_MS` 주기로 advisory lock 을 얻은 쪽만
+`REFRESH MATERIALIZED VIEW CONCURRENTLY` 를 한다(pool 밖 전용 연결 — 앱당 DB 연결 +1, `application_name=kbo_ranking_refresh`). 주기마다 앱 로그 한 줄
+`[ranking-refresh][<앱>] start=<UTC ISO> ms=<소요> result=<refreshed|skipped_locked|skipped_running|error>` — 회차 구간의 줄은 `run<n>/refresh_log.txt` 로 남는다.
+EXPLAIN 은 실효 `RANKING_SOURCE` 의 SQL 로 한다 (아래 산출물 `explain.txt`). 앱은 `REDIS_ENABLED=false` 일 때만 이 경로를 쓴다.
+
+**시작 거부** — 아무 상태도 바꾸지 않고 exit 1: 인자 오류 · 기준 목록 오류 · 앱 환경 적용물 오류(허용 밖 키 · 같은 키 두 번 · `RANKING_SOURCE` 값 ·
+mv 인데 `RANKING_REFRESH_MS` 없음 · 양의 정수 아님 · mv 가 아닌데 `RANKING_REFRESH_MS` 있음 — stderr 에 파일 · 키 이름) · `REDIS_ENABLED` 값 · (mixed) `mixed_1561.js` 초기화 거부(1-4) ·
 `perf/.experiment.lock` 이 이미 있음(동시에 시작해도 lock 은 원자적으로 하나만 생긴다).
 **본 측정에서는** 아래 사유를 모두 모아 사유마다 `거부:` 로 시작하는 stderr 줄 하나(그 줄에 대상)로 내고 거부한다 — `--smoke` 는 앞의 셋을 경고만 하고 카드는 확인하지 않는다:
 
 - k6 버전 — `k6 version` 첫 줄의 버전이 고정 버전 `2.3.0`(`perf/scripts/lib.sh` 의 `K6_VERSION_PIN` 한 곳 — 호출 환경의 값으로 바꿀 수 없다)과 다름 — 줄에 설치된 버전과 고정 버전. `--smoke` 는 stderr 경고만 한다 (manifest `k6_version` 은 첫 줄 그대로)
-- 감시 경로(`server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml`)에 커밋 안 된 변경(`git status --porcelain`) — 줄에 변경 경로
+- 감시 경로(`server perf/k6 perf/pg perf/sql perf/scripts perf/bases perf/env db k6 docker-compose.yml`)에 커밋 안 된 변경(`git status --porcelain`) — 줄에 변경 경로
 - `kbo-` 로 시작하지 않는 실행 중 컨테이너(`docker ps`) — 줄에 이름. 정지는 사용자가 직접 한다 (스크립트는 다른 프로젝트 컨테이너를 건드리지 않는다)
 - 실험 카드 `perf/results/<ID>/card.md` 가 없음 · git 이 추적하지 않음(untracked) · 커밋 안 된 변경 — 줄에 카드 경로. 카드는 사전 등록이라 측정 전에 커밋한다
 
@@ -153,7 +168,7 @@ k6 가 일시정지에 오지 못하고 끝나면(120초 안에 오지 못하면
 워밍업은 집계 구간 밖이라 일시정지 없이 돈다. pgss · pg_stat_io 초기화와 덤프 시점은 그대로다(k6 시작 전 초기화 · k6 종료 뒤 덤프 — VU 초기화 구간은 요청이 없다).
 준비 = 리셋(1-2, 앱 시작 뒤 nginx 재시작) → 1561 투표 수 → prometheus · grafana 정지(처음 한 번) → DDL(목록 순) →
 postgres 재생성(`up -d --wait --force-recreate --no-deps`, 적용 conf 로 — shared_buffers 를 비운다) →
-app-1 · app-2 재생성(`--no-deps`, `REDIS_ENABLED`) → nginx 재시작 → 두 앱 컨테이너 안 `/check/db` · env · 기동 로그(`Vote 초기화 완료`) 확인 → Redis `FLUSHALL`.
+app-1 · app-2 재생성(`--no-deps`, `REDIS_ENABLED` · `RANKING_SOURCE` · `RANKING_REFRESH_MS`) → nginx 재시작 → 두 앱 컨테이너 안 `/check/db` · env · 기동 로그(`Vote 초기화 완료` · 랭킹 경로 실효값 줄) 확인 → Redis `FLUSHALL`.
 `read` 는 준비를 실험 시작 때 **한 번** 하고, `mixed` 는 회차 2 · 3 앞에서 준비 → `pg_stat_statements_reset()` → 워밍업을 **다시** 한다 (1-4).
 nginx 는 앱을 다시 시작 · 재생성할 때마다 재시작한다(`lib.sh` `refresh_nginx` — `start_apps` · `restart_stopped_apps` · 앱 재생성 뒤) —
 앱이 다른 IP 를 받으면 nginx(고정 upstream, 시작 때 한 번만 이름을 푼다)가 옛 IP 로 보내 502 가 난다. 모니터링은 리셋 뒤에 멈춘다(PREP-4 순서 그대로).
@@ -164,7 +179,8 @@ nginx 는 앱을 다시 시작 · 재생성할 때마다 재시작한다(`lib.sh
 **끝나거나 실패하면** (trap) 샘플러 정리 → (실패면) 리셋 중 멈춘 앱 시작 · manifest `status=failed`(+ `failed_step`) → 멈춘 prometheus · grafana 다시 시작 → **이 실행이 만든** lock 만 삭제.
 측정 중에는 `perf/.experiment.lock` 이 있다 — 그동안 인수 검사 · `npm test` 를 돌리지 않는다.
 
-**종료 후 상태** — app-1 · app-2(지정한 `REDIS_ENABLED`) · postgres(적용 conf)는 **측정 상태 그대로 둔다**. 스크립트가 끝에 상태와 아래 되돌리는 명령을 출력한다:
+**종료 후 상태** — app-1 · app-2(지정한 `REDIS_ENABLED` · 적용 env 의 `RANKING_SOURCE`) · postgres(적용 conf)는 **측정 상태 그대로 둔다**. 스크립트가 끝에 상태와 아래 되돌리는 명령을 출력한다
+(셸에 `RANKING_SOURCE` · `RANKING_REFRESH_MS` 가 없으면 앱은 기본 `live` 로 돌아간다):
 
 ```bash
 bash perf/scripts/compose.sh up -d --wait --force-recreate --no-deps postgres    # base 설정
@@ -182,7 +198,8 @@ bash perf/scripts/compose.sh restart nginx
 | 파일 | 형식 | 내용 |
 |---|---|---|
 | `manifest.json` | JSON | 아래 키 |
-| `explain.txt` | psql 텍스트 | `perf/sql/explain_ranking.sql` — 측정 대상 랭킹 SQL 의 `EXPLAIN (ANALYZE, BUFFERS)` (1561, 5), 회차 3 뒤 |
+| `explain.txt` | psql 텍스트 | 측정 대상 랭킹 SQL 의 `EXPLAIN (ANALYZE, BUFFERS)` (1561, 5), 회차 3 뒤 — 실효 `RANKING_SOURCE` 로 고른다: `live` = `perf/sql/explain_ranking.sql` · `mv` = `perf/sql/explain_ranking_mv.sql` · `agg` = `perf/sql/explain_ranking_agg.sql` |
+| `run<n>/refresh_log.txt` | 텍스트 | (`RANKING_SOURCE=mv` 일 때만 — 아니면 만들지 않는다) 회차 집계 구간(`docker logs --since <회차 시작> --until <회차 끝>`) 두 앱 로그의 `[ranking-refresh]` 줄, 줄 앞에 앱 이름(`app-1 <원래 줄>` · `app-2 <원래 줄>`). 줄이 없어도 파일은 만든다 |
 | `run<n>/k6_summary.json` | JSON | 실효 `vus` · `duration` · `url`, `http_reqs`(count, rate), `http_req_duration`(avg, min, med, max, p(90), p(95), p(99)), `http_req_failed`(rate), `ranking_failed`(rate · passes = 실패 수 · fails = 성공 수), `iterations`, `test_run_duration_ms`, 실효 `stagger_ms` · `conn_error_sleep_ms`, `conn_failed`(count = 연결 실패(status 0) 수 — 없으면 0. `ranking_failed` 실패에도 들어 있다) |
 | `run<n>/pgss.csv` | CSV (헤더) | `perf/sql/snapshot_stats.sql` — kbo_db(dbid = current_database())의 `pg_stat_statements`: queryid · calls · total/mean/min/max/stddev_exec_time · rows · shared_blks_hit/read/dirtied/written · temp_blks · blk_read/write_time · plans · query. 회차 시작 때 초기화 |
 | `run<n>/pg_stat_io.csv` | CSV (헤더) | `pg_stat_io`(PG16) 전체 행 — backend_type · object · context · reads · hits · writes · extends · evictions … · stats_reset. 회차 시작 때 `pg_stat_reset_shared('io')` |
@@ -191,7 +208,7 @@ bash perf/scripts/compose.sh restart nginx
 
 `manifest.json` 키 — 실행: `id` · `base` · `test` · `smoke` · `status`(running · completed · failed) · `failed_step` · `started_at` · `ended_at` · `output_dir` · `params{vus, duration, warmup, url, runs, mixed}`(`mixed` 는 1-4, read 는 null) /
 git: `git{commit, commit_time, status(감시 경로 porcelain 줄 배열), dirty}` · `card{path(perf/results/<ID>/card.md), checked(본 측정 true · smoke false — 확인 안 함), sha256(본 측정 카드 sha256 · smoke null)}` /
-적용 · 설정: `applies[{path, kind(conf|sql), source(base|id), sha256}]`(적용 순서) · `pg_conf` · `show{이름: {setting(SHOW 형태), source, sourcefile}}`(shared_buffers · effective_cache_size · work_mem · maintenance_work_mem · random_page_cost · max_connections · jit · max_parallel_workers_per_gather · shared_preload_libraries · pg_stat_statements.track) · `nondefault_settings` · `pending_restart_count` · `file_settings_error_count` · `postmaster_start_time` · `server_version` /
+적용 · 설정: `applies[{path, kind(conf|sql|env), source(base|id), sha256}]`(적용 순서) · `app_env{RANKING_SOURCE, RANKING_REFRESH_MS}`(앱 랭킹 경로 실효값, 문자열 — env 가 없으면 `live` · `""`) · `pg_conf` · `show{이름: {setting(SHOW 형태), source, sourcefile}}`(shared_buffers · effective_cache_size · work_mem · maintenance_work_mem · random_page_cost · max_connections · jit · max_parallel_workers_per_gather · shared_preload_libraries · pg_stat_statements.track) · `nondefault_settings` · `pending_restart_count` · `file_settings_error_count` · `postmaster_start_time` · `server_version` /
 데이터: `votes_indexes[{name, definition, size_bytes}]`(DDL 적용 뒤) · `votes_1561_after_reset` · `reset{template, strategy:"WAL_LOG", seconds}` /
 환경: `images{postgres, redis, nginx, app-1, app-2: {ref, id, repo_digests}}` · `resources{PG_CPUS … REDIS_MEM(null = compose 기본값), inspect{컨테이너: nano_cpus, memory, memory_swap}}` · `k6_version` ·
 `redis_enabled{requested, app_env{app-1, app-2}, init_log{app-1, app-2: 'Vote 초기화 완료' 횟수}}` · `redis_flushall` · `apps_started_at` · `postgres_started_at` · `running_containers`(측정 직전 `docker ps`) · `monitoring_stopped` /
@@ -344,6 +361,7 @@ E0 혼합 부하에서 postgres 는 CPU 한도(2 vCPU)에 붙어 있다 — 혼�
 | 부하 생성기 k6 `v2.0.0-rc1` → `v2.3.0` 고정(`perf/scripts/lib.sh` `K6_VERSION_PIN`, 다르면 `run_experiment.sh` 가 본 측정 거부 · smoke 경고) · 혼합 투표 시나리오 VU `preAllocatedVUs`/`maxVUs` 50/400 → pre = max = `VOTE_RATE` × 5 (기본 1000 · smoke 100, env `VOTE_PRE_VUS` · `VOTE_MAX_VUS`) — 쓰기가 막히지 않으면 도착 일정이 같고, 막히면 k6 가 VU 를 즉석 생성하느라 버리던 반복(dropped) 대신 실제 쓰기량을 유지한다. manifest `runs[].load_out_of_range` · 요약 `vus_peak` 추가. 투표 도착률 기본값 · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-MIXED-CALIB | 부하 생성기(read · mixed) · 혼합 투표 시나리오 | E0 측정 전 변경이라 2학기 실험 간 비교에는 영향 없다. 1학기와는 이미 PREP-4 · PREP-5 행에서 직접 비교하지 않는다 — 추가 손실 없음. 투표 VU 를 미리 확보해 k6 메모리가 늘었다 — 회차당 k6 시작 · 정리 부담(회차 시간 − k6 실행 시간)은 약 2–4초로 VU 40–60 인 smoke 와 같은 수준(보정 · 경계 실행 실측). 투표 도착률 기본값 200/s 는 보정 실행으로 확정했다(§1-4 기본값 보정) |
 | 혼합 측정 부하 모델 · 회차 집계 구간 — ① 혼합 랭킹 시나리오 고정 VU(closed, 기본 20 VU · smoke 5) → 고정 도착률(open, `constant-arrival-rate`, 기본 30/s · smoke 3/s, VU pre = max = `RANKING_RATE` × 5, env `RANKING_RATE` · `RANKING_PRE_VUS` · `RANKING_MAX_VUS` — 옛 `RANKING_VUS` 는 거부). 혼합 측정 = 고정 읽기 + 고정 쓰기, 혼합 랭킹 지표는 지연 · 실패율 · dropped. 혼합 워밍업도 같은 랭킹 도착률(`mixed_1561.js` 랭킹만 모드, 투표 없음 — `ranking.js` 대신). 시나리오별 dropped(`vote_dropped_iterations` · `ranking_dropped_iterations`) 추가, 랭킹 dropped 도 회차마다 경고(유효 판정 밖). ② 회차 집계 구간(read · mixed) = k6 부하 구간 — k6 를 일시정지로 띄워 VU 초기화 뒤 재개하고 k6 종료에서 끝낸다. `runs[].started_at` ~ `ended_at` · `wait_events.csv` · `docker_stats.csv` · `lock_wait` 에서 k6 시작 · 끝 구간(회차당 약 2–4초, 부하 없음)이 빠지고 뺀 시간을 `runs[].excluded_start_s` · `excluded_end_s` 에 남긴다. mixed `params.vus` = null. pgss · pg_stat_io 초기화 · 덤프 시점 · 투표 도착률 200/s · `ranking.js`(read 400 VU closed) · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-MIXED-READRATE | 혼합(투표 + 랭킹) 부하 모델 · 회차 시각 · 샘플(read · mixed) | E0 측정 전 변경이라 2학기 실험 간 비교에는 영향 없다. 이전 혼합 보정 실행(§1-4 기본값 보정 — 랭킹 20 VU closed · 옛 집계 구간)의 postgres CPU(회차 평균 190–196%) · 혼합 랭킹 지연(p50 약 400ms) 수치는 부하 모델과 집계 구간이 달라 새 수치와 비교하지 않는다. 옛 구간에는 부하 없는 샘플이 섞여 회차 평균 CPU 가 낮게 나왔다(샘플 1개당 약 5%p). 랭킹 도착률 기본값 30/s 는 보정 실행으로 정했다(§1-4 랭킹 도착률 보정 — 35/s 는 postgres CPU 회차 평균 140% 초과로 기각) |
 | 읽기 부하(read, `perf/k6/ranking.js`) 처음 연결 시차 · 연결 오류 대기 — ① 첫 반복 전에만 VU 마다 `(__VU − 1) × STAGGER_MS` 를 쉰다(기본 10ms, 400 VU → 약 4초에 걸쳐 처음 연결). 두 번째 반복부터는 쉬지 않는다. ② 응답 status 0(연결 실패)일 때만 `CONN_ERROR_SLEEP_MS`(기본 100ms) 쉬고 다음 반복으로 간다 — 그 요청은 그대로 `ranking_failed` 실패이고 실패율 판정 · 1% 기준은 불변. 정상 응답 경로(status ≠ 0)에는 sleep 없음. ③ 요약에 `stagger_ms` · `conn_error_sleep_ms` · `conn_failed.count`(연결 실패 수) 추가. read 워밍업 · 회차가 같은 스크립트 · 같은 동작. 원인: Windows → Docker Desktop 포트 포워딩이 400 VU 동시 연결 몰림을 받지 못해 연결 거부가 회차 내내 이어졌다(E0 read smoke 실패율 33–43%). VU 수 · 실행기(constant-vus, closed) · 부하 시간 · 응답 검사 · 혼합 부하 · server 코드 · 랭킹 SQL · 투표 쿼리 수 · pool · PG 설정 · 시드 · 인덱스는 불변 | FIX-READ-CONNBURST | 읽기 부하(read 워밍업 · 회차) | 회차 시작 약 4초(10ms × 399, 2분 회차의 약 3%) 동안 부하가 덜 찬다 — 회차 집계 구간에서 빼지 않으므로 read RPS · p50 절대값에 약간 들어간다. 모든 실험에 같은 크기로 들어가 2학기 실험 간 비교에는 중립이다. 연결 오류 대기는 연결 실패 뒤에만 쉬므로 실패가 없으면(클라우드 Linux 호스트 — 이 포트 포워딩 경로가 없다) 영향 없다. 클라우드에서도 같은 스크립트를 그대로 쓴다(시차를 끄지 않는다). 1학기 read 와는 이미 직접 비교하지 않으므로 추가 손실 없다 |
+| 앱 환경 적용물 · DB 모드 랭킹 경로 선택 — `perf/env/<ID>.env`(허용 키 `RANKING_SOURCE` · `RANKING_REFRESH_MS`)를 기준 목록 · ID 적용물로 받아 app-1 · app-2 재생성에 넘기고 manifest `applies`(kind env) · `app_env` 에 남긴다. override 가 두 키를 앱에 넘긴다(기본 `RANKING_SOURCE=live` · `RANKING_REFRESH_MS` 빈 값 — 호출 셸 값은 쓰지 않는다). `voteService.getRankingDB` 에 경로 분기 1개(`live` = 기존 `getRankingByGame` 그대로 · `mv` = `ranking_mv` · `agg` = `ranking_agg`) · 앱 기동 로그 실효값 줄 1줄 추가 · `mv` 일 때만 앱 안 REFRESH 스케줄러(advisory lock, pool 밖 전용 연결 — 앱당 DB 연결 +1). EXPLAIN 은 실효 경로의 SQL(`explain_ranking_mv.sql` · `explain_ranking_agg.sql`, live 는 `explain_ranking.sql` 그대로), mv 회차는 `run<n>/refresh_log.txt` 추가. 누적 기준 `perf/bases/E4.list` 신설. live 랭킹 SQL · 파라미터 · 쿼리 수 · 투표 쿼리 수(`castVoteDB`) · pool · PG 설정 · 시드 · Redis 경로는 불변 | E7-CODE | DB 모드 랭킹 읽기(`getRankingDB`) · 앱 env · 측정 도구 | 기본이 `live` 라 E0 ~ E4 재측정 결과는 바뀌지 않는다(같은 SQL · 같은 쿼리 수, 기동 로그 1줄만 늘어난다). E7a(`mv`) · E7b(`agg`)의 차이는 적용 목록(env · DDL)으로 manifest 에 기록된다. E7a 의 전용 REFRESH 연결(앱당 +1)과 E7b 의 투표 트리거는 그 실험의 변수다 — 각 카드 · notes 에 적는다 |
 
 ## 3. 중간보고서 서술과 코드의 차이
 
