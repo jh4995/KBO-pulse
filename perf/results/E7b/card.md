@@ -128,8 +128,12 @@
   - 시각 형식(busybox · node 이미지 `date`)은 smoke 1 에서 확인한다
   - 수집 셸 3개 · 2초 간격은 미미한 부하로 미리 등록한다 ("다른 부하" 예외)
 - 상한 (N = nginx 의 출발 포트 수, `ip_local_port_range` 에서. E7a 측정 뒤 값 32768–60999 이면 28,232)
-  - B_nginx = min(nginx `tcp_max_tw_buckets`, 2 × N) — upstream 이 앱 두 개
+  - B_nginx = min(nginx `tcp_max_tw_buckets`, N)
+    - **수정 (2026-11-18, smoke 관측 뒤 · 본 측정 전, 사용자 결정)**: 처음 등록은 2 × N(upstream 앱 두 개)이었다
+    - read smoke `perf/results/_smoke/E7b/20261118T083433Z/`(소켓 파일은 결과 폴더 밖)에서 nginx tw 가 28,506–29,165 에서 평평해졌다 — N(28,232) 근처이고 2N(56,464)에는 다가가지 않았다
+    - 2N 으로 두면 메커니즘이 맞아도 비율이 0.5 근처라 "지지"가 나올 수 없다. 다른 판정 줄(0.9 · 0.5 · 전환 2회 · tw 하강)은 바꾸지 않는다. notes "계획 변경"에 적는다
   - B_app = min(그 앱 `tcp_max_tw_buckets`, N) — 앱 쪽 TIME_WAIT 튜플은 (앱:3000, nginx:출발 포트)
+  - sysctl (smoke, 세 컨테이너 같음): `ip_local_port_range` 32768–60999 · `tcp_max_tw_buckets` 65536 · `tcp_fin_timeout` 60 · `tcp_tw_reuse` 2 → B_nginx = B_app = 28,232
 - 정렬: S1 의 시각과 nginx 로그 4초 구간 RPS · docker_stats nginx CPU 를 회차 구간(manifest `runs[]`) 안에서 맞춘다
 
 | 결과 (회차마다, 위에서부터) | 판정 |
