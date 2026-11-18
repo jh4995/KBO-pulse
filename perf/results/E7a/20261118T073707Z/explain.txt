@@ -1,0 +1,26 @@
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=23.35..23.37 rows=5 width=27) (actual time=0.129..0.130 rows=5 loops=1)
+   Buffers: shared hit=14
+   ->  Sort  (cost=23.35..23.41 rows=22 width=27) (actual time=0.128..0.129 rows=5 loops=1)
+         Sort Key: m.vote_count DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=14
+         ->  Hash Join  (cost=2.75..22.99 rows=22 width=27) (actual time=0.034..0.103 rows=22 loops=1)
+               Hash Cond: (p.player_id = m.player_id)
+               Buffers: shared hit=11
+               ->  Seq Scan on players p  (cost=0.00..18.10 rows=810 width=19) (actual time=0.003..0.035 rows=810 loops=1)
+                     Buffers: shared hit=10
+               ->  Hash  (cost=2.48..2.48 rows=22 width=12) (actual time=0.013..0.013 rows=22 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on ranking_mv m  (cost=0.00..2.48 rows=22 width=12) (actual time=0.005..0.007 rows=22 loops=1)
+                           Filter: (game_id = 1561)
+                           Rows Removed by Filter: 96
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=279
+ Planning Time: 1.272 ms
+ Execution Time: 0.247 ms
+(22 rows)
+
