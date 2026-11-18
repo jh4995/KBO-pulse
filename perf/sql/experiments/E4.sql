@@ -1,0 +1,11 @@
+-- ──────────────────────────────────────────────
+-- E4 — 인덱스: votes (game_id, player_id) 커버링 인덱스 추가
+--
+-- 출처: perf/results/E4/card.md (사전 등록), .claude/db-tuning-plan.md §3 인덱스 행 · §5 표 2 E4 · §12 "E4 인덱스 적용 · 누적"
+-- 이유: 랭킹 집계는 idx_votes_game(game_id) 으로 1561 행 20만 개를 찾은 뒤 heap 에서 player_id 를 읽는다.
+--       (game_id, player_id) 인덱스는 이 쿼리가 votes 에서 읽는 열을 모두 담아 Index Only Scan 으로 heap 접근을 없앤다.
+-- 변수는 인덱스 하나 추가다. 기존 4개(idx_votes_game 포함)는 지우지 않는다 — 투표 때 인덱스 하나를 더 갱신하는
+-- 쓰기 비용이 그대로 드러나게 한다. 힌트 · 설정 변경 · VACUUM · ANALYZE 없음 (어떤 인덱스를 쓸지는 플래너가 정한다).
+-- run_experiment 가 리셋 뒤 · postgres 재생성 전에 측정 DB 에 적용한다 (mixed 는 회차마다).
+-- ──────────────────────────────────────────────
+CREATE INDEX idx_votes_game_player ON votes (game_id, player_id);
