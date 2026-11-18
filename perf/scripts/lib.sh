@@ -36,7 +36,9 @@
 #   (PREP-4 측정 실행 — run_experiment.sh)
 #   valid_id <이름>                  실험 · 기준 ID 이름 규칙 (compose.sh 의 PG_CONF 규칙과 같다)
 #   acquire_lock / release_lock      측정 lock 원자 생성 · 이 실행이 만든 lock 만 삭제
-#   resolve_applies <기준ID> <ID>    기준 목록 + 이번 ID 적용물 풀기 (위치 · 존재 · 이중 적용 · conf 수 검사)
+#   resolve_applies <기준ID> <ID>    기준 목록 + 이번 ID 적용물 풀기 (위치 · 존재 · 이중 적용 · conf 수 · env 수 · env 내용 검사)
+#   check_env_apply <env 경로>       앱 환경 적용물 perf/<경로> 내용 검사 (허용 키 · 값 · 중복 키) — E7-CODE
+#   env_apply_get <env 경로> <키>    앱 환경 적용물의 값 (없으면 빈 출력) — E7-CODE
 #   watch_status                     감시 경로의 커밋 안 된 변경 (git status --porcelain)
 #   make_stamp_dir <상위 디렉터리>   UTC 스탬프 폴더를 -p 없이 만든다 (이미 있으면 거부)
 #   psql_stdin <db> [psql 옵션...]   stdin 의 SQL 을 컨테이너 psql 한 세션으로 실행
@@ -436,8 +438,15 @@ ID_RE="^${NAME_RE}\$"
 # 기준 목록 항목으로 허용하는 위치 (perf/ 기준 경로)
 APPLY_CONF_RE="^pg/${NAME_RE}\\.conf\$"
 APPLY_SQL_RE="^sql/experiments/${NAME_RE}\\.sql\$"
-# 커밋 안 된 변경이 있으면 본 측정을 거부하는 경로 (PREP-4 오케 결정 3)
-WATCH_PATHS=(server perf/k6 perf/pg perf/sql perf/scripts perf/bases db k6 docker-compose.yml)
+# 앱 환경 적용물 (E7-CODE) — app-1 · app-2 재생성에 넘기는 env. 목록 + ID 를 합쳐 하나만
+APPLY_ENV_RE="^env/${NAME_RE}\\.env\$"
+# 앱 환경 적용물에 쓸 수 있는 키 · RANKING_SOURCE 값 (server/src/services/voteService.js resolveRankingConfig 와 같은 규칙)
+APP_ENV_KEYS=(RANKING_SOURCE RANKING_REFRESH_MS)
+RANKING_SOURCE_VALUES=(live mv agg)
+# RANKING_REFRESH_MS 상한 — setInterval 최대 지연 (넘으면 Node 가 1ms 로 바꾼다. 앱도 같은 값으로 거부한다)
+RANKING_REFRESH_MS_MAX=2147483647
+# 커밋 안 된 변경이 있으면 본 측정을 거부하는 경로 (PREP-4 오케 결정 3 · E7-CODE perf/env)
+WATCH_PATHS=(server perf/k6 perf/pg perf/sql perf/scripts perf/bases perf/env db k6 docker-compose.yml)
 # wait_event 샘플러 세션의 application_name — postgres DB 에 붙으므로 pgss 덤프(kbo_db dbid)에서 빠진다
 SAMPLER_APP="perf_sampler"
 # docker stats 샘플 대상
@@ -476,14 +485,98 @@ release_lock() {
   LOCK_TOKEN=""
 }
 
+# env_apply_lines <env 경로> — perf/<경로> 의 주석 · 빈 줄이 아닌 줄 (CR · 앞뒤 공백 제거)
+env_apply_lines() {
+  local line
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line//$'\r'/}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [ -n "$line" ] || continue
+    [ "${line:0:1}" != "#" ] || continue
+    printf '%s\n' "$line"
+  done <"$ROOT_DIR/perf/$1"
+}
+
+# check_env_apply <env 경로> — 앱 환경 적용물 perf/<경로>(perf/ 기준, env/<이름>.env)의 내용을 검사한다.
+#   줄마다 KEY=VALUE, 빈 줄 · '#' 주석 줄 허용. 거부(stderr 에 파일 · 키 이름, 1):
+#   KEY=VALUE 형식이 아닌 줄 · 허용 밖 키(APP_ENV_KEYS 밖) · 같은 키 두 번 · RANKING_SOURCE 값이 live | mv | agg 밖 ·
+#   mv 인데 RANKING_REFRESH_MS 가 없거나 양의 정수(RANKING_REFRESH_MS_MAX 이하)가 아님 · mv 가 아닌데 RANKING_REFRESH_MS 가 있음.
+#   RANKING_SOURCE 가 없으면 live 로 본다
+check_env_apply() {
+  local f="perf/$1" line key val k ok source="" has_source=0 refresh="" has_refresh=0
+  local -A seen=()
+  while IFS= read -r line; do
+    if [[ ! "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+      echo "앱 환경 적용물 $f 의 줄 '$line' 은 KEY=VALUE 형식이 아니다" >&2
+      return 1
+    fi
+    key="${BASH_REMATCH[1]}"
+    val="${BASH_REMATCH[2]}"
+    ok=0
+    for k in "${APP_ENV_KEYS[@]}"; do [ "$k" = "$key" ] && ok=1; done
+    if [ "$ok" != "1" ]; then
+      echo "앱 환경 적용물 $f 의 키 '$key' 는 쓸 수 없다 (허용 키: ${APP_ENV_KEYS[*]})" >&2
+      return 1
+    fi
+    if [ -n "${seen[$key]:-}" ]; then
+      echo "앱 환경 적용물 $f 에 키 $key 가 두 번 있다" >&2
+      return 1
+    fi
+    seen[$key]=1
+    case "$key" in
+      RANKING_SOURCE) source="$val"; has_source=1 ;;
+      RANKING_REFRESH_MS) refresh="$val"; has_refresh=1 ;;
+    esac
+  done < <(env_apply_lines "$1")
+
+  if [ "$has_source" = "1" ]; then
+    ok=0
+    for k in "${RANKING_SOURCE_VALUES[@]}"; do [ "$k" = "$source" ] && ok=1; done
+    if [ "$ok" != "1" ]; then
+      echo "앱 환경 적용물 $f 의 RANKING_SOURCE='$source' 는 쓸 수 없다 (${RANKING_SOURCE_VALUES[*]})" >&2
+      return 1
+    fi
+  else
+    source=live
+  fi
+  if [ "$source" = "mv" ]; then
+    if [ "$has_refresh" != "1" ]; then
+      echo "앱 환경 적용물 $f 가 RANKING_SOURCE=mv 인데 RANKING_REFRESH_MS 가 없다 (양의 정수 ms)" >&2
+      return 1
+    fi
+    if [[ ! "$refresh" =~ ^[1-9][0-9]*$ ]] || [ "${#refresh}" -gt "${#RANKING_REFRESH_MS_MAX}" ] \
+       || { [ "${#refresh}" -eq "${#RANKING_REFRESH_MS_MAX}" ] && [[ "$refresh" > "$RANKING_REFRESH_MS_MAX" ]]; }; then
+      echo "앱 환경 적용물 $f 의 RANKING_REFRESH_MS='$refresh' 는 양의 정수(ms, $RANKING_REFRESH_MS_MAX 이하)가 아니다" >&2
+      return 1
+    fi
+  elif [ "$has_refresh" = "1" ]; then
+    echo "앱 환경 적용물 $f 가 RANKING_SOURCE=$source 인데 RANKING_REFRESH_MS 가 있다 (mv 일 때만 쓴다)" >&2
+    return 1
+  fi
+}
+
+# env_apply_get <env 경로> <키> — 앱 환경 적용물 perf/<경로> 에서 <키> 의 값 (없으면 빈 출력). check_env_apply 를 통과한 파일에만 쓴다
+env_apply_get() {
+  local line
+  while IFS= read -r line; do
+    if [ "${line%%=*}" = "$2" ]; then
+      printf '%s' "${line#*=}"
+      return 0
+    fi
+  done < <(env_apply_lines "$1")
+}
+
 # resolve_applies <기준ID> <ID> — perf/bases/<기준ID>.list 의 항목(적용 순서) 뒤에 이번 ID 의 적용물
-#   (perf/pg/<ID>.conf → perf/sql/experiments/<ID>.sql 중 있는 것)을 붙여 "<perf/ 기준 경로>|<conf|sql>|<base|id>" 줄로 출력한다.
+#   (perf/pg/<ID>.conf → perf/sql/experiments/<ID>.sql → perf/env/<ID>.env 중 있는 것)을 붙여
+#   "<perf/ 기준 경로>|<conf|sql|env>|<base|id>" 줄로 출력한다.
 #   목록은 한 줄에 하나, CR · 앞뒤 공백 · 빈 줄을 무시한다. 거부(stderr, 1): 목록 없음 · 허용 위치 밖 항목 ·
-#   항목 파일 없음 · 같은 적용물이 두 번(이중 적용) · conf 가 2개 이상 (PG_CONF 는 하나만 고를 수 있다)
+#   항목 파일 없음 · 같은 적용물이 두 번(이중 적용) · conf 가 2개 이상 (PG_CONF 는 하나만 고를 수 있다) ·
+#   env 가 2개 이상 (앱 env 는 하나만 — E7-CODE) · env 내용 오류(check_env_apply)
 #   호출하는 쪽은 반환값이 0 일 때만 출력을 쓴다 (검사하면서 바로 출력한다)
 resolve_applies() {
   local base="$1" id="$2" list="perf/bases/$1.list" line p i kind
-  local items=() sources=() confs=()
+  local items=() sources=() confs=() envs=()
   local -A seen=()
   if [ ! -f "$ROOT_DIR/$list" ]; then
     echo "기준 목록 $list 가 없다 — --base $base 를 쓸 수 없다 (빈 파일 = 아무것도 얹지 않은 기준)" >&2
@@ -499,6 +592,7 @@ resolve_applies() {
   done <"$ROOT_DIR/$list"
   if [ -f "$ROOT_DIR/perf/pg/$id.conf" ]; then items+=("pg/$id.conf"); sources+=(id); fi
   if [ -f "$ROOT_DIR/perf/sql/experiments/$id.sql" ]; then items+=("sql/experiments/$id.sql"); sources+=(id); fi
+  if [ -f "$ROOT_DIR/perf/env/$id.env" ]; then items+=("env/$id.env"); sources+=(id); fi
 
   for i in "${!items[@]}"; do
     p="${items[$i]}"
@@ -507,8 +601,11 @@ resolve_applies() {
       confs+=("$p")
     elif [[ "$p" =~ $APPLY_SQL_RE ]]; then
       kind=sql
+    elif [[ "$p" =~ $APPLY_ENV_RE ]]; then
+      kind=env
+      envs+=("$p")
     else
-      echo "기준 목록 $list 의 항목 '$p' 는 허용 위치 밖이다 (pg/<이름>.conf 또는 sql/experiments/<이름>.sql 만)" >&2
+      echo "기준 목록 $list 의 항목 '$p' 는 허용 위치 밖이다 (pg/<이름>.conf · sql/experiments/<이름>.sql · env/<이름>.env 만)" >&2
       return 1
     fi
     if [ ! -f "$ROOT_DIR/perf/$p" ]; then
@@ -520,10 +617,17 @@ resolve_applies() {
       return 1
     fi
     seen[$p]=1
+    if [ "$kind" = "env" ]; then
+      check_env_apply "$p" || return 1
+    fi
     printf '%s|%s|%s\n' "$p" "$kind" "${sources[$i]}"
   done
   if [ "${#confs[@]}" -ge 2 ]; then
     echo "PG 설정(conf)은 하나만 고를 수 있다 — 기준 목록 $list 와 이번 ID $id 를 합쳐 ${#confs[@]}개: ${confs[*]}" >&2
+    return 1
+  fi
+  if [ "${#envs[@]}" -ge 2 ]; then
+    echo "앱 환경 적용물(env)은 하나만 고를 수 있다 — 기준 목록 $list 와 이번 ID $id 를 합쳐 ${#envs[@]}개: ${envs[*]}" >&2
     return 1
   fi
 }

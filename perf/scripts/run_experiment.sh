@@ -6,9 +6,11 @@
 #   예)    bash perf/scripts/run_experiment.sh E0 --base E0 --smoke
 #          bash perf/scripts/run_experiment.sh E0 --base E0 --test mixed --smoke
 # 인자:
-#   <ID>             실험 ID — 그 적용물(perf/pg/<ID>.conf → perf/sql/experiments/<ID>.sql 중 있는 것)을 기준 위에 얹는다
+#   <ID>             실험 ID — 그 적용물(perf/pg/<ID>.conf → perf/sql/experiments/<ID>.sql → perf/env/<ID>.env 중 있는 것)을 기준 위에 얹는다
 #   --base <기준ID>  기준 상태 = perf/bases/<기준ID>.list — 한 줄에 적용물 하나, 적용 순서대로, perf/ 기준 경로
-#                    (pg/<이름>.conf · sql/experiments/<이름>.sql 만). 빈 파일 = 아무것도 얹지 않은 기준
+#                    (pg/<이름>.conf · sql/experiments/<이름>.sql · env/<이름>.env 만). 빈 파일 = 아무것도 얹지 않은 기준
+#                    앱 환경 적용물 env (E7-CODE) = app-1 · app-2 재생성에 넘기는 RANKING_SOURCE · RANKING_REFRESH_MS — 목록 + ID 를 합쳐 하나만,
+#                    내용은 lib.sh check_env_apply 로 시작 전에 검사한다. 없으면 RANKING_SOURCE=live · RANKING_REFRESH_MS 빈 값 (E0 ~ E4 기준선 그대로)
 #   --test read      읽기 부하 perf/k6/ranking.js (기본). 리셋 · 재생성은 실험 시작 때 한 번
 #   --test mixed     혼합 부하 perf/k6/mixed_1561.js (1561 투표 + 랭킹 + 반영 지연). 회차마다 리셋부터 워밍업까지 다시 한다
 #                    (세 회차 모두 1561 = 200,000 에서 시작하고 유저 200,001~300,000 을 회차마다 다시 쓴다)
@@ -32,16 +34,17 @@
 #   PG_CPUS · PG_MEM · APP_CPUS · APP_MEM · REDIS_CPUS · REDIS_MEM   compose.sh 에 그대로 넘긴다 (perf/README.md §1-1)
 #   TEMPLATE_DB · SNAPSHOT_DB · PG_USER · APP_URL · APP_WAIT        lib.sh 와 같다
 #   PG_CONF 는 받지 않는다 — 적용 목록의 conf 로 정한다 (없으면 base)
-# 순서:    사전 검사(인자 · 기준 목록 · mixed 구성(k6 inspect) · 본 측정이면 k6 버전 · 커밋 안 된 변경 · kbo-* 외 컨테이너 · 카드) →
+#   RANKING_SOURCE · RANKING_REFRESH_MS 도 받지 않는다 — 적용 목록의 env 로 정한다 (없으면 live · 빈 값). 호출 셸의 값은 덮어쓴다
+# 순서:    사전 검사(인자 · 기준 목록(env 내용 포함) · mixed 구성(k6 inspect) · 본 측정이면 k6 버전 · 커밋 안 된 변경 · kbo-* 외 컨테이너 · 카드) →
 #          lock → 결과 폴더 →
 #          준비(리셋(앱 시작 뒤 nginx 재시작) → 1561 투표 수 → prometheus · grafana 정지(처음 한 번) → DDL(목록 순) →
-#               postgres 재생성(PG_CONF) → app-1 · app-2 재생성(REDIS_ENABLED) → nginx 재시작 → 앱 /check/db · env · 기동 로그 확인 →
-#               Redis FLUSHALL) → manifest(running) → pg_stat_statements 초기화 → 워밍업 →
+#               postgres 재생성(PG_CONF) → app-1 · app-2 재생성(REDIS_ENABLED · RANKING_SOURCE · RANKING_REFRESH_MS) → nginx 재시작 →
+#               앱 /check/db · env · 기동 로그 확인 → Redis FLUSHALL) → manifest(running) → pg_stat_statements 초기화 → 워밍업 →
 #          회차 ×3 (mixed 는 회차 2 · 3 앞에서 준비 → pg_stat_statements 초기화 → 워밍업을 다시 한다 —
 #                   health → (mixed) 1561 투표 수 → pgss · pg_stat_io 초기화 → k6 (일시정지로 시작 → 부하 직전 상태 대기 →
 #                   회차 시작 시각 · 샘플러 → 재개 → k6 종료 = 회차 끝 시각 → 샘플러 정지) →
-#                   pgss · pg_stat_io 덤프 → health → 회차 PG 상태 · (mixed) 1561 투표 수 → 회차 판정 · 락 대기 집계) →
-#          EXPLAIN → manifest(completed)
+#                   pgss · pg_stat_io 덤프 → (mv) 회차 구간 REFRESH 로그 → health → 회차 PG 상태 · (mixed) 1561 투표 수 → 회차 판정 · 락 대기 집계) →
+#          EXPLAIN(RANKING_SOURCE 별 SQL) → manifest(completed)
 #          끝나거나 실패하면 (trap) 샘플러 · k6 정리 → (실패면) 멈춘 앱 시작 · manifest(failed) → 모니터링 재시작 → lock 해제 (이 실행이 만든 lock 만)
 # 회차 집계 구간 (FIX-MIXED-READRATE, read · mixed): runs[].started_at ~ ended_at · wait_events.csv · docker_stats.csv · lock_wait 는
 #          k6 부하 구간이다 — k6 를 `run --paused --address K6_API_ADDR` 로 띄워 VU 초기화가 끝나 일시정지(REST API /v1/status 의
@@ -51,8 +54,9 @@
 # 회차 유효: health 전후 ok · k6 exit 0 · ranking_failed.rate ≤ MAX_FAIL_RATE · (mixed) vote_failed.rate ≤ MAX_FAIL_RATE.
 #          (mixed) 투표 · 랭킹 시나리오 dropped(vote_dropped_iterations · ranking_dropped_iterations) > 0 · load_out_of_range > 0 ·
 #          1561 등식 불일치(votes_1561_consistent=false)는 유효 판정에 넣지 않고 회차마다 경고만 한다
-# 종료 후: app-1 · app-2(REDIS_ENABLED) · postgres(PG_CONF) 는 측정 상태 그대로 둔다 — 되돌리는 명령을 출력한다
+# 종료 후: app-1 · app-2(REDIS_ENABLED · RANKING_SOURCE) · postgres(PG_CONF) 는 측정 상태 그대로 둔다 — 되돌리는 명령을 출력한다
 # 산출물:  <결과 폴더>/manifest.json · explain.txt · run1~3/{k6_summary.json, pgss.csv, pg_stat_io.csv, wait_events.csv, docker_stats.csv}
+#          (RANKING_SOURCE=mv 일 때만) run1~3/refresh_log.txt — 회차 구간 두 앱 로그의 '[ranking-refresh]' 줄 (줄 앞에 'app-1 ' · 'app-2 ')
 #          결과 폴더 = perf/results/<ID>/<UTC 스탬프>/ (smoke 는 perf/results/_smoke/<ID>/<UTC 스탬프>/), 이미 있으면 거부
 # 종료 코드: 0 = 완료, 1 = 거부 · 실패 (stderr 에 이유 — 본 측정 거부 사유는 사유마다 '거부:' 로 시작하는 줄 하나)
 # ──────────────────────────────────────────────
@@ -69,7 +73,12 @@ MAX_FAIL_RATE=0.01
 RANKING_JS="perf/k6/ranking.js"
 MIXED_JS="perf/k6/mixed_1561.js"
 SNAPSHOT_SQL="perf/sql/snapshot_stats.sql"
-EXPLAIN_SQL="perf/sql/explain_ranking.sql"
+# EXPLAIN SQL — 앱 RANKING_SOURCE 별 (live = 기존 파일 그대로). 실제로 쓰는 파일은 EXPLAIN_SQL (적용 목록을 푼 뒤 정한다)
+EXPLAIN_SQL_LIVE="perf/sql/explain_ranking.sql"
+EXPLAIN_SQL_MV="perf/sql/explain_ranking_mv.sql"
+EXPLAIN_SQL_AGG="perf/sql/explain_ranking_agg.sql"
+# 앱 REFRESH 스케줄러 로그 표지 (server/src/services/voteService.js createRankingRefresher)
+REFRESH_LOG_MARK="[ranking-refresh]"
 # 측정 중 정지하는 compose 서비스 (자원 제한이 없는 컨테이너를 변수에서 뺀다)
 MON_SERVICES=(prometheus grafana)
 # 회차 k6 의 REST API 주소 (k6 기본 포트 — 일시정지 · 재개에 쓴다, FIX-MIXED-READRATE) · 일시정지 상태를 기다리는 상한(초)
@@ -299,6 +308,7 @@ write_manifest() {
     printf '  "resources": %s,\n' "${RESOURCES_JSON:-null}"
     printf '  "k6_version": %s,\n' "$(json_str_or_null "$K6_VERSION")"
     printf '  "redis_enabled": {"requested": %s, "app_env": {%s}, "init_log": {%s}},\n' "$REDIS_ENABLED" "$REDIS_ENV_JSON" "$REDIS_INIT_JSON"
+    printf '  "app_env": {"RANKING_SOURCE": %s, "RANKING_REFRESH_MS": %s},\n' "$(json_str "$RANKING_SOURCE")" "$(json_str "$RANKING_REFRESH_MS")"
     printf '  "redis_flushall": %s,\n' "$(json_str_or_null "$FLUSH")"
     printf '  "apps_started_at": {%s},\n' "$APPS_STARTED_JSON"
     printf '  "postgres_started_at": %s,\n' "$(json_str_or_null "$PG_STARTED")"
@@ -316,8 +326,8 @@ print_restore() {
   [ "$1" = "0" ] || out=2
   {
     echo "[종료 후 상태] 측정 상태 그대로 둔다 — postgres: $([ "$PG_RECREATED" = "1" ] && echo "PG_CONF=$PG_CONF_SEL" || echo "재생성 전에 멈춤") ·" \
-      "app-1 · app-2: $([ "$APPS_RECREATED" = "1" ] && echo "REDIS_ENABLED=$REDIS_ENABLED" || echo "재생성 전에 멈춤")"
-    echo "  되돌리는 명령 (base 설정 · .env 의 REDIS_ENABLED):"
+      "app-1 · app-2: $([ "$APPS_RECREATED" = "1" ] && echo "REDIS_ENABLED=$REDIS_ENABLED · RANKING_SOURCE=$RANKING_SOURCE${RANKING_REFRESH_MS:+ · RANKING_REFRESH_MS=$RANKING_REFRESH_MS}" || echo "재생성 전에 멈춤")"
+    echo "  되돌리는 명령 (base 설정 · .env 의 REDIS_ENABLED · RANKING_SOURCE 기본 live — 셸에 RANKING_SOURCE · RANKING_REFRESH_MS 가 없을 때):"
     echo "    bash perf/scripts/compose.sh up -d --wait --force-recreate --no-deps postgres"
     echo "    bash perf/scripts/compose.sh up -d --force-recreate --no-deps app-1 app-2"
     echo "    bash perf/scripts/compose.sh restart nginx"
@@ -400,19 +410,37 @@ unset RANKING_ONLY
 # 적용 목록 — 기준 목록 + 이번 ID 의 적용물 (위치 · 존재 · 이중 적용 · conf 수 검사)
 APPLIES="$(resolve_applies "$BASE" "$ID")" || refuse "적용 목록을 풀 수 없다 (--base $BASE · ID $ID)"
 PG_CONF_SEL="base"
+ENV_APPLY=""
 APPLIES_JSON=""
 SQL_APPLIES=()
 while IFS='|' read -r a_path a_kind a_src; do
   [ -n "$a_path" ] || continue
   a_sha="$(sha256sum -- "$ROOT_DIR/perf/$a_path" | cut -d' ' -f1)"
   APPLIES_JSON="$APPLIES_JSON${APPLIES_JSON:+, }{\"path\": $(json_str "$a_path"), \"kind\": \"$a_kind\", \"source\": \"$a_src\", \"sha256\": \"$a_sha\"}"
-  if [ "$a_kind" = "conf" ]; then
-    PG_CONF_SEL="${a_path#pg/}"
-    PG_CONF_SEL="${PG_CONF_SEL%.conf}"
-  else
-    SQL_APPLIES+=("$a_path")
-  fi
+  case "$a_kind" in
+    conf)
+      PG_CONF_SEL="${a_path#pg/}"
+      PG_CONF_SEL="${PG_CONF_SEL%.conf}"
+      ;;
+    env) ENV_APPLY="$a_path" ;;
+    *) SQL_APPLIES+=("$a_path") ;;
+  esac
 done <<<"$APPLIES"
+
+# 앱 랭킹 경로 실효값 — 적용 목록의 env 에서만 정한다 (호출 셸의 RANKING_SOURCE · RANKING_REFRESH_MS 는 쓰지 않는다 — PG_CONF 와 같다).
+#   env 가 없으면 live · 빈 값 (override 기본값과 같다 — E0 ~ E4 기준선 그대로). 값은 resolve_applies(check_env_apply)가 이미 검사했다
+RANKING_SOURCE="live"
+RANKING_REFRESH_MS=""
+if [ -n "$ENV_APPLY" ]; then
+  RANKING_SOURCE="$(env_apply_get "$ENV_APPLY" RANKING_SOURCE)"
+  RANKING_SOURCE="${RANKING_SOURCE:-live}"
+  RANKING_REFRESH_MS="$(env_apply_get "$ENV_APPLY" RANKING_REFRESH_MS)"
+fi
+case "$RANKING_SOURCE" in
+  mv) EXPLAIN_SQL="$EXPLAIN_SQL_MV" ;;
+  agg) EXPLAIN_SQL="$EXPLAIN_SQL_AGG" ;;
+  *) EXPLAIN_SQL="$EXPLAIN_SQL_LIVE" ;;
+esac
 
 for cmd in docker k6 git sha256sum curl; do
   command -v "$cmd" >/dev/null 2>&1 || refuse "$cmd 가 없다"
@@ -493,9 +521,11 @@ if [ "$SMOKE" != "1" ]; then
   CARD_SHA="$(sha256sum -- "$ROOT_DIR/$CARD_PATH" | cut -d' ' -f1)"
 fi
 
-# PG_CONF · REDIS_ENABLED 는 이 실행이 정한 값으로 모든 compose.sh 호출에 넘긴다 (자원 제한은 호출한 셸 그대로)
+# PG_CONF · REDIS_ENABLED · RANKING_SOURCE · RANKING_REFRESH_MS 는 이 실행이 정한 값으로 모든 compose.sh 호출에 넘긴다
+#   (자원 제한은 호출한 셸 그대로)
 export PG_CONF="$PG_CONF_SEL"
 export REDIS_ENABLED
+export RANKING_SOURCE RANKING_REFRESH_MS
 
 # ──────────────────────────────────────────────
 # 정리 (trap) — 이 실행이 lock 을 만든 뒤에만 정리한다
@@ -579,6 +609,51 @@ stop_monitoring() {
   fi
 }
 
+# container_env_of <컨테이너> <키> — Config.Env 의 값 (키가 없으면 "(없음)")
+container_env_of() {
+  local v
+  v="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" 2>/dev/null | tr -d '\r' \
+    | awk -v k="$2=" 'index($0, k) == 1 { print substr($0, length(k) + 1); found = 1; exit } END { if (!found) print "(없음)" }' || true)"
+  printf '%s' "$v"
+}
+
+# check_app_ranking_env — 두 앱 컨테이너의 RANKING_SOURCE · RANKING_REFRESH_MS(Config.Env)가 이 실행의 실효값과 같고,
+#   컨테이너 시작 뒤 기동 로그에 실효값 줄(voteService.init — 'RANKING_SOURCE=<v> RANKING_REFRESH_MS=<v|->')이 있는지 확인한다.
+#   어긋나면 die (REDIS_ENABLED 확인과 같은 자리 — mixed 는 회차마다)
+check_app_ranking_env() {
+  local c app st src ms startn bad="" want_line
+  want_line="RANKING_SOURCE=$RANKING_SOURCE RANKING_REFRESH_MS=${RANKING_REFRESH_MS:--}"
+  for c in "${APP_CONTAINERS[@]}"; do
+    app="${c#kbo-}"
+    st="$(started_of "$c")"
+    src="$(container_env_of "$c" RANKING_SOURCE)"
+    ms="$(container_env_of "$c" RANKING_REFRESH_MS)"
+    startn="$(docker logs --since "$st" "$c" 2>&1 | tr -d '\r' | grep -cF -- "$want_line" || true)"
+    [ "$src" = "$RANKING_SOURCE" ] || bad="$bad $app env RANKING_SOURCE=$src;"
+    [ "$ms" = "$RANKING_REFRESH_MS" ] || bad="$bad $app env RANKING_REFRESH_MS=$ms;"
+    [ "${startn:-0}" != "0" ] || bad="$bad $app 기동 로그에 '$want_line' 없음;"
+  done
+  [ -z "$bad" ] || die "앱 랭킹 경로 확인 실패 (기대 $want_line) —$bad"
+  echo "[앱] $want_line (env · 기동 로그 일치)"
+}
+
+# save_refresh_log <회차 디렉터리> <회차 시작 ISO> <회차 끝 ISO> — (RANKING_SOURCE=mv 일 때만) 회차 구간 두 앱 로그의
+#   '[ranking-refresh]' 줄을 <회차 디렉터리>/refresh_log.txt 로 남긴다 (줄 앞에 'app-1 ' · 'app-2 '). 줄이 없어도 파일은 만든다.
+#   로그를 읽지 못하면 경고만 한다 (회차 판정에 넣지 않는다)
+save_refresh_log() {
+  local f="$ROOT_DIR/$1/refresh_log.txt" c app
+  [ "$RANKING_SOURCE" = "mv" ] || return 0
+  : >"$f"
+  for c in "${APP_CONTAINERS[@]}"; do
+    app="${c#kbo-}"
+    if ! docker logs --since "$2" --until "$3" "$c" >"$f.$app" 2>&1; then
+      echo "run_experiment: 경고 — $c 로그를 읽지 못했다 ($1/refresh_log.txt 가 비어 있을 수 있다)" >&2
+    fi
+    tr -d '\r' <"$f.$app" | grep -F -- "$REFRESH_LOG_MARK" | sed "s/^/$app /" >>"$f" || true
+    rm -f -- "$f.$app"
+  done
+}
+
 # prepare_state — 리셋 → 1561 투표 수 → (처음 한 번) 모니터링 정지 → DDL → postgres · app 재생성 → nginx 재시작 →
 #   앱 확인 → Redis FLUSHALL. read 는 실험 시작 때 한 번, mixed 는 회차마다 부른다
 # - 모니터링은 리셋 뒤에 멈춘다 (PREP-4 순서 그대로). 리셋 · app 재생성 뒤에는 nginx 를 재시작한다 —
@@ -610,7 +685,7 @@ prepare_state() {
   PG_STARTED="$(started_of kbo-postgres)"
 
   STEP="app 재생성"
-  echo "[앱] app-1 · app-2 를 REDIS_ENABLED=$REDIS_ENABLED 로 재생성"
+  echo "[앱] app-1 · app-2 를 REDIS_ENABLED=$REDIS_ENABLED · RANKING_SOURCE=$RANKING_SOURCE${RANKING_REFRESH_MS:+ · RANKING_REFRESH_MS=$RANKING_REFRESH_MS} 로 재생성"
   APPS_RECREATED=1
   compose_do up -d --force-recreate --no-deps app-1 app-2 || die "app-1 · app-2 재생성 실패"
 
@@ -639,6 +714,7 @@ prepare_state() {
   done
   [ -z "$redis_bad" ] || die "REDIS_ENABLED=$REDIS_ENABLED 확인 실패 —$redis_bad"
   echo "[앱] /check/db 직접 확인 ok · REDIS_ENABLED=$REDIS_ENABLED (env · 기동 로그 일치)"
+  check_app_ranking_env
 
   STEP="Redis FLUSHALL"
   FLUSH="$(docker exec kbo-redis redis-cli FLUSHALL 2>&1 | tr -d '\r' || true)"
@@ -707,7 +783,7 @@ if [ "$SMOKE" = "1" ]; then RESULT_PARENT="perf/results/_smoke/$ID"; else RESULT
 OUT_DIR="$(make_stamp_dir "$RESULT_PARENT")" || exit 1
 STATUS="running"
 echo "[시작] $ID --base $BASE --test $TEST$([ "$SMOKE" = "1" ] && echo " --smoke") · 결과 $OUT_DIR"
-echo "[시작] 적용: $(printf '%s' "$APPLIES" | cut -d'|' -f1 | paste -sd' ' - | sed 's/^$/(없음)/') · PG_CONF=$PG_CONF_SEL · REDIS_ENABLED=$REDIS_ENABLED${P_VUS:+ · VUS=$P_VUS} · DURATION=$P_DURATION · WARMUP=$P_WARMUP"
+echo "[시작] 적용: $(printf '%s' "$APPLIES" | cut -d'|' -f1 | paste -sd' ' - | sed 's/^$/(없음)/') · PG_CONF=$PG_CONF_SEL · REDIS_ENABLED=$REDIS_ENABLED · RANKING_SOURCE=$RANKING_SOURCE${RANKING_REFRESH_MS:+ · RANKING_REFRESH_MS=$RANKING_REFRESH_MS}${P_VUS:+ · VUS=$P_VUS} · DURATION=$P_DURATION · WARMUP=$P_WARMUP"
 if [ "$TEST" = "mixed" ]; then
   echo "[시작] mixed k6 인자: ${MIXED_E_ARGS[*]} (나머지는 $MIXED_JS 기본값)"
 fi
@@ -746,6 +822,7 @@ for n in $(seq 1 "$RUNS"); do
   measure_k6 "${K6_ARGS[@]}"
   psql_stdin "$MEASURE_DB" --csv <"$ROOT_DIR/$SNAPSHOT_SQL" >"$ROOT_DIR/$RUN_DIR/pgss.csv" || die "회차 $n pg_stat_statements 덤프 실패"
   printf '%s\n' "$PG_STAT_IO_SQL" | psql_stdin "$MEASURE_DB" --csv >"$ROOT_DIR/$RUN_DIR/pg_stat_io.csv" || die "회차 $n pg_stat_io 덤프 실패"
+  save_refresh_log "$RUN_DIR" "$R_START" "$R_END"
   H_AFTER="$(apps_db_direct)"
 
   # 회차 판정 — 실패율은 k6 요약에서 읽는다 (요약 · 값이 없으면 빈 값 → 무효)
@@ -828,6 +905,7 @@ done
 # EXPLAIN → 완료
 # ──────────────────────────────────────────────
 STEP="EXPLAIN"
+echo "[EXPLAIN] $EXPLAIN_SQL (RANKING_SOURCE=$RANKING_SOURCE)"
 psql_stdin "$MEASURE_DB" <"$ROOT_DIR/$EXPLAIN_SQL" >"$ROOT_DIR/$OUT_DIR/explain.txt" || die "EXPLAIN 실패"
 
 STEP="완료"

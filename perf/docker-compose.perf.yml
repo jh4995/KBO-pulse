@@ -2,18 +2,27 @@
 # PREP-2 — 측정용 override 구성 (docker-compose.yml 위에 얹는다)
 # ============================================================
 # perf/scripts/compose.sh 로만 실행한다 — 사용법 · 환경변수 · 기본값은 perf/README.md §1-1.
-# 바꾸는 것: postgres 설정 전달(-c → 설정 파일), postgres · app-1 · app-2 · redis 자원 제한(스왑 없음).
+# 바꾸는 것: postgres 설정 전달(-c → 설정 파일), postgres · app-1 · app-2 · redis 자원 제한(스왑 없음),
+#            app-1 · app-2 랭킹 경로 env 2개(E7-CODE — RANKING_SOURCE 기본 live · RANKING_REFRESH_MS 기본 빈 값).
 # 그 밖의 항목(redis command 포함)과 nginx · prometheus · grafana 는 건드리지 않는다.
 # 상대 경로는 --project-directory(저장소 루트) 기준이다.
 # ============================================================
 
 services:
+  # RANKING_SOURCE · RANKING_REFRESH_MS — run_experiment.sh 가 앱 환경 적용물(perf/env/<이름>.env)의 실효값으로 넘긴다.
+  #   없으면 live · 빈 값 (E0 ~ E4 기준선 그대로). 해석 · 검증은 server/src/services/voteService.js resolveRankingConfig
   app-1:
+    environment:
+      RANKING_SOURCE: ${RANKING_SOURCE:-live}
+      RANKING_REFRESH_MS: ${RANKING_REFRESH_MS:-}
     cpus: ${APP_CPUS:-1}
     mem_limit: ${APP_MEM:-512m}
     memswap_limit: ${APP_MEM:-512m}
 
   app-2:
+    environment:
+      RANKING_SOURCE: ${RANKING_SOURCE:-live}
+      RANKING_REFRESH_MS: ${RANKING_REFRESH_MS:-}
     cpus: ${APP_CPUS:-1}
     mem_limit: ${APP_MEM:-512m}
     memswap_limit: ${APP_MEM:-512m}
