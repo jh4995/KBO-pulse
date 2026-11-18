@@ -13,6 +13,8 @@
 #       compose.sh 는 `bash perf/scripts/compose.sh …` 로 호출한다 (Windows 실행 비트 문제).
 #       compose.sh 가 실패하면 전제 실패가 아니라 그 행의 실패로 적는다 (exit 코드 · stderr 를 실제 칸에).
 #       compose.sh 호출 때는 PG_CONF 와 자원 제한 환경변수 6개를 지우고, 행이 정한 값만 넣는다.
+#       S5 허용 차이에 app-1 · app-2 environment 의 RANKING_SOURCE · RANKING_REFRESH_MS 추가를 더했다 (E7-CODE 기존테스트변경 #61 —
+#       앱 환경 적용물 perf/env/<ID>.env 를 override 가 앱에 넘긴다. 다른 environment 키 · 기본 구성 쪽 변화는 여전히 차이다).
 # ──────────────────────────────────────────────
 set -euo pipefail
 
@@ -83,6 +85,9 @@ const parts = raw.split("@@SEP@@").map((s) => JSON.parse(s));
 const out = [];
 
 const LIMIT_SERVICES = ["postgres", "app-1", "app-2", "redis"];
+// S5 허용 차이 — override 가 app-1 · app-2 environment 에 더하는 키 (E7-CODE 기존테스트변경 #61)
+const APP_ENV_SERVICES = ["app-1", "app-2"];
+const APP_ENV_KEYS = ["RANKING_SOURCE", "RANKING_REFRESH_MS"];
 const ALL_SERVICES = ["app-1", "app-2", "nginx", "redis", "postgres", "prometheus", "grafana"];
 
 // 서비스의 자원 제한 키 (top-level 과 deploy.resources.limits 둘 다 본다)
@@ -190,6 +195,13 @@ if (mode === "s1") {
     let b = JSON.parse(JSON.stringify(base.services[n]));
     let o = JSON.parse(JSON.stringify(ov.services[n]));
     if (LIMIT_SERVICES.includes(n)) { b = stripLimits(b); o = stripLimits(o); }
+    // E7-CODE 기존테스트변경 #61 — override 가 app-1 · app-2 environment 에 더하는 앱 환경 적용물 두 키만 허용한다
+    //   (RANKING_SOURCE · RANKING_REFRESH_MS). 기본 구성에 같은 키가 생기거나 다른 키가 바뀌면 그대로 차이로 남는다
+    if (APP_ENV_SERVICES.includes(n) && o.environment && !Array.isArray(o.environment)) {
+      for (const k of APP_ENV_KEYS) {
+        if (!(b.environment && Object.prototype.hasOwnProperty.call(b.environment, k))) delete o.environment[k];
+      }
+    }
     if (n === "postgres") {
       delete b.command; delete o.command;
       // 기본 마운트는 그대로 있어야 하고, 추가분은 bind 마운트만 허용
@@ -324,9 +336,11 @@ fi
 
 # ──────────────────────────────────────────────
 # 행 S5: override 는 범위 밖 항목을 바꾸지 않는다
-# - 허용 차이: postgres command, postgres 추가 bind 마운트, 네 서비스(postgres · app-1 · app-2 · redis) 자원 제한
+# - 허용 차이: postgres command, postgres 추가 bind 마운트, 네 서비스(postgres · app-1 · app-2 · redis) 자원 제한,
+#   app-1 · app-2 environment 에 기본 구성에 없는 RANKING_SOURCE · RANKING_REFRESH_MS 두 키 추가
+#   (E7-CODE 기존테스트변경 #61 — 앱 환경 적용물. 값 판정은 perf/checks/e7code_static.sh #43)
 # ──────────────────────────────────────────────
-S5_EXPECT="compose.sh config exit=0 · 허용 차이(postgres command · postgres 추가 bind 마운트 · 네 서비스 자원 제한) 외 차이 0"
+S5_EXPECT="compose.sh config exit=0 · 허용 차이(postgres command · postgres 추가 bind 마운트 · 네 서비스 자원 제한 · app-1 · app-2 environment 의 RANKING_SOURCE · RANKING_REFRESH_MS 추가) 외 차이 0"
 if [ "$OV_RC" != "0" ]; then
   fail S5 "범위 밖 항목 불변" "$S5_EXPECT" "$OV_ACTUAL"
 else

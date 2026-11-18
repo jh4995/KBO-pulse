@@ -3,10 +3,12 @@
 # PREP-4 인수 검사 — 파일 · git · k6 inspect 정적 확인 (명세표 행 S1–S12)
 #
 # 사용법:  bash perf/checks/prep4_static.sh
-# 전제:    git 저장소 안에서 실행한다. START_COMMIT 이 저장소에 있다. perf/README.md 가 있다.
+# 전제:    git 저장소 안에서 실행한다. START_COMMIT · END_COMMIT 이 저장소에 있다. perf/README.md 가 있다.
 #          k6 · node 가 있다 (k6 inspect 출력 · SQL 비교를 node 로 판정한다). 컨테이너는 쓰지 않는다.
 # 환경변수 (기본값):
 #   START_COMMIT=afb5cf2                  PREP-4 시작 커밋 (행 S5 의 비교 기준)
+#   END_COMMIT=0dc2d4e                    PREP-4 수용 커밋 (행 S5 의 비교 끝 — E7-CODE 기존테스트변경 #62: 이후 이슈의 정당한 변경
+#                                         (E7-CODE 의 server/src · perf/docker-compose.perf.yml)으로 HEAD 비교가 깨짐, 그 이슈의 수용 커밋으로 고정)
 #   README_PATH=<저장소>/perf/README.md   행 S12 가 읽는 문서
 # 종료 코드: 0 = 전 행 통과, 1 = 한 행 이상 실패, 2 = 전제 불충족
 #
@@ -24,6 +26,8 @@
 #       S10 은 prep3_static.sh S3 과 같은 패턴 (URL 을 지운 뒤 찾는다).
 #       S11 은 lib.sh 의 "run_compose_sh() {" 정의와 run_experiment.sh 의 주석 아닌 줄의 run_compose_sh 호출을 본다.
 #       S5 의 diff 범위: db · k6 · docker-compose.yml · nginx · server/src · perf/pg/base.conf · perf/docker-compose.perf.yml.
+#         비교는 START_COMMIT..END_COMMIT 커밋 범위만 (작업 트리 · untracked 는 보지 않는다) — 뜻 = "PREP-4 가 범위 밖을 건드리지 않았다"
+#         (E7-CODE 기존테스트변경 #62 — 그 전에는 START_COMMIT 대비 작업 트리 diff + untracked).
 #
 # RED 기록 (계획 §11): S5 · S8 · S10 은 금지 축 가드라 RED(stub)에서 구조적으로 통과한다 — stub 이 감시 경로를 건드리지 않고
 #       (S5), ranking.js stub 에 import · sleep 이 없으며 (S8), 새 파일 stub 에 절대 경로가 없기 때문이다 (S10).
@@ -37,6 +41,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$ROOT_DIR/perf/scripts/lib.sh"
 
 START_COMMIT="${START_COMMIT:-afb5cf2}"
+END_COMMIT="${END_COMMIT:-0dc2d4e}"
 README_PATH="${README_PATH:-$ROOT_DIR/perf/README.md}"
 
 RUN_SH="perf/scripts/run_experiment.sh"
@@ -56,6 +61,10 @@ if ! (cd "$ROOT_DIR" && git rev-parse --is-inside-work-tree >/dev/null 2>&1); th
 fi
 if ! (cd "$ROOT_DIR" && git rev-parse --verify --quiet "$START_COMMIT^{commit}" >/dev/null); then
   echo "[전제] START_COMMIT=$START_COMMIT 커밋이 없습니다" >&2
+  exit 2
+fi
+if ! (cd "$ROOT_DIR" && git rev-parse --verify --quiet "$END_COMMIT^{commit}" >/dev/null); then
+  echo "[전제] END_COMMIT=$END_COMMIT 커밋이 없습니다" >&2
   exit 2
 fi
 if [ ! -f "$README_PATH" ]; then
@@ -170,18 +179,16 @@ fi
 
 # ──────────────────────────────────────────────
 # 행 S5: 1학기 자산과 측정 대상 코드를 건드리지 않는다
-# - START_COMMIT 대비 작업 트리 diff (커밋 · 미커밋) + untracked
+# - START_COMMIT..END_COMMIT 커밋 범위 diff (E7-CODE 기존테스트변경 #62 — PREP-4 수용 커밋으로 고정, 작업 트리 · untracked 비교 제거)
 # ──────────────────────────────────────────────
 S5_PATHS=(db k6 docker-compose.yml nginx server/src perf/pg/base.conf perf/docker-compose.perf.yml)
-DIFF_S5="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" -- "${S5_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
-UNTRACKED_S5="$(cd "$ROOT_DIR" && git ls-files --others --exclude-standard -- "${S5_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
-ALL_S5="$(printf '%s\n%s\n' "$DIFF_S5" "$UNTRACKED_S5" | sed '/^$/d' || true)"
+ALL_S5="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" "$END_COMMIT" -- "${S5_PATHS[@]}" 2>&1 | tr -d '\r' | sed '/^$/d' || true)"
 N_S5="$(count_lines "$ALL_S5")"
 if [ "$N_S5" = "0" ]; then
-  pass S5 "git diff --name-only $START_COMMIT -- ${S5_PATHS[*]} + untracked = 0줄"
+  pass S5 "git diff --name-only $START_COMMIT $END_COMMIT -- ${S5_PATHS[*]} = 0줄"
 else
   fail S5 "1학기 자산과 측정 대상 코드를 건드리지 않는다" \
-    "$START_COMMIT 대비 ${S5_PATHS[*]} 변경 · untracked 0줄" \
+    "$START_COMMIT..$END_COMMIT 의 ${S5_PATHS[*]} 변경 0줄" \
     "${N_S5}줄: $(printf '%s' "$ALL_S5" | paste -sd',' - | cut -c1-240)"
 fi
 

@@ -4,11 +4,14 @@
 #   (명세표 행 #1–#25, #43, #50, 위치 FS — 컨테이너는 쓰지 않는다)
 #
 # 사용법:  bash perf/checks/fixcalib_static.sh
-# 전제:    git 저장소 안에서 실행한다. START_COMMIT 이 저장소에 있다. perf/README.md 가 있다.
+# 전제:    git 저장소 안에서 실행한다. START_COMMIT · END_COMMIT 이 저장소에 있다. perf/README.md 가 있다.
 #          k6 · node · git 이 있다 (k6 inspect 출력 · JSON 판정을 node 로 한다). 컨테이너는 쓰지 않는다.
 # 환경변수 (기본값):
 #   START_COMMIT=4cfb0288bae1a21fa1f76071df88eedf85ba4065   FIX-MIXED-CALIB 시작 커밋 (행 #21 · #43 의 비교 기준 —
 #                                                           tdd.py status 의 start_commit 이 아니라 이 값을 쓴다)
+#   END_COMMIT=835231e                                      FIX-MIXED-CALIB 수용 커밋 (행 #43 의 비교 끝 — E7-CODE 기존테스트변경 #64:
+#                                                           이후 이슈의 정당한 변경(E2 · E4 측정의 perf/pg/E2.conf · perf/sql/experiments/E4.sql,
+#                                                           E7-CODE 의 server/src 등)으로 HEAD 비교가 깨짐, 그 이슈의 수용 커밋으로 고정)
 #   README_PATH=<저장소>/perf/README.md                    행 #15–#22 · #50 이 읽는 문서
 # 종료 코드: 0 = 전 행 통과, 1 = 한 행 이상 실패, 2 = 전제 불충족
 #
@@ -65,7 +68,8 @@
 # 주의: #1–#7 은 `k6 inspect [-e K=V …] perf/k6/mixed_1561.js` 의 scenarios 를 node 로 읽는다 (출처: prep5_static.sh inspect).
 #         #5 · #7 의 사유는 출력에서 'mixed_1561: 구성 거부' 뒤 텍스트(스택 위치 앞까지)만 본다 — 스택의 줄 번호가 숫자 토큰으로 걸리지 않게.
 #       #8–#14 는 lib.sh 를 source 해 함수를 직접 부른다. 픽스처는 전부 WORK_DIR(mktemp, 저장소 밖)에 둔다.
-#       #43 은 START_COMMIT 대비 작업 트리 diff(커밋 · 미커밋) + untracked.
+#       #43 은 START_COMMIT..END_COMMIT 커밋 범위 diff (작업 트리 · untracked 는 보지 않는다 — 뜻 = "FIX-MIXED-CALIB 가 범위 밖을
+#         건드리지 않았다". E7-CODE 기존테스트변경 #64 — 그 전에는 START_COMMIT 대비 작업 트리 diff + untracked).
 #
 # RED 기록 (스텁: K6_VERSION_PIN="" · k6_version_ok 미구현 exit 2, mixed_1561.js 는 VU 50/400 고정 · env 없음, README 미갱신):
 #       #1–#5 · #7 은 VU 가 50/400 고정이라, #6 은 (a) 9/9 를 줘도 50/400 이라 실패한다 (계획 §6 의 "구조적 통과" 예상과 다름 — (b) 50/400 만 맞다).
@@ -81,6 +85,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$ROOT_DIR/perf/scripts/lib.sh"
 
 START_COMMIT="${START_COMMIT:-4cfb0288bae1a21fa1f76071df88eedf85ba4065}"
+END_COMMIT="${END_COMMIT:-835231e}"
 README_PATH="${README_PATH:-$ROOT_DIR/perf/README.md}"
 
 LIB_SH="perf/scripts/lib.sh"
@@ -106,6 +111,10 @@ if ! (cd "$ROOT_DIR" && git rev-parse --is-inside-work-tree >/dev/null 2>&1); th
 fi
 if ! (cd "$ROOT_DIR" && git rev-parse --verify --quiet "$START_COMMIT^{commit}" >/dev/null); then
   echo "[전제] START_COMMIT=$START_COMMIT 커밋이 없습니다" >&2
+  exit 2
+fi
+if ! (cd "$ROOT_DIR" && git rev-parse --verify --quiet "$END_COMMIT^{commit}" >/dev/null); then
+  echo "[전제] END_COMMIT=$END_COMMIT 커밋이 없습니다" >&2
   exit 2
 fi
 if [ ! -f "$README_PATH" ]; then
@@ -800,20 +809,19 @@ else
 fi
 
 # ──────────────────────────────────────────────
-# 행 #43: 측정 대상 경로 · 1학기 자산 불변 (START_COMMIT 대비 diff + untracked)
+# 행 #43: 측정 대상 경로 · 1학기 자산 불변 (START_COMMIT..END_COMMIT 커밋 범위 diff)
+#   (E7-CODE 기존테스트변경 #64 — FIX-MIXED-CALIB 수용 커밋으로 고정, 작업 트리 · untracked 비교 제거)
 #   (FIX-READ-CONNBURST 기존테스트변경 #28 — perf/k6/ranking.js 를 뺐다. 그 이슈가 첫 반복 시차 · 연결 오류 대기를 더한다.
 #    읽기 부하의 실행기 · VU · 시간 · 응답 검사 불변은 perf/checks/fixconnburst_static.sh #14 · #15 가 지킨다)
 # ──────────────────────────────────────────────
 S43_PATHS=(server/src db k6 docker-compose.yml nginx perf/pg perf/sql perf/bases perf/docker-compose.perf.yml)
-DIFF43="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" -- "${S43_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
-UNTRACKED43="$(cd "$ROOT_DIR" && git ls-files --others --exclude-standard -- "${S43_PATHS[@]}" 2>&1 | tr -d '\r' || true)"
-ALL43="$(printf '%s\n%s\n' "$DIFF43" "$UNTRACKED43" | sed '/^$/d' || true)"
+ALL43="$(cd "$ROOT_DIR" && git diff --name-only "$START_COMMIT" "$END_COMMIT" -- "${S43_PATHS[@]}" 2>&1 | tr -d '\r' | sed '/^$/d' || true)"
 N43="$(count_lines "$ALL43")"
 if [ "$N43" = "0" ]; then
-  pass 43 "git diff --name-only $START_COMMIT -- ${S43_PATHS[*]} + untracked = 0줄"
+  pass 43 "git diff --name-only $START_COMMIT $END_COMMIT -- ${S43_PATHS[*]} = 0줄"
 else
   fail 43 "측정 대상 경로 · 1학기 자산 불변" \
-    "$START_COMMIT 대비 ${S43_PATHS[*]} 변경 · untracked 0줄" \
+    "$START_COMMIT..$END_COMMIT 의 ${S43_PATHS[*]} 변경 0줄" \
     "${N43}줄: $(printf '%s' "$ALL43" | paste -sd',' - | cut -c1-240)"
 fi
 
