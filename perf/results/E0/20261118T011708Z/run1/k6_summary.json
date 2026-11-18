@@ -1,0 +1,117 @@
+{
+  "smoke": false,
+  "duration": "2m",
+  "config": {
+    "vote_rate": 200,
+    "vote_pre_vus": 1000,
+    "vote_max_vus": 1000,
+    "ranking_rate": 30,
+    "ranking_pre_vus": 150,
+    "ranking_max_vus": 150,
+    "duration": "2m",
+    "probe_interval": "1s",
+    "poll_interval": "100ms",
+    "probe_timeout": "30s",
+    "probe_player": 806,
+    "load_users": {
+      "start": 200001,
+      "end": 299000
+    },
+    "probe_users": {
+      "start": 299001,
+      "end": 300000
+    },
+    "fault_vote_player": null,
+    "fault_poll_url": null,
+    "ranking_url": "http://localhost/api/vote/1561/ranking?limit=5",
+    "poll_url": "http://localhost/api/vote/1561/ranking?limit=22"
+  },
+  "http_reqs": {
+    "count": 27842,
+    "rate": 232.0095317935402
+  },
+  "http_req_duration": {
+    "avg": 6.387218051864096,
+    "min": 0.5238,
+    "med": 3.2592,
+    "max": 397.5462,
+    "p(90)": 19.98675,
+    "p(95)": 21.393604999999994,
+    "p(99)": 27.272290000000005
+  },
+  "http_req_failed": {
+    "rate": 0
+  },
+  "vote": {
+    "count": 24001,
+    "rate": 200.00218276620782,
+    "avg": 3.956099070872068,
+    "min": 0.5238,
+    "med": 3.1822,
+    "max": 397.5462,
+    "p(90)": 4.3212,
+    "p(95)": 4.8804,
+    "p(99)": 11.5904
+  },
+  "ranking": {
+    "count": 3600,
+    "rate": 29.999077453370614,
+    "avg": 22.104005166666717,
+    "min": 14.873,
+    "med": 20.61355,
+    "max": 372.1865,
+    "p(90)": 23.66577,
+    "p(95)": 25.606319999999993,
+    "p(99)": 42.69256399999975
+  },
+  "vote_failed": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 24001
+  },
+  "ranking_failed": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 3600
+  },
+  "vote_status": {
+    "201": 24001
+  },
+  "vote_fail_codes": {},
+  "dropped_iterations": 0,
+  "vote_dropped_iterations": 0,
+  "ranking_dropped_iterations": 0,
+  "load_out_of_range": 0,
+  "vus_peak": 22,
+  "reflect_lag": {
+    "player": 806,
+    "poll_interval_ms": 100,
+    "probe_interval_ms": 1000,
+    "timeout_ms": 30000,
+    "samples": 120,
+    "reflected": 120,
+    "unreflected": 0,
+    "incomplete": 0,
+    "first_poll": 120,
+    "votes": 120,
+    "votes_created": 120,
+    "polls": 121,
+    "lag_request_ms": {
+      "avg": 0.025,
+      "max": 1
+    },
+    "lag_response_ms": {
+      "avg": 23.741666666666667,
+      "max": 52
+    },
+    "resolution_ms": {
+      "avg": 0.025,
+      "max": 1
+    },
+    "response_minus_request_ms": {
+      "min": 19
+    }
+  },
+  "iterations": 27721,
+  "test_run_duration_ms": 120003.6903
+}

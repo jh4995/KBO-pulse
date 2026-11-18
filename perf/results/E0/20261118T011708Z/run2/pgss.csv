@@ -1,0 +1,23 @@
+queryid,toplevel,calls,total_exec_time,mean_exec_time,min_exec_time,max_exec_time,stddev_exec_time,rows,shared_blks_hit,shared_blks_read,shared_blks_dirtied,shared_blks_written,temp_blks_read,temp_blks_written,blk_read_time,blk_write_time,plans,total_plan_time,query
+3729818802517323766,t,3721,93017.53129699979,24.997992823703377,15.846946,294.734491,27.484402373267518,20662,6341353,0,0,0,0,0,0,0,0,0,"SELECT
+       p.player_id,
+       p.name,
+       p.team_short,
+       COUNT(*) AS vote_count
+     FROM votes v
+     JOIN players p ON v.player_id = p.player_id
+     WHERE v.game_id = $1
+     GROUP BY p.player_id, p.name, p.team_short
+     ORDER BY vote_count DESC
+     LIMIT $2"
+3951428047322847685,t,24121,5002.188705000019,0.20737899361552145,0.065287,92.128551,1.8727468790590678,24121,725915,303,644,421,0,0,0,0,0,0,"INSERT INTO votes (game_id, player_id, user_id)
+     VALUES ($1, $2, $3)
+     RETURNING vote_id, voted_at"
+-5774719308985732804,t,24121,863.3167019999973,0.035791082542182835,0.009797,15.017683,0.12884867168878536,24121,72360,3,0,0,0,0,0,0,0,0,"SELECT EXISTS(
+       SELECT $3 FROM votes
+       WHERE game_id = $1 AND user_id = $2
+     ) AS already_voted"
+-8324721309521569976,f,24121,715.0306010000035,0.029643489117366695,0.007812,68.714737,0.5994402396799349,24121,120601,4,1,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""games"" x WHERE ""game_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+8294043435425409781,f,24121,322.43333099999955,0.013367328510426615,0.005645,53.348409,0.34363869770445665,24121,144497,229,157,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""users"" x WHERE ""user_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+6628763971297970481,f,24121,299.87625600000257,0.012432165167281647,0.005784,10.458691000000002,0.10782866285236459,24121,120601,4,8,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""players"" x WHERE ""player_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+-5445621838716420014,t,1,0.053315,0.053315,0.053315,0.053315,0,1,0,0,0,0,0,0,0,0,0,0,"SELECT pg_stat_statements_reset(), pg_stat_reset_shared('io')"

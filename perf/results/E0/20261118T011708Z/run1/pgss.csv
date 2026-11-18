@@ -1,0 +1,23 @@
+queryid,toplevel,calls,total_exec_time,mean_exec_time,min_exec_time,max_exec_time,stddev_exec_time,rows,shared_blks_hit,shared_blks_read,shared_blks_dirtied,shared_blks_written,temp_blks_read,temp_blks_written,blk_read_time,blk_write_time,plans,total_plan_time,query
+3729818802517323766,t,3721,72345.04903499995,19.442367383767767,16.074286,203.55364400000002,8.357177652286943,20662,6368152,0,0,0,0,0,0,0,0,0,"SELECT
+       p.player_id,
+       p.name,
+       p.team_short,
+       COUNT(*) AS vote_count
+     FROM votes v
+     JOIN players p ON v.player_id = p.player_id
+     WHERE v.game_id = $1
+     GROUP BY p.player_id, p.name, p.team_short
+     ORDER BY vote_count DESC
+     LIMIT $2"
+3951428047322847685,t,24121,3350.2235439999927,0.1388923984909427,0.08040199999999999,41.355744,0.39412980879612886,24121,707825,303,617,394,0,0,0,0,0,0,"INSERT INTO votes (game_id, player_id, user_id)
+     VALUES ($1, $2, $3)
+     RETURNING vote_id, voted_at"
+-5774719308985732804,t,24121,817.5491219999933,0.03389366618299393,0.009739,1.9979419999999999,0.020524508649076605,24121,72360,3,0,0,0,0,0,0,0,0,"SELECT EXISTS(
+       SELECT $3 FROM votes
+       WHERE game_id = $1 AND user_id = $2
+     ) AS already_voted"
+-8324721309521569976,f,24121,529.2321470000023,0.021940721653331007,0.007635,2.380491,0.020015158697107065,24121,120601,4,1,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""games"" x WHERE ""game_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+8294043435425409781,f,24121,254.54934200000122,0.010553017785332276,0.005484,0.9652620000000001,0.009216663575426803,24121,144497,229,157,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""users"" x WHERE ""user_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+6628763971297970481,f,24121,254.29424000000046,0.01054244185564447,0.006,0.477373,0.007324190889817504,24121,120601,4,8,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""players"" x WHERE ""player_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+-5445621838716420014,t,1,0.057668,0.057668,0.057668,0.057668,0,1,0,0,0,0,0,0,0,0,0,0,"SELECT pg_stat_statements_reset(), pg_stat_reset_shared('io')"

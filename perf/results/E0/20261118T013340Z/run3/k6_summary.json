@@ -1,0 +1,34 @@
+{
+  "vus": 400,
+  "duration": "2m",
+  "url": "http://localhost/api/vote/1561/ranking?limit=5",
+  "smoke": false,
+  "http_reqs": {
+    "count": 7434,
+    "rate": 58.64048459007183
+  },
+  "http_req_duration": {
+    "avg": 6535.683118818931,
+    "min": 30.1063,
+    "med": 6701.3196,
+    "max": 9181.0307,
+    "p(90)": 7594.21013,
+    "p(95)": 7799.488025,
+    "p(99)": 8183.47306
+  },
+  "http_req_failed": {
+    "rate": 0
+  },
+  "ranking_failed": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 7434
+  },
+  "iterations": 7434,
+  "test_run_duration_ms": 126772.4858,
+  "stagger_ms": 10,
+  "conn_error_sleep_ms": 100,
+  "conn_failed": {
+    "count": 0
+  }
+}
