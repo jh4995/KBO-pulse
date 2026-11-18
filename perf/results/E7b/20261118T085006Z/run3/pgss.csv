@@ -1,0 +1,12 @@
+queryid,toplevel,calls,total_exec_time,mean_exec_time,min_exec_time,max_exec_time,stddev_exec_time,rows,shared_blks_hit,shared_blks_read,shared_blks_dirtied,shared_blks_written,temp_blks_read,temp_blks_written,blk_read_time,blk_write_time,plans,total_plan_time,query
+8318526037351199001,t,187019,33798.975115000176,0.18072482001828846,0.039973,114.322648,1.0658697055706257,935095,2057218,0,0,0,0,0,0,0,0,0,"SELECT
+       p.player_id,
+       p.name,
+       p.team_short,
+       a.vote_count
+     FROM ranking_agg a
+     JOIN players p ON a.player_id = p.player_id
+     WHERE a.game_id = $1
+     ORDER BY vote_count DESC
+     LIMIT $2"
+-5445621838716420014,t,1,0.078302,0.078302,0.078302,0.078302,0,1,0,0,0,0,0,0,0,0,0,0,"SELECT pg_stat_statements_reset(), pg_stat_reset_shared('io')"

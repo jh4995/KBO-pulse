@@ -1,0 +1,1676 @@
+# reconnect 2026-11-18T09:03:09Z
+2026-11-18T09:03:09Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 0 alloc 61 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:11Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 0 alloc 63 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:13Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 0 alloc 56 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:15Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 0 alloc 61 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+# reconnect 2026-11-18T09:03:17Z
+2026-11-18T09:03:18Z
+sockets: used 21
+TCP: inuse 2 orphan 0 tw 1 alloc 72 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:20Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 3 alloc 65 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:22Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 4 alloc 65 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:24Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 6 alloc 65 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:26Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 7 alloc 65 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:28Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 10 alloc 74 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:30Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 67 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:32Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 59 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:34Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 47 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:36Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 45 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:38Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 50 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:40Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 45 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:42Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 45 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:44Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 45 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:46Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 15 alloc 46 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+# reconnect 2026-11-18T09:03:48Z
+2026-11-18T09:03:49Z
+sockets: used 21
+TCP: inuse 2 orphan 0 tw 1 alloc 65 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:51Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 1 alloc 53 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:53Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 3 alloc 53 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:55Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 5 alloc 53 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:57Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 6 alloc 59 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:03:59Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 8 alloc 55 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:01Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 8 alloc 55 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:03Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 8 alloc 55 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:05Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 8 alloc 55 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:07Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 8 alloc 61 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:09Z
+sockets: used 142
+TCP: inuse 124 orphan 1 tw 566 alloc 321 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:11Z
+sockets: used 547
+TCP: inuse 529 orphan 1 tw 2879 alloc 1137 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:13Z
+sockets: used 819
+TCP: inuse 801 orphan 1 tw 5998 alloc 1699 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:15Z
+sockets: used 817
+TCP: inuse 799 orphan 1 tw 9665 alloc 1695 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:17Z
+sockets: used 821
+TCP: inuse 803 orphan 4 tw 13316 alloc 1711 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:19Z
+sockets: used 816
+TCP: inuse 798 orphan 5 tw 17042 alloc 1705 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:21Z
+sockets: used 817
+TCP: inuse 799 orphan 2 tw 20624 alloc 1719 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:23Z
+sockets: used 823
+TCP: inuse 805 orphan 4 tw 24087 alloc 1731 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:25Z
+sockets: used 799
+TCP: inuse 781 orphan 10 tw 26874 alloc 1683 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:27Z
+sockets: used 783
+TCP: inuse 760 orphan 32 tw 27382 alloc 1657 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:29Z
+sockets: used 725
+TCP: inuse 701 orphan 24 tw 27527 alloc 1511 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:31Z
+sockets: used 802
+TCP: inuse 778 orphan 17 tw 27636 alloc 1688 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:33Z
+sockets: used 770
+TCP: inuse 747 orphan 30 tw 27780 alloc 1626 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:35Z
+sockets: used 787
+TCP: inuse 765 orphan 22 tw 28015 alloc 1661 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:37Z
+sockets: used 777
+TCP: inuse 753 orphan 55 tw 28187 alloc 1644 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:39Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 28485 alloc 131 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:41Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 28485 alloc 132 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:43Z
+sockets: used 386
+TCP: inuse 361 orphan 29 tw 28772 alloc 851 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:45Z
+sockets: used 698
+TCP: inuse 673 orphan 51 tw 28852 alloc 1429 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:47Z
+sockets: used 707
+TCP: inuse 682 orphan 51 tw 28854 alloc 1425 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:49Z
+sockets: used 729
+TCP: inuse 704 orphan 47 tw 28861 alloc 1476 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:51Z
+sockets: used 703
+TCP: inuse 680 orphan 45 tw 28862 alloc 1384 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:53Z
+sockets: used 777
+TCP: inuse 753 orphan 34 tw 28888 alloc 1626 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:55Z
+sockets: used 718
+TCP: inuse 692 orphan 66 tw 28929 alloc 1456 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:57Z
+sockets: used 707
+TCP: inuse 681 orphan 50 tw 28930 alloc 1433 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:04:59Z
+sockets: used 685
+TCP: inuse 659 orphan 40 tw 28940 alloc 1429 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:01Z
+sockets: used 750
+TCP: inuse 724 orphan 26 tw 28954 alloc 1516 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:03Z
+sockets: used 694
+TCP: inuse 669 orphan 30 tw 28985 alloc 1378 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:05Z
+sockets: used 678
+TCP: inuse 652 orphan 59 tw 28990 alloc 1347 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:07Z
+sockets: used 711
+TCP: inuse 686 orphan 29 tw 29000 alloc 1447 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:09Z
+sockets: used 713
+TCP: inuse 687 orphan 99 tw 29000 alloc 1452 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:11Z
+sockets: used 740
+TCP: inuse 715 orphan 61 tw 28843 alloc 1520 mem 1039
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:13Z
+sockets: used 804
+TCP: inuse 784 orphan 7 tw 28938 alloc 1702 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:15Z
+sockets: used 818
+TCP: inuse 800 orphan 1 tw 28317 alloc 1733 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:17Z
+sockets: used 820
+TCP: inuse 802 orphan 2 tw 27705 alloc 1738 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:19Z
+sockets: used 819
+TCP: inuse 801 orphan 1 tw 27313 alloc 1735 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:21Z
+sockets: used 818
+TCP: inuse 800 orphan 0 tw 26895 alloc 1729 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:23Z
+sockets: used 821
+TCP: inuse 803 orphan 2 tw 26567 alloc 1728 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:25Z
+sockets: used 818
+TCP: inuse 800 orphan 2 tw 26631 alloc 1729 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:27Z
+sockets: used 818
+TCP: inuse 800 orphan 1 tw 27880 alloc 1722 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:29Z
+sockets: used 810
+TCP: inuse 788 orphan 5 tw 29011 alloc 1705 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:31Z
+sockets: used 691
+TCP: inuse 665 orphan 67 tw 29195 alloc 1422 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:33Z
+sockets: used 728
+TCP: inuse 702 orphan 72 tw 29115 alloc 1504 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:35Z
+sockets: used 713
+TCP: inuse 688 orphan 33 tw 29086 alloc 1502 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:37Z
+sockets: used 801
+TCP: inuse 777 orphan 32 tw 28998 alloc 1684 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:39Z
+sockets: used 766
+TCP: inuse 742 orphan 42 tw 29032 alloc 1619 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:41Z
+sockets: used 765
+TCP: inuse 739 orphan 34 tw 28953 alloc 1611 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:43Z
+sockets: used 768
+TCP: inuse 744 orphan 27 tw 28851 alloc 1621 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:45Z
+sockets: used 766
+TCP: inuse 742 orphan 37 tw 28886 alloc 1616 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:47Z
+sockets: used 697
+TCP: inuse 672 orphan 73 tw 28937 alloc 1417 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:49Z
+sockets: used 778
+TCP: inuse 754 orphan 36 tw 28957 alloc 1641 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:51Z
+sockets: used 725
+TCP: inuse 699 orphan 58 tw 29019 alloc 1467 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:53Z
+sockets: used 695
+TCP: inuse 670 orphan 50 tw 29010 alloc 1413 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:55Z
+sockets: used 738
+TCP: inuse 713 orphan 68 tw 28954 alloc 1504 mem 1039
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:57Z
+sockets: used 787
+TCP: inuse 764 orphan 30 tw 29041 alloc 1658 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:05:59Z
+sockets: used 741
+TCP: inuse 715 orphan 70 tw 29066 alloc 1517 mem 1039
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:01Z
+sockets: used 710
+TCP: inuse 686 orphan 72 tw 29048 alloc 1443 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:03Z
+sockets: used 699
+TCP: inuse 675 orphan 35 tw 29013 alloc 1397 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:05Z
+sockets: used 705
+TCP: inuse 679 orphan 53 tw 29008 alloc 1440 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:07Z
+sockets: used 695
+TCP: inuse 669 orphan 58 tw 29001 alloc 1416 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:09Z
+sockets: used 680
+TCP: inuse 656 orphan 59 tw 28999 alloc 1407 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:11Z
+sockets: used 816
+TCP: inuse 795 orphan 9 tw 28857 alloc 1726 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:13Z
+sockets: used 815
+TCP: inuse 797 orphan 3 tw 27876 alloc 1721 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:15Z
+sockets: used 819
+TCP: inuse 801 orphan 0 tw 27563 alloc 1734 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:17Z
+sockets: used 815
+TCP: inuse 797 orphan 0 tw 26509 alloc 1733 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:19Z
+sockets: used 819
+TCP: inuse 801 orphan 4 tw 26448 alloc 1730 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:21Z
+sockets: used 819
+TCP: inuse 801 orphan 2 tw 26356 alloc 1734 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:23Z
+sockets: used 818
+TCP: inuse 800 orphan 4 tw 26350 alloc 1728 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:25Z
+sockets: used 818
+TCP: inuse 800 orphan 2 tw 26454 alloc 1732 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:27Z
+sockets: used 803
+TCP: inuse 785 orphan 0 tw 26310 alloc 1709 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:29Z
+sockets: used 819
+TCP: inuse 801 orphan 3 tw 27854 alloc 1730 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:32Z
+sockets: used 800
+TCP: inuse 779 orphan 2 tw 28518 alloc 1693 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:34Z
+sockets: used 713
+TCP: inuse 688 orphan 44 tw 28682 alloc 1489 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:36Z
+sockets: used 796
+TCP: inuse 773 orphan 35 tw 28610 alloc 1673 mem 1039
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:38Z
+sockets: used 769
+TCP: inuse 746 orphan 25 tw 28817 alloc 1623 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:40Z
+sockets: used 812
+TCP: inuse 789 orphan 7 tw 28955 alloc 1711 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:42Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29145 alloc 136 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:44Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29014 alloc 131 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:46Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 28837 alloc 131 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:48Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 28803 alloc 136 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:50Z
+sockets: used 301
+TCP: inuse 276 orphan 38 tw 29333 alloc 680 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:52Z
+sockets: used 615
+TCP: inuse 592 orphan 101 tw 29297 alloc 1302 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:54Z
+sockets: used 690
+TCP: inuse 664 orphan 67 tw 29299 alloc 1361 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:56Z
+sockets: used 715
+TCP: inuse 690 orphan 82 tw 29299 alloc 1457 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:06:58Z
+sockets: used 704
+TCP: inuse 680 orphan 53 tw 29297 alloc 1401 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:00Z
+sockets: used 722
+TCP: inuse 696 orphan 76 tw 29206 alloc 1487 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:02Z
+sockets: used 733
+TCP: inuse 707 orphan 59 tw 29191 alloc 1478 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:04Z
+sockets: used 744
+TCP: inuse 720 orphan 43 tw 29196 alloc 1499 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:06Z
+sockets: used 718
+TCP: inuse 692 orphan 40 tw 29198 alloc 1472 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:08Z
+sockets: used 706
+TCP: inuse 680 orphan 57 tw 29199 alloc 1485 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:10Z
+sockets: used 696
+TCP: inuse 670 orphan 53 tw 29223 alloc 1414 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:12Z
+sockets: used 692
+TCP: inuse 666 orphan 42 tw 29225 alloc 1412 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:14Z
+sockets: used 779
+TCP: inuse 755 orphan 11 tw 29110 alloc 1644 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:16Z
+sockets: used 808
+TCP: inuse 786 orphan 12 tw 29024 alloc 1709 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:18Z
+sockets: used 811
+TCP: inuse 787 orphan 27 tw 28732 alloc 1714 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:20Z
+sockets: used 810
+TCP: inuse 790 orphan 18 tw 28499 alloc 1715 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:22Z
+sockets: used 818
+TCP: inuse 800 orphan 0 tw 27844 alloc 1733 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:24Z
+sockets: used 819
+TCP: inuse 800 orphan 2 tw 27341 alloc 1729 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:26Z
+sockets: used 818
+TCP: inuse 800 orphan 1 tw 27206 alloc 1733 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:28Z
+sockets: used 818
+TCP: inuse 800 orphan 3 tw 26957 alloc 1734 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:30Z
+sockets: used 819
+TCP: inuse 801 orphan 2 tw 26401 alloc 1735 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:32Z
+sockets: used 818
+TCP: inuse 800 orphan 2 tw 27459 alloc 1733 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:34Z
+sockets: used 796
+TCP: inuse 775 orphan 9 tw 28607 alloc 1675 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:36Z
+sockets: used 789
+TCP: inuse 763 orphan 31 tw 28837 alloc 1667 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:38Z
+sockets: used 793
+TCP: inuse 771 orphan 27 tw 28974 alloc 1680 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:40Z
+sockets: used 764
+TCP: inuse 741 orphan 27 tw 29036 alloc 1583 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:42Z
+sockets: used 745
+TCP: inuse 724 orphan 28 tw 29104 alloc 1576 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:44Z
+sockets: used 735
+TCP: inuse 709 orphan 35 tw 29116 alloc 1476 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:46Z
+sockets: used 724
+TCP: inuse 700 orphan 68 tw 29150 alloc 1460 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:48Z
+sockets: used 733
+TCP: inuse 709 orphan 46 tw 29185 alloc 1503 mem 1039
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:50Z
+sockets: used 788
+TCP: inuse 763 orphan 61 tw 29159 alloc 1631 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:52Z
+sockets: used 726
+TCP: inuse 700 orphan 48 tw 29138 alloc 1499 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:54Z
+sockets: used 752
+TCP: inuse 727 orphan 34 tw 29159 alloc 1561 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:56Z
+sockets: used 736
+TCP: inuse 711 orphan 59 tw 29181 alloc 1539 mem 1039
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:07:58Z
+sockets: used 711
+TCP: inuse 685 orphan 46 tw 29209 alloc 1434 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:00Z
+sockets: used 765
+TCP: inuse 739 orphan 45 tw 29221 alloc 1566 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:02Z
+sockets: used 743
+TCP: inuse 719 orphan 48 tw 29222 alloc 1535 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:04Z
+sockets: used 737
+TCP: inuse 713 orphan 51 tw 29225 alloc 1512 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:06Z
+sockets: used 691
+TCP: inuse 666 orphan 27 tw 29228 alloc 1439 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:08Z
+sockets: used 692
+TCP: inuse 667 orphan 54 tw 29237 alloc 1416 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:10Z
+sockets: used 752
+TCP: inuse 726 orphan 52 tw 29237 alloc 1550 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:12Z
+sockets: used 730
+TCP: inuse 705 orphan 63 tw 29242 alloc 1513 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:14Z
+sockets: used 790
+TCP: inuse 766 orphan 49 tw 29104 alloc 1654 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:16Z
+sockets: used 817
+TCP: inuse 799 orphan 4 tw 28623 alloc 1737 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:18Z
+sockets: used 819
+TCP: inuse 801 orphan 1 tw 28078 alloc 1735 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:20Z
+sockets: used 820
+TCP: inuse 802 orphan 0 tw 28007 alloc 1732 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:22Z
+sockets: used 810
+TCP: inuse 792 orphan 3 tw 27909 alloc 1715 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:24Z
+sockets: used 815
+TCP: inuse 797 orphan 3 tw 26921 alloc 1722 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:26Z
+sockets: used 819
+TCP: inuse 801 orphan 2 tw 26433 alloc 1737 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:28Z
+sockets: used 816
+TCP: inuse 798 orphan 1 tw 26175 alloc 1727 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:30Z
+sockets: used 816
+TCP: inuse 798 orphan 0 tw 26440 alloc 1723 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:32Z
+sockets: used 819
+TCP: inuse 801 orphan 0 tw 26337 alloc 1730 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:34Z
+sockets: used 818
+TCP: inuse 800 orphan 1 tw 28001 alloc 1725 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:36Z
+sockets: used 809
+TCP: inuse 787 orphan 12 tw 29299 alloc 1712 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:38Z
+sockets: used 774
+TCP: inuse 755 orphan 15 tw 29280 alloc 1643 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:40Z
+sockets: used 818
+TCP: inuse 795 orphan 7 tw 29169 alloc 1723 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:42Z
+sockets: used 814
+TCP: inuse 792 orphan 18 tw 29150 alloc 1720 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:44Z
+sockets: used 792
+TCP: inuse 766 orphan 81 tw 29242 alloc 1609 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:46Z
+sockets: used 716
+TCP: inuse 691 orphan 71 tw 29396 alloc 1464 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:48Z
+sockets: used 420
+TCP: inuse 402 orphan 0 tw 29603 alloc 937 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:50Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29125 alloc 131 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:52Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29065 alloc 131 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:54Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29065 alloc 131 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:56Z
+sockets: used 274
+TCP: inuse 251 orphan 39 tw 29568 alloc 638 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:08:58Z
+sockets: used 618
+TCP: inuse 593 orphan 73 tw 29558 alloc 1249 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:00Z
+sockets: used 688
+TCP: inuse 662 orphan 40 tw 29531 alloc 1387 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:02Z
+sockets: used 760
+TCP: inuse 735 orphan 48 tw 29523 alloc 1459 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:05Z
+sockets: used 686
+TCP: inuse 660 orphan 38 tw 29518 alloc 1352 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:07Z
+sockets: used 720
+TCP: inuse 696 orphan 49 tw 29512 alloc 1449 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:09Z
+sockets: used 736
+TCP: inuse 711 orphan 45 tw 29514 alloc 1532 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:11Z
+sockets: used 734
+TCP: inuse 708 orphan 58 tw 29498 alloc 1418 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:13Z
+sockets: used 711
+TCP: inuse 685 orphan 24 tw 29482 alloc 1375 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:15Z
+sockets: used 707
+TCP: inuse 681 orphan 48 tw 29475 alloc 1388 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:17Z
+sockets: used 761
+TCP: inuse 737 orphan 37 tw 29410 alloc 1604 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:19Z
+sockets: used 815
+TCP: inuse 792 orphan 9 tw 29174 alloc 1717 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:21Z
+sockets: used 801
+TCP: inuse 779 orphan 19 tw 29134 alloc 1693 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:23Z
+sockets: used 815
+TCP: inuse 795 orphan 6 tw 28854 alloc 1723 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:25Z
+sockets: used 818
+TCP: inuse 797 orphan 1 tw 28759 alloc 1727 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:27Z
+sockets: used 820
+TCP: inuse 801 orphan 5 tw 28929 alloc 1742 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:29Z
+sockets: used 819
+TCP: inuse 801 orphan 1 tw 28521 alloc 1720 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:31Z
+sockets: used 819
+TCP: inuse 801 orphan 4 tw 28318 alloc 1728 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:33Z
+sockets: used 815
+TCP: inuse 797 orphan 0 tw 28012 alloc 1714 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:35Z
+sockets: used 820
+TCP: inuse 802 orphan 2 tw 27897 alloc 1728 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:37Z
+sockets: used 819
+TCP: inuse 801 orphan 0 tw 28073 alloc 1733 mem 15
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:39Z
+sockets: used 722
+TCP: inuse 696 orphan 42 tw 29251 alloc 1482 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:41Z
+sockets: used 789
+TCP: inuse 765 orphan 30 tw 29195 alloc 1667 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:43Z
+sockets: used 781
+TCP: inuse 757 orphan 45 tw 29295 alloc 1614 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:45Z
+sockets: used 764
+TCP: inuse 740 orphan 21 tw 29249 alloc 1608 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:47Z
+sockets: used 761
+TCP: inuse 736 orphan 46 tw 29292 alloc 1570 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:49Z
+sockets: used 739
+TCP: inuse 715 orphan 60 tw 29325 alloc 1486 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:51Z
+sockets: used 780
+TCP: inuse 755 orphan 27 tw 29238 alloc 1649 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:53Z
+sockets: used 666
+TCP: inuse 641 orphan 83 tw 29299 alloc 1367 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:55Z
+sockets: used 736
+TCP: inuse 710 orphan 66 tw 29345 alloc 1499 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:57Z
+sockets: used 774
+TCP: inuse 750 orphan 55 tw 29270 alloc 1613 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:09:59Z
+sockets: used 775
+TCP: inuse 750 orphan 38 tw 29345 alloc 1615 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:01Z
+sockets: used 761
+TCP: inuse 737 orphan 41 tw 29383 alloc 1591 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:03Z
+sockets: used 749
+TCP: inuse 723 orphan 50 tw 29389 alloc 1550 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:05Z
+sockets: used 768
+TCP: inuse 745 orphan 45 tw 29425 alloc 1592 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:07Z
+sockets: used 711
+TCP: inuse 686 orphan 61 tw 29439 alloc 1468 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:09Z
+sockets: used 722
+TCP: inuse 698 orphan 57 tw 29451 alloc 1512 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:11Z
+sockets: used 730
+TCP: inuse 704 orphan 54 tw 29445 alloc 1512 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:13Z
+sockets: used 740
+TCP: inuse 714 orphan 62 tw 29446 alloc 1513 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:15Z
+sockets: used 726
+TCP: inuse 701 orphan 67 tw 29453 alloc 1525 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:17Z
+sockets: used 791
+TCP: inuse 765 orphan 45 tw 29296 alloc 1676 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:19Z
+sockets: used 811
+TCP: inuse 791 orphan 14 tw 29044 alloc 1711 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:21Z
+sockets: used 818
+TCP: inuse 800 orphan 1 tw 28445 alloc 1732 mem 0
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:23Z
+sockets: used 808
+TCP: inuse 789 orphan 3 tw 28101 alloc 1707 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:25Z
+sockets: used 820
+TCP: inuse 802 orphan 3 tw 27924 alloc 1736 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:27Z
+sockets: used 818
+TCP: inuse 800 orphan 4 tw 27581 alloc 1738 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:29Z
+sockets: used 819
+TCP: inuse 801 orphan 1 tw 27323 alloc 1730 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:31Z
+sockets: used 820
+TCP: inuse 802 orphan 4 tw 26906 alloc 1736 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:33Z
+sockets: used 802
+TCP: inuse 784 orphan 6 tw 26750 alloc 1696 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:35Z
+sockets: used 812
+TCP: inuse 794 orphan 0 tw 26590 alloc 1720 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:37Z
+sockets: used 820
+TCP: inuse 802 orphan 1 tw 26798 alloc 1743 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:39Z
+sockets: used 821
+TCP: inuse 803 orphan 1 tw 28575 alloc 1734 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:41Z
+sockets: used 804
+TCP: inuse 781 orphan 55 tw 29475 alloc 1699 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:43Z
+sockets: used 803
+TCP: inuse 784 orphan 0 tw 29378 alloc 1697 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:45Z
+sockets: used 816
+TCP: inuse 796 orphan 4 tw 29384 alloc 1726 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:47Z
+sockets: used 800
+TCP: inuse 779 orphan 16 tw 29481 alloc 1700 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:49Z
+sockets: used 759
+TCP: inuse 734 orphan 27 tw 29643 alloc 1580 mem 527
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:51Z
+sockets: used 784
+TCP: inuse 765 orphan 9 tw 29532 alloc 1663 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:53Z
+sockets: used 737
+TCP: inuse 714 orphan 32 tw 29808 alloc 1550 mem 783
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:55Z
+sockets: used 420
+TCP: inuse 402 orphan 0 tw 30106 alloc 932 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:57Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 30060 alloc 137 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:10:59Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29601 alloc 131 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:11:01Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29502 alloc 131 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:11:03Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29474 alloc 140 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:11:05Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29461 alloc 66 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:11:07Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29414 alloc 74 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+2026-11-18T09:11:09Z
+sockets: used 20
+TCP: inuse 2 orphan 0 tw 29410 alloc 62 mem 271
+UDP: inuse 1 mem 0
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0

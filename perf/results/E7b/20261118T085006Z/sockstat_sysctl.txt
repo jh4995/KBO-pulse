@@ -1,0 +1,15 @@
+== kbo-nginx 2026-11-18T08:58:11Z
+ip_local_port_range 32768 60999
+tcp_max_tw_buckets 65536
+tcp_fin_timeout 60
+tcp_tw_reuse 2
+== kbo-app-1 2026-11-18T08:58:11Z
+ip_local_port_range 32768 60999
+tcp_max_tw_buckets 65536
+tcp_fin_timeout 60
+tcp_tw_reuse 2
+== kbo-app-2 2026-11-18T08:58:11Z
+ip_local_port_range 32768 60999
+tcp_max_tw_buckets 65536
+tcp_fin_timeout 60
+tcp_tw_reuse 2

@@ -1,0 +1,26 @@
+queryid,toplevel,calls,total_exec_time,mean_exec_time,min_exec_time,max_exec_time,stddev_exec_time,rows,shared_blks_hit,shared_blks_read,shared_blks_dirtied,shared_blks_written,temp_blks_read,temp_blks_written,blk_read_time,blk_write_time,plans,total_plan_time,query
+3951428047322847685,t,24122,4473.019349000023,0.18543318750518145,0.11361099999999999,19.346079,0.28054148877182433,24122,892396,363,681,411,0,0,0,0,0,0,"INSERT INTO votes (game_id, player_id, user_id)
+     VALUES ($1, $2, $3)
+     RETURNING vote_id, voted_at"
+-5774719308985732804,t,24122,857.3836929999984,0.035543640369786966,0.011564,3.135764,0.029301545407025804,24122,72363,3,0,0,0,0,0,0,0,0,"SELECT EXISTS(
+       SELECT $3 FROM votes
+       WHERE game_id = $1 AND user_id = $2
+     ) AS already_voted"
+1650784589188917,f,24122,563.637195999997,0.023366105463891833,0.016834,0.78427,0.011929689199637803,24122,96554,0,0,0,0,0,0,0,0,0,"INSERT INTO ranking_agg (game_id, player_id, vote_count)
+    VALUES (NEW.game_id, NEW.player_id, $16)
+    ON CONFLICT (game_id, player_id)
+    DO UPDATE SET vote_count = ranking_agg.vote_count + $17"
+-8324721309521569976,f,24122,521.125664000004,0.021603750269463495,0.009954,3.05974,0.022161018891481067,24122,120606,4,1,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""games"" x WHERE ""game_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+-8224771758265945720,t,3722,282.4957340000003,0.07589890757657179,0.055105999999999995,0.455834,0.018650528561674186,20667,40975,0,0,0,0,0,0,0,0,0,"SELECT
+       p.player_id,
+       p.name,
+       p.team_short,
+       a.vote_count
+     FROM ranking_agg a
+     JOIN players p ON a.player_id = p.player_id
+     WHERE a.game_id = $1
+     ORDER BY vote_count DESC
+     LIMIT $2"
+8294043435425409781,f,24122,255.36417200000045,0.01058635983749275,0.006264,4.306456,0.03390090860991655,24122,144503,229,157,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""users"" x WHERE ""user_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+6628763971297970481,f,24122,251.1184239999995,0.010410348395655435,0.00647,0.207236,0.006112019955898528,24122,120606,4,8,0,0,0,0,0,0,0,"SELECT $2 FROM ONLY ""public"".""players"" x WHERE ""player_id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+-5445621838716420014,t,1,0.06990500000000001,0.06990500000000001,0.06990500000000001,0.06990500000000001,0,1,0,0,0,0,0,0,0,0,0,0,"SELECT pg_stat_statements_reset(), pg_stat_reset_shared('io')"

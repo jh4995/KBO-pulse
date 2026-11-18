@@ -1,0 +1,1252 @@
+ts,pid,backend_type,datname,application_name,state,wait_event_type,wait_event,query_id,query
+2026-11-18T09:24:05.361Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:05.361Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:05.361Z,39,client backend,kbo_db,,idle,Client,ClientRead,5494555571750295502,SELECT NOW() AS current_time
+2026-11-18T09:24:05.361Z,48,client backend,kbo_db,,idle,Client,ClientRead,5494555571750295502,SELECT NOW() AS current_time
+2026-11-18T09:24:05.361Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:05.361Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:05.361Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:06.387Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:06.387Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:06.387Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,122,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:06.387Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:06.387Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:06.387Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:06.387Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:06.387Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:07.425Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:07.425Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:07.425Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:07.425Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:07.425Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:07.425Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:07.425Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:07.425Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:07.425Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:08.464Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:08.464Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:08.464Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:08.464Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:08.464Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,139,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:08.464Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:08.464Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:08.464Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:09.501Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:09.501Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:09.501Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,122,client backend,kbo_db,,idle,Client,ClientRead,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:09.501Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:09.501Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:09.501Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:09.501Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:09.501Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:09.501Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:10.540Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:10.540Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:10.540Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:10.540Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:10.540Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,137,client backend,kbo_db,,active,IO,WALWrite,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:10.540Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:10.540Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:10.540Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:10.540Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:11.569Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:11.569Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:11.569Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:11.569Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:11.569Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:11.569Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:11.569Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:11.569Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:11.569Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:12.611Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:12.611Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:12.611Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:12.611Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,137,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:12.611Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:12.611Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:12.611Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:12.611Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:13.639Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:13.639Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:13.639Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:13.639Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:13.639Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:13.639Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:13.639Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:13.639Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:13.639Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:14.736Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:14.736Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:14.736Z,39,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,48,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,123,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:14.736Z,124,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:14.736Z,125,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,126,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,127,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,128,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,129,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,130,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,131,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,133,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,134,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,135,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,132,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,136,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,137,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,138,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,140,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,141,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:14.736Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:14.736Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:14.736Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:15.763Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:15.763Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:15.763Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:15.763Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:15.763Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:15.763Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:15.763Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:15.763Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:15.763Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:16.861Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:16.861Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:16.861Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:16.861Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:16.861Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:16.861Z,142,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:16.861Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:16.861Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:16.861Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:17.885Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:17.885Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:17.885Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:17.885Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:17.885Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:17.885Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:17.885Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:17.885Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:17.885Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:18.914Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:18.914Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:18.914Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:18.914Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:18.914Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:18.914Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:18.914Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:18.914Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:18.914Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:19.934Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:19.934Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:19.934Z,122,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:19.934Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:19.934Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:19.934Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:19.934Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:19.934Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:19.934Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:20.962Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:20.962Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:20.962Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:20.962Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:20.962Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:20.962Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:20.962Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:20.962Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:20.962Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:21.989Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:21.989Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:21.989Z,122,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:21.989Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:21.989Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:21.989Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:21.989Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:21.989Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:21.989Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:23.025Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:23.025Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:23.025Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:23.025Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:23.025Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:23.025Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:23.025Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:23.025Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:23.025Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:24.051Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:24.051Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:24.051Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:24.051Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:24.051Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:24.051Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:24.051Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:24.051Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:24.051Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:25.078Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:25.078Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:25.078Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:25.078Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:25.078Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:25.078Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:25.078Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:25.078Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:25.078Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:26.106Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:26.106Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:26.106Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:26.106Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:26.106Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:26.106Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:26.106Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:26.106Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:26.106Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:27.133Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:27.133Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:27.133Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:27.133Z,137,client backend,kbo_db,,active,,,,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:27.133Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:27.133Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:27.133Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:27.133Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:27.133Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:28.161Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:28.161Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:28.161Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:28.161Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:28.161Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:28.161Z,142,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:28.161Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:28.161Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:28.161Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:29.201Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:29.201Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:29.201Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:29.201Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:29.201Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:29.201Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:29.201Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:29.201Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:29.201Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:30.243Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:30.243Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:30.243Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:30.243Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:30.243Z,139,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:30.243Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:30.243Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:30.243Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:30.243Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:31.270Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:31.270Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:31.270Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:31.270Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:31.270Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:31.270Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:31.270Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:31.270Z,142,client backend,kbo_db,,idle,Client,ClientRead,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:31.270Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:31.270Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:31.270Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:32.308Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:32.308Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:32.308Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:32.308Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:32.308Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:32.308Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:32.308Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:32.308Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:32.308Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:32.308Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:32.308Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:33.332Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:33.332Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:33.332Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:33.332Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:33.332Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:33.332Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:33.332Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:33.332Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:33.332Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:33.332Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:33.332Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:34.372Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:34.372Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:34.372Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:34.372Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:34.372Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:34.372Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:34.372Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:34.372Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:34.372Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:34.372Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:34.372Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:35.402Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:35.402Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:35.402Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:35.402Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:35.402Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:35.402Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:35.402Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:35.402Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:35.402Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:35.402Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:35.402Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:36.429Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:36.429Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:36.429Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:36.429Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:36.429Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:36.429Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:36.429Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:36.429Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:36.429Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:36.429Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:36.429Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:37.455Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:37.455Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:37.455Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:37.455Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:37.455Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:37.455Z,137,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:37.455Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:37.455Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:37.455Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:37.455Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:37.455Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:38.485Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:38.485Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:38.485Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:38.485Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:38.485Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:38.485Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:38.485Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:38.485Z,142,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:38.485Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:38.485Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:38.485Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:39.511Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:39.511Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:39.511Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:39.511Z,167,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:39.511Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:39.511Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:39.511Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:39.511Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:39.511Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:39.511Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:39.511Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:40.550Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:40.550Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:40.550Z,166,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:40.550Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:40.550Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:40.550Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:40.550Z,139,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:40.550Z,142,client backend,kbo_db,,idle,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:40.550Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:40.550Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:40.550Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:41.591Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:41.591Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:41.591Z,167,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:41.591Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:41.591Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:41.591Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:41.591Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:41.591Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:41.591Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:42.676Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:42.676Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:42.676Z,167,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:42.676Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:42.676Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:42.676Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:42.676Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:42.676Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:42.676Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:43.703Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:43.703Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:43.703Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:43.703Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:43.703Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:43.703Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:43.703Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:43.703Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:43.703Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:44.743Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:44.743Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:44.743Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:44.743Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:44.743Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:44.743Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:44.743Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:44.743Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:44.743Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:45.834Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:45.834Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:45.834Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:45.834Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:45.834Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:45.834Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:45.834Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:45.834Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:45.834Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:46.923Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:46.923Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:46.923Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:46.923Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:46.923Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:46.923Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:46.923Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:46.923Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:46.923Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:47.961Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:47.961Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:47.961Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:47.961Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:47.961Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:47.961Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:47.961Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:47.961Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:47.961Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:48.986Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:48.986Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:48.986Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:48.986Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:48.986Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:48.986Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:48.986Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:48.986Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:48.986Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:50.013Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:50.013Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:50.013Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:50.013Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:50.013Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:50.013Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:50.013Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:50.013Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:50.013Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:51.039Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:51.039Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:51.039Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:51.039Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:51.039Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:51.039Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:51.039Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:51.039Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:51.039Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:52.075Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:52.075Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:52.075Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:52.075Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:52.075Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:52.075Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:52.075Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:52.075Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:52.075Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:53.114Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:53.114Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:53.114Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:53.114Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:53.114Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:53.114Z,142,client backend,kbo_db,,active,,,,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:24:53.114Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:53.114Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:53.114Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:54.140Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:54.140Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:54.140Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:54.140Z,122,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:54.140Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:54.140Z,142,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:54.140Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:54.140Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:54.140Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:55.164Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:55.164Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:55.164Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:55.164Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:55.164Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:55.164Z,142,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:55.164Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:55.164Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:55.164Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:56.208Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:56.208Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:56.208Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:56.208Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:56.208Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:56.208Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:56.208Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:56.208Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:56.208Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:56.208Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:57.245Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:57.245Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:57.245Z,183,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:57.245Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:57.245Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:57.245Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:57.245Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:57.245Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:57.245Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:57.245Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:58.282Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:58.282Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:58.282Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:58.282Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:58.282Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:58.282Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:58.282Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:58.282Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:58.282Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:58.282Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:24:59.309Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:24:59.309Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:24:59.309Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:59.309Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:59.309Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:59.309Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:24:59.309Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:24:59.309Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:24:59.309Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:24:59.309Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:00.414Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:00.414Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:00.414Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:00.414Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:00.414Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:00.414Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:00.414Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:00.414Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:00.414Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:00.414Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:01.519Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:01.519Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:01.519Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:01.519Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:01.519Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:01.519Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:01.519Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:01.519Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:01.519Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:01.519Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:02.560Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:02.560Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:02.560Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:02.560Z,167,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:02.560Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:02.560Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:02.560Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:02.560Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:02.560Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:02.560Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:03.586Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:03.586Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:03.586Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:03.586Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:03.586Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:03.586Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:03.586Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:03.586Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:03.586Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:03.586Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:04.624Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:04.624Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:04.624Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:04.624Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:04.624Z,122,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:04.624Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:04.624Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:04.624Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:04.624Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:04.624Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:05.649Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:05.649Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:05.649Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:05.649Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:05.649Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:05.649Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:05.649Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:05.649Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:05.649Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:06.687Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:06.687Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:06.687Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:06.687Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:06.687Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:06.687Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:06.687Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:06.687Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:06.687Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:07.713Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:07.713Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:07.713Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:07.713Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:07.713Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:07.713Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:07.713Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:07.713Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:07.713Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:08.749Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:08.749Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:08.749Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:08.749Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:08.749Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:08.749Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:08.749Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:08.749Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:08.749Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:09.791Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:09.791Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:09.791Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:09.791Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:09.791Z,137,client backend,kbo_db,,idle,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:09.791Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:09.791Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:09.791Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:09.791Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:10.833Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:10.833Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:10.833Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:10.833Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:10.833Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:10.833Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:10.833Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:10.833Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:10.833Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:11.860Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:11.860Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:11.860Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:11.860Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:11.860Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:11.860Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:11.860Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:11.860Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:11.860Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:12.885Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:12.885Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:12.885Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:12.885Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:12.885Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:12.885Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:12.885Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:12.885Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:12.885Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:13.925Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:13.925Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:13.925Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:13.925Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:13.925Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:13.925Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:13.925Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:13.925Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:13.925Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:14.960Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:14.960Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:14.960Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:14.960Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:14.960Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:14.960Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:14.960Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:14.960Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:14.960Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:16.001Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:16.001Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:16.001Z,183,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:16.001Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:16.001Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:16.001Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:16.001Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:16.001Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:16.001Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:17.042Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:17.042Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:17.042Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:17.042Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:17.042Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:17.042Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:17.042Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:17.042Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:17.042Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:18.067Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:18.067Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:18.067Z,183,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:18.067Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:18.067Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:18.067Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:18.067Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:18.067Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:18.067Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:19.093Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:19.093Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:19.093Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:19.093Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:19.093Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:19.093Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:19.093Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:19.093Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:19.093Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:20.119Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:20.119Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:20.119Z,183,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:20.119Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:20.119Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:20.119Z,142,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:20.119Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:20.119Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:20.119Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:21.163Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:21.163Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:21.163Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:21.163Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:21.163Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:21.163Z,142,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:21.163Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:21.163Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:21.163Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:22.188Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:22.188Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:22.188Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:22.188Z,167,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:22.188Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:22.188Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:22.188Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:22.188Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:22.188Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:23.213Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:23.213Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:23.213Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:23.213Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:23.213Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:23.213Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:23.213Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:23.213Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:23.213Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:24.242Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:24.242Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:24.242Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:24.242Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:24.242Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:24.242Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:24.242Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:24.242Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:24.242Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:24.242Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:25.279Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:25.279Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:25.279Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:25.279Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:25.279Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:25.279Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:25.279Z,142,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:25.279Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:25.279Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:25.279Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:26.303Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:26.303Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:26.303Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:26.303Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:26.303Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:26.303Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:26.303Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:26.303Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:26.303Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:26.303Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:27.330Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:27.330Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:27.330Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:27.330Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:27.330Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:27.330Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:27.330Z,142,client backend,kbo_db,,idle,Client,ClientRead,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:27.330Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:27.330Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:27.330Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:28.385Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:28.385Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:28.385Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:28.385Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:28.385Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:28.385Z,137,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:28.385Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:28.385Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:28.385Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:28.385Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:29.409Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:29.409Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:29.409Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:29.409Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:29.409Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:29.409Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:29.409Z,142,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:29.409Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:29.409Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:29.409Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:30.436Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:30.436Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:30.436Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:30.436Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:30.436Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:30.436Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:30.436Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:30.436Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:30.436Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:30.436Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:31.584Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:31.584Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:31.584Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:31.584Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:31.584Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:31.584Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:31.584Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:31.584Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:31.584Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:31.584Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:32.620Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:32.620Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:32.620Z,183,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:32.620Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:32.620Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:32.620Z,137,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:32.620Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:32.620Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:32.620Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:32.620Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:33.648Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:33.648Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:33.648Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:33.648Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:33.648Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:33.648Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:33.648Z,27,background writer,,,,Activity,BgWriterHibernate,,
+2026-11-18T09:25:33.648Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:33.648Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:34.687Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:34.687Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:34.687Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:34.687Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:34.687Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:34.687Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:34.687Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:34.687Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:34.687Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:35.726Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:35.726Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:35.726Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:35.726Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:35.726Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:35.726Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:35.726Z,27,background writer,,,,Activity,BgWriterHibernate,,
+2026-11-18T09:25:35.726Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:35.726Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:36.765Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:36.765Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:36.765Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:36.765Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:36.765Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:36.765Z,142,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:36.765Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:36.765Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:36.765Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:37.795Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:37.795Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:37.795Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:37.795Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:37.795Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:37.795Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:37.795Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:37.795Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:37.795Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:38.925Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:38.925Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:38.925Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:38.925Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:38.925Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:38.925Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:38.925Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:38.925Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:38.925Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:39.966Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:39.966Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:39.966Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:39.966Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:39.966Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:39.966Z,142,client backend,kbo_db,,active,,,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:39.966Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:39.966Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:39.966Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:40.992Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:40.992Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:40.992Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:40.992Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:40.992Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:40.992Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:40.992Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:40.992Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:40.992Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:42.030Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:42.030Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:42.030Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:42.030Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:42.030Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:42.030Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:42.030Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:42.030Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:42.030Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:43.115Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:43.115Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:43.115Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:43.115Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:43.115Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:43.115Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:43.115Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:43.115Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:43.115Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:44.153Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:44.153Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:44.153Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:44.153Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:44.153Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:44.153Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:44.153Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:44.153Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:44.153Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:45.240Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:45.240Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:45.240Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:45.240Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:45.240Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:45.240Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:45.240Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:45.240Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:45.240Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:46.284Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:46.284Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:46.284Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:46.284Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:46.284Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:46.284Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:46.284Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:46.284Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:46.284Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:47.387Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:47.387Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:47.387Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:47.387Z,207,client backend,kbo_db,,idle,Client,ClientRead,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:47.387Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:47.387Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:47.387Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:47.387Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:47.387Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:48.424Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:48.424Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:48.424Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:48.424Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:48.424Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:48.424Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:48.424Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:48.424Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:48.424Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:49.448Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:49.448Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:49.448Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:49.448Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:49.448Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:49.448Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:49.448Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:49.448Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:49.448Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:50.476Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:50.476Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:50.476Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:50.476Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:50.476Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:50.476Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:50.476Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:50.476Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:50.476Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:51.503Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:51.503Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:51.503Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:51.503Z,207,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:51.503Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:51.503Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:51.503Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:51.503Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:51.503Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:52.542Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:52.542Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:52.542Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:52.542Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:52.542Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:52.542Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:52.542Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:52.542Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:52.542Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:53.566Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:53.566Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:53.566Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:53.566Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:53.566Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:53.566Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:53.566Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:53.566Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:53.566Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:54.606Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:54.606Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:54.606Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:54.606Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:54.606Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:54.606Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:54.606Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:54.606Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:54.606Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:55.646Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:55.646Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:55.646Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:55.646Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:55.646Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:55.646Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:55.646Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:55.646Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:55.646Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:56.687Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:56.687Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:56.687Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:56.687Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:56.687Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:56.687Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:56.687Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:56.687Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:56.687Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:57.724Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:57.724Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:57.724Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:57.724Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:57.724Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:57.724Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:57.724Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:57.724Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:57.724Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:58.754Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:58.754Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:58.754Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:58.754Z,207,client backend,kbo_db,,active,,,,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:25:58.754Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:58.754Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:58.754Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:58.754Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:58.754Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:25:59.792Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:25:59.792Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:25:59.792Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:59.792Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:59.792Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:25:59.792Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:25:59.792Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:25:59.792Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:25:59.792Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:26:00.819Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:26:00.819Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:26:00.819Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:00.819Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:00.819Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:00.819Z,142,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:00.819Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:26:00.819Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:26:00.819Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:26:01.845Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:26:01.845Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:26:01.845Z,167,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:01.845Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:01.845Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:01.845Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:01.845Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:26:01.845Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:26:01.845Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:26:02.871Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:26:02.871Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:26:02.871Z,167,client backend,kbo_db,,active,IO,WALSync,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:02.871Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:02.871Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:02.871Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:02.871Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:26:02.871Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:26:02.871Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:26:03.895Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:26:03.895Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:26:03.895Z,167,client backend,kbo_db,,active,,,-5774719308985732804,SELECT EXISTS( SELECT 1 FROM votes WHERE game_id = $1 AND user_id = $2 ) AS already_voted
+2026-11-18T09:26:03.895Z,207,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:03.895Z,137,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:03.895Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:03.895Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:26:03.895Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:26:03.895Z,29,walwriter,,,,Activity,WalWriterMain,,
+2026-11-18T09:26:04.935Z,30,autovacuum launcher,,,,Activity,AutoVacuumMain,,
+2026-11-18T09:26:04.935Z,31,logical replication launcher,,,,Activity,LogicalLauncherMain,,
+2026-11-18T09:26:04.935Z,167,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:04.935Z,207,client backend,kbo_db,,idle,Client,ClientRead,6846502998292378740,"SELECT p.player_id, p.name, p.team_short, a.vote_count FROM ranking_agg a JOIN players p ON a.player_id = p.player_id WHERE a.game_id = $1 ORDER BY vote_count DESC LIMIT $2"
+2026-11-18T09:26:04.935Z,137,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:04.935Z,142,client backend,kbo_db,,idle,Client,ClientRead,3951428047322847685,"INSERT INTO votes (game_id, player_id, user_id) VALUES ($1, $2, $3) RETURNING vote_id, voted_at"
+2026-11-18T09:26:04.935Z,27,background writer,,,,Activity,BgWriterMain,,
+2026-11-18T09:26:04.935Z,26,checkpointer,,,,Activity,CheckpointerMain,,
+2026-11-18T09:26:04.935Z,29,walwriter,,,,Activity,WalWriterMain,,
