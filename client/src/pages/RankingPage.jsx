@@ -13,6 +13,8 @@
 //   0표                  -> EmptyState + 투표하러 가기
 //   갱신(폴링) 중 실패    -> 기존 랭킹은 그대로 두고 한 줄 안내만 표시
 //
+// [6차] 동률 순위: 득표수가 같으면 같은 순위 + "공동" 표시 (rank.js)
+//
 // 폴링 개선
 //   - 10초마다 갱신할 때 화면 전체를 로딩으로 바꾸지 않는다 (이전엔 10초마다 목록이 깜빡였음)
 //   - 탭이 백그라운드에 있으면 요청하지 않는다 (불필요한 서버 부하 방지)
@@ -24,6 +26,7 @@ import { getTeamColor } from "../teamTheme";
 import Skeleton from "../components/Skeleton";
 import ErrorState from "../components/ErrorState";
 import EmptyState from "../components/EmptyState";
+import { competitionRanks, isTied } from "../rank";
 import "./kbo-pages.css";
 
 const POLL_MS = 10000;
@@ -102,6 +105,8 @@ export default function RankingPage() {
     (max, row) => Math.max(max, row.vote_count),
     0
   );
+  // [6차] 득표수가 같으면 같은 순위 (예: 48, 48, 46 -> 1, 1, 3)
+  const ranks = competitionRanks((ranking ?? []).map((row) => row.vote_count));
 
   let body;
   if (loading) {
@@ -127,7 +132,10 @@ export default function RankingPage() {
             <div className="ranking-row" key={row.player_id}>
               <div className="ranking-row__top">
                 <span>
-                  <span className="ranking-row__rank">{index + 1}</span>
+                  <span className="ranking-row__rank">{ranks[index]}</span>
+                  {isTied(ranks, index) && (
+                    <span className="ranking-row__tie">공동</span>
+                  )}
                   <span className="ranking-row__name">{row.name}</span>
                 </span>
                 <span className="ranking-row__votes">

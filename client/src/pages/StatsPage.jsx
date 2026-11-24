@@ -9,6 +9,7 @@
 //   "20경기 더 보기"로 늘린다. 전송량 자체는 프론트에서 줄일 수 없어서
 //   서버에 limit 파라미터를 추가하는 건 팀 이관 사항으로 남긴다.
 //
+// [6차] 동률 순위: 기록이 같으면 같은 순위 + "공동" 표시 (rank.js)
 // [5차] 상태 화면: Skeleton / ErrorState / EmptyState 적용
 // [5차] 빠르게 검색어·부문을 바꿀 때 늦게 도착한 이전 응답이 새 결과를 덮어쓰지 않도록 요청 번호로 막는다.
 
@@ -22,6 +23,7 @@ import { getTeamColor } from "../teamTheme";
 import Skeleton from "../components/Skeleton";
 import ErrorState from "../components/ErrorState";
 import EmptyState from "../components/EmptyState";
+import { competitionRanks, isTied } from "../rank";
 import "./kbo-pages.css";
 
 const SEARCH_PAGE_SIZE = 20;
@@ -228,6 +230,8 @@ function RankingTab() {
   const values = ranking.map((row) => Number(row[category]) || 0);
   const maxValue = Math.max(0, ...values);
   const minPositive = Math.min(...values.filter((v) => v > 0));
+  // [6차] 기록이 같으면 같은 순위 (예: 32, 32, 32 -> 8, 8, 8). 표시 자릿수 기준으로 비교한다.
+  const ranks = competitionRanks(values.map((v) => v.toFixed(meta.digits)));
 
   // 평균자책점은 낮을수록 1위라서, 막대도 1위가 가장 길게 보이도록 반비례로 그린다.
   function barPercent(value) {
@@ -303,7 +307,10 @@ function RankingTab() {
               >
                 <div className="ranking-row__top">
                   <span>
-                    <span className="ranking-row__rank">{index + 1}</span>
+                    <span className="ranking-row__rank">{ranks[index]}</span>
+                    {isTied(ranks, index) && (
+                      <span className="ranking-row__tie">공동</span>
+                    )}
                     <span className="ranking-row__name">{row.name}</span>
                     <span className="ranking-row__team">
                       {" "}
