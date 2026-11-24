@@ -44,20 +44,28 @@
   gap: 16px;
 }
 
+/* [6차] 경기 목록은 카드가 한 줄씩 쌓이므로 스켈레톤도 한 줄씩, 실제 카드 높이에 맞춘다 */
 .sk-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .sk-card {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 50px;
+  padding: 0 16px;
+  box-sizing: border-box;
   border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.12));
-  border-radius: 8px;
 }
+
+/* [6차] 실제 콘텐츠와 같은 폭 (kbo-pages.css의 ranking-panel / vote-columns / kbo-list와 동일) */
+.sk--list { max-width: 480px; margin: 0 auto; }
+.sk--columns { max-width: 760px; margin: 0 auto; }
+.sk--cards { max-width: 640px; margin: 0 auto; }
 
 @keyframes sk-shimmer {
   0% { background-position: 200% 0; }

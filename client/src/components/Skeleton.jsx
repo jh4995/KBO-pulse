@@ -5,10 +5,13 @@
 //   <Skeleton rows={6} />                 // 리스트형 (선수 목록, 랭킹)
 //   <Skeleton variant="columns" rows={6} /> // 투표 2분할 화면
 //   <Skeleton variant="cards" rows={4} />   // 경기 카드 목록
+//
+// [6차] 실제 화면과 같은 폭으로 그린다 (로딩이 끝날 때 레이아웃이 바뀌지 않도록).
+//   list 480px(랭킹·명단), columns 760px(투표 2분할), cards 640px 한 줄씩(경기 목록)
 
-import './states.css';
+import "./states.css";
 
-function Bar({ width = '100%', height = 14 }) {
+function Bar({ width = "100%", height = 14 }) {
   return <span className="sk-bar" style={{ width, height }} />;
 }
 
@@ -25,10 +28,19 @@ function Rows({ rows }) {
   );
 }
 
-export default function Skeleton({ variant = 'list', rows = 5, label = '불러오는 중' }) {
+export default function Skeleton({
+  variant = "list",
+  rows = 5,
+  label = "불러오는 중",
+}) {
   return (
-    <div className="sk" role="status" aria-busy="true" aria-label={label}>
-      {variant === 'columns' && (
+    <div
+      className={`sk sk--${variant}`}
+      role="status"
+      aria-busy="true"
+      aria-label={label}
+    >
+      {variant === "columns" && (
         <div className="sk-columns">
           <div>
             <Bar width="40%" height={18} />
@@ -41,18 +53,18 @@ export default function Skeleton({ variant = 'list', rows = 5, label = '불러�
         </div>
       )}
 
-      {variant === 'cards' && (
+      {variant === "cards" && (
         <div className="sk-cards">
           {Array.from({ length: rows }, (_, i) => (
             <div className="sk-card" key={i}>
-              <Bar width="60%" height={18} />
-              <Bar width="35%" />
+              <Bar width="40%" height={16} />
+              <Bar width={64} height={20} />
             </div>
           ))}
         </div>
       )}
 
-      {variant === 'list' && <Rows rows={rows} />}
+      {variant === "list" && <Rows rows={rows} />}
     </div>
   );
 }
